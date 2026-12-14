@@ -216,7 +216,9 @@ class ErpMakeCrud extends GeneratorCommand
 
         $meta = [
             'name' => $name,
-            'title' => $this->nice(Str::title(str_replace('_', ' ', Str::endsWith($name, '_id') ? Str::beforeLast($name, '_id') : $name))),
+            // config crud.titles names a column that reads badly from its name (scope_id: "Applies To").
+            'title' => config("crud.titles.{$this->table}.{$name}")
+                ?? $this->nice(Str::title(str_replace('_', ' ', Str::endsWith($name, '_id') ? Str::beforeLast($name, '_id') : $name))),
             'nullable' => (bool) $column['nullable'],
             'default' => $default,
             'kind' => 'text',
@@ -454,8 +456,9 @@ class ErpMakeCrud extends GeneratorCommand
         $parts = [];
         foreach ($this->meta as $m) {
             if (! empty($m['computed'])) {
-                [$a, $b] = $m['computed'];
-                $parts[] = "'{$m['name']}' => round((float) \$request->input('{$a}', 0) * (float) \$request->input('{$b}', 1), " . ($m['scale'] ?? 2) . ')';
+                // Product of the listed fields (amount = consumption x unit price; BDT = price x qty x rate).
+                $factors = collect($m['computed'])->map(fn ($f, $i) => "(float) \$request->input('{$f}', " . ($i === 0 ? 0 : 1) . ')')->implode(' * ');
+                $parts[] = "'{$m['name']}' => round({$factors}, " . ($m['scale'] ?? 2) . ')';
             }
         }
         if (! $parts) {
@@ -494,7 +497,9 @@ class ErpMakeCrud extends GeneratorCommand
                 if ($c['name'] === $fk || $c['kind'] === 'image') {
                     continue;
                 }
+                [$own, $this->table] = [$this->table, $child];
                 $expr = trim(Str::between($this->displayExpr($c, '$r'), '{{', '}}'));
+                $this->table = $own;
                 $cols[] = "                '{$c['title']}' => fn (\$r) => {$expr},";
             }
             if ($hasStatus) {
@@ -665,6 +670,12 @@ class ErpMakeCrud extends GeneratorCommand
             $rules[] = $rule . '->ignore($id)';
         }
 
+        // Rules a column type cannot say: config crud.extra_rules, table.column => [rule ...].
+        // A rule starting "php:" is written as code (a rule that reads another field).
+        foreach (config("crud.extra_rules.{$this->table}.{$m['name']}", []) as $extra) {
+            $rules[] = str_starts_with($extra, 'php:') ? trim(substr($extra, 4)) : var_export($extra, true);
+        }
+
         return $rules;
     }
 
@@ -724,7 +735,7 @@ class ErpMakeCrud extends GeneratorCommand
         $head = $body = $show = $form = [];
 
         foreach ($this->listColumns($this->table, $this->formColumns()) as $m) {
-            $num = in_array($m['kind'], ['integer', 'decimal']) ? ' class="text-end"' : '';
+            $num = in_array($m['kind'], ['integer', 'decimal']) && ! config("crud.display.{$this->table}.{$m['name']}") ? ' class="text-end"' : '';
             $head[] = "            <th{$num}>@lang('{$m['title']}')</th>";
             $body[] = "                <td{$num}>{$this->displayExpr($m, $var)}</td>";
         }
@@ -749,7 +760,9 @@ class ErpMakeCrud extends GeneratorCommand
             '{{statusCell}}' => $this->hasColumn('status')
                 ? "\n                <td><span class=\"btn btn-{{ statusButton(\$item->status) }} btn-sm\">{{ \$item->status }}</span></td>"
                 : '',
-            '{{relatedSections}}' => $this->relatedSections(),
+            '{{relatedSections}}' => collect(config("crud.show_partials.{$this->table}", []))
+                ->map(fn ($v) => "\n        @include('{$v}', ['item' => \$" . Str::lower($this->name) . '])')->implode('')
+                . $this->relatedSections(),
             '{{formFiles}}' => $this->imageColumns() ? "\n             :files=\"true\"" : '',
             '{{searchPlaceholder}}' => implode(', ', array_map(fn ($m) => $m['title'], array_filter($this->formColumns(), fn ($m) => in_array($m['kind'], ['text', 'email'])))) ?: 'Search',
         ];
@@ -765,6 +778,10 @@ class ErpMakeCrud extends GeneratorCommand
 
     protected function displayExpr(array $m, string $var, bool $full = false): string
     {
+        // config crud.display: how a column reads where its raw value means nothing ({var}->scope_label).
+        if ($expr = config("crud.display.{$this->table}.{$m['name']}")) {
+            return '{{ ' . str_replace('{var}', $var, $expr) . ' }}';
+        }
         $col = "{$var}->{$m['name']}";
 
         return match ($m['kind']) {
@@ -820,6 +837,11 @@ class ErpMakeCrud extends GeneratorCommand
             if (($max = config("crud.max_values.{$this->table}.{$m['name']}")) !== null) {
                 $attrs[] = "max=\"{$max}\"";
             }
+        }
+
+        // A field the generic inputs cannot draw (one dropdown over two tables) has its own partial.
+        if ($partial = config("crud.custom_fields.{$this->table}.{$m['name']}")) {
+            return "    @include('{$partial}', ['item' => \$item ?? null])";
         }
 
         $stub = match ($m['kind']) {

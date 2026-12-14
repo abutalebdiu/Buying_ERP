@@ -51,6 +51,7 @@ return [
         'HR' => 'HR Setup',
         'Crm' => 'Party & CRM',
         'Sample' => 'Product & Sample',
+        'Costing' => 'Costing & Commission',
         'Quality' => 'QC & Compliance',
         'Finance' => 'Finance Setup',
     ],
@@ -83,6 +84,12 @@ return [
     */
     'required_columns' => [
         'name', 'title',
+        // Costing, inquiry & commission.
+        'cost_sheets.style_id', 'cost_sheets.buyer_id', 'cost_sheets.business_model', 'cost_sheets.currency_id', 'cost_sheets.exchange_rate', 'cost_sheets.qty', 'cost_sheets.final_price',
+        'cost_sheet_items.cost_head_id', 'cost_sheet_items.consumption', 'cost_sheet_items.unit_price',
+        'inquiries.buyer_id', 'inquiries.received_on', 'inquiry_items.style_id', 'inquiry_items.qty', 'inquiry_items.uom_id',
+        'commission_agreements.buyer_id', 'commission_agreements.money_path', 'commission_agreements.basis', 'commission_agreements.rate', 'commission_agreements.currency_id', 'commission_agreements.valid_from',
+        'commission_rules.scope', 'commission_rules.basis', 'commission_rules.rate', 'commission_rules.priority',
         // Party & CRM: a contact, address or bank account always belongs to a party.
         'party_contacts.user_id', 'party_addresses.user_id', 'party_addresses.type', 'party_addresses.address',
         'party_bank_accounts.user_id', 'party_bank_accounts.bank_name', 'party_bank_accounts.account_name', 'party_bank_accounts.account_no',
@@ -104,7 +111,7 @@ return [
     /*
     | Columns left off the form (filled by the system or by a later step).
     */
-    'form_exclude' => ['party_bank_accounts.verified_by', 'buyer_visit_expenses.expense_id'],
+    'form_exclude' => ['party_bank_accounts.verified_by', 'buyer_visit_expenses.expense_id', 'cost_sheets.revision'],
 
     /*
     | Columns worked out on save: column => [a, b] means a x b (BDT value = amount x rate).
@@ -112,6 +119,8 @@ return [
     'computed' => [
         'opportunities' => ['base_amount' => ['expected_value', 'exchange_rate']],
         'buyer_visit_expenses' => ['base_amount' => ['amount', 'exchange_rate']],
+        'cost_sheet_items' => ['amount' => ['consumption', 'unit_price']],
+        'cost_sheets' => ['base_amount' => ['final_price', 'qty', 'exchange_rate']],
     ],
 
     /*
@@ -126,6 +135,10 @@ return [
         'boms' => ['version'],
         'samples' => ['code'],
         'size_sets' => ['name'],
+        'cost_heads' => ['code', 'name'],
+        'inquiries' => ['code'],
+        'cost_sheets' => ['code'],
+        'commission_agreements' => ['code'],
     ],
 
     /*
@@ -172,6 +185,8 @@ return [
     */
     'fk_match' => [
         'styles' => ['buyer_brand_id' => ['buyer_id' => 'buyer_id']],
+        // A cost sheet's style must be one of the chosen buyer's styles.
+        'cost_sheets' => ['style_id' => ['buyer_id' => 'buyer_id']],
     ],
 
     /*
@@ -182,6 +197,10 @@ return [
         'samples' => ['code', 'style_id', 'sample_type_id', 'factory_id', 'qty', 'required_on', 'sent_on', 'result'],
         'bom_items' => ['product_id', 'color_id', 'placement', 'consumption', 'uom_id', 'wastage_pct', 'supplier_id'],
         'lab_dips' => ['style_id', 'color_id', 'submit_no', 'submitted_on', 'result', 'result_on', 'factory_id'],
+        // Buyer is left off: each style belongs to one buyer, and the sheet page shows it.
+        'cost_sheets' => ['code', 'style_id', 'business_model', 'qty', 'final_price', 'commission_basis', 'commission_rate'],
+        'commission_agreements' => ['code', 'buyer_id', 'factory_id', 'money_path', 'payer', 'basis', 'rate', 'currency_id', 'valid_from', 'valid_to'],
+        'inquiries' => ['code', 'buyer_id', 'season_id', 'received_on', 'due_on', 'merchandiser_id'],
     ],
 
     /*
@@ -194,14 +213,76 @@ return [
     ],
 
     /*
+    | Rules a column type cannot say: table => [column => [rule ...]]. "php:" writes the rule as code.
+    */
+    'extra_rules' => [
+        'cost_sheets' => [
+            // Empty basis: taken from the buyer's agreement on save (D03); no agreement means it must be typed.
+            'commission_basis' => ["php:new \\App\\Rules\\CommissionTermsKnown(\$this->input('business_model'), \$this->input('buyer_id'), \$this->input('style_id'), \$this->input('qty'))"],
+            'commission_rate' => ['required_with:commission_basis', "php:\\App\\Support\\Commission::rateLimitRule(\$this->input('commission_basis'))"],
+        ],
+        'commission_agreements' => [
+            // D04: on the commission-only path someone must pay the commission.
+            'payer' => ['required_if:money_path,commission_only'],
+            'rate' => ["php:\\App\\Support\\Commission::rateLimitRule(\$this->input('basis'))"],
+        ],
+        'commission_rules' => [
+            'scope_id' => ['required_unless:scope,all', "php:new \\App\\Rules\\CommissionScopeExists(\$this->input('scope'))"],
+            'rate' => ["php:\\App\\Support\\Commission::rateLimitRule(\$this->input('basis'))"],
+        ],
+        'inquiry_items' => [
+            // An inquiry's style must be one of that buyer's styles.
+            'style_id' => ["php:Rule::exists('styles', 'id')->whereNull('deleted_at')->where('buyer_id', \\App\\Models\\Costing\\Inquiry::find(\$this->input('inquiry_id'))?->buyer_id)"],
+        ],
+    ],
+
+    /*
+    | Field names where the column name reads badly: table => [column => title].
+    */
+    'titles' => [
+        'commission_rules' => ['scope_id' => 'Applies To', 'min_qty' => 'From Qty'],
+        'commission_agreements' => ['basis' => 'Commission Basis', 'rate' => 'Commission Rate'],
+        'cost_sheets' => ['qty' => 'Order Qty', 'final_price' => 'Final FOB Price', 'target_price' => 'Buyer Target Price'],
+    ],
+
+    /*
+    | How a column reads in lists and show pages where its raw value means nothing: table => [column => expression].
+    */
+    'display' => [
+        'commission_rules' => ['scope_id' => '{var}->scope_label'],
+        // Currency by its code (USD) so price columns stay narrow; the code is what merchandisers say.
+        'cost_sheets' => ['currency_id' => '{var}->currency?->code'],
+        'commission_agreements' => ['currency_id' => '{var}->currency?->code'],
+    ],
+
+    /*
+    | A field the generic inputs cannot draw: table => [column => partial].
+    */
+    'custom_fields' => [
+        'commission_rules' => ['scope_id' => 'admin.costing.fields.commission-scope'],
+    ],
+
+    /*
+    | Extra panels on a show page, above the related lists: table => [partial ...].
+    */
+    'show_partials' => [
+        'cost_sheets' => ['admin.costing.partials.cost-sheet-summary'],
+    ],
+
+    /*
     | Number limits beyond "not below zero": table => [column => value].
     */
     'min_values' => [
+        'cost_sheets' => ['exchange_rate' => 0.000001, 'qty' => 1, 'final_price' => 0.0001],
+        'cost_sheet_items' => ['consumption' => 0.001],
+        'inquiry_items' => ['qty' => 1],
+        'commission_rules' => ['priority' => 1],
         'tech_packs' => ['version' => 1], 'boms' => ['version' => 1], 'lab_dips' => ['submit_no' => 1],
         'size_set_items' => ['sort' => 1], 'samples' => ['qty' => 1], 'bom_items' => ['consumption' => 0.001],
         'styles' => ['gsm' => 1],
     ],
     'max_values' => [
+        'commission_rules' => ['priority' => 99],
         'bom_items' => ['wastage_pct' => 100], 'styles' => ['gsm' => 2000], 'lab_dips' => ['submit_no' => 99],
     ],
 
@@ -224,7 +305,11 @@ return [
     /*
     | Extra traits for a generated model.
     */
-    'model_traits' => ['party_bank_accounts' => ['App\Traits\ResetsBankVerification']],
+    'model_traits' => [
+        'party_bank_accounts' => ['App\Traits\ResetsBankVerification'],
+        'cost_sheets' => ['App\Traits\FillsCommissionFromAgreement'],
+        'commission_rules' => ['App\Traits\DescribesCommissionScope'],
+    ],
 
     /*
     | Child lists shown on a record's page: table => [child table => foreign key].
@@ -234,6 +319,9 @@ return [
         'size_sets' => ['size_set_items' => 'size_set_id'],
         'boms' => ['bom_items' => 'bom_id'],
         'samples' => ['sample_comments' => 'sample_id'],
+        'cost_sheets' => ['cost_sheet_items' => 'cost_sheet_id'],
+        'inquiries' => ['inquiry_items' => 'inquiry_id'],
+        'commission_agreements' => ['commission_rules' => 'commission_agreement_id'],
         'styles' => [
             'style_colors' => 'style_id', 'tech_packs' => 'style_id', 'boms' => 'style_id',
             'samples' => 'style_id', 'lab_dips' => 'style_id', 'trims_approvals' => 'style_id',
@@ -252,6 +340,8 @@ return [
         ['arrive_on', 'leave_on'],
         ['issued_on', 'expires_on'],
         ['submitted_on', 'result_on'],
+        ['valid_from', 'valid_to'],
+        ['received_on', 'due_on'],
     ],
 
     /*
@@ -259,6 +349,20 @@ return [
     | The form shows a dropdown and the request accepts only these values.
     */
     'column_options' => [
+        // D03: how commission is counted; D04: who pays it and how the money moves.
+        'cost_sheets' => [
+            'business_model' => ['commission' => 'Buying house commission', 'direct_export' => 'Direct export'],
+            'commission_basis' => ['percent' => 'Percent of FOB', 'per_piece' => 'Per piece', 'per_dozen' => 'Per dozen', 'per_order' => 'Per order (fixed)'],
+        ],
+        'commission_agreements' => [
+            'payer' => ['buyer' => 'Buyer pays', 'factory' => 'Factory pays'],
+            'money_path' => ['pass_through' => 'Full payment through buying house', 'commission_only' => 'Commission only (buyer pays factory direct)'],
+            'basis' => ['percent' => 'Percent of FOB', 'per_piece' => 'Per piece', 'per_dozen' => 'Per dozen', 'per_order' => 'Per order (fixed)'],
+        ],
+        'commission_rules' => [
+            'scope' => ['all' => 'Whole agreement', 'product_category' => 'Product category', 'style' => 'Style'],
+            'basis' => ['percent' => 'Percent of FOB', 'per_piece' => 'Per piece', 'per_dozen' => 'Per dozen', 'per_order' => 'Per order (fixed)'],
+        ],
         'ports' => ['type' => ['sea' => 'Sea port', 'air' => 'Airport', 'land' => 'Land port']],
         'payment_terms' => ['type' => [
             'lc_sight' => 'LC at sight', 'lc_usance' => 'LC usance', 'tt_advance' => 'TT in advance',
