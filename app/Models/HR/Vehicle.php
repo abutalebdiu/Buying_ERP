@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Vehicle extends Model
 {
-    use Searchable, SoftDeletes;
+    use Searchable, SoftDeletes, \App\Traits\HrRecord;
 
     protected $table = 'vehicles';
 
@@ -17,11 +17,23 @@ class Vehicle extends Model
     protected $casts = [
         'fitness_expires_on' => 'date',
         'tax_token_expires_on' => 'date',
+        'insurance_expires_on' => 'date',
+        'route_permit_expires_on' => 'date',
     ];
 
     public function scopeActive($query)
     {
         return $query->where('status', 'Active');
+    }
+
+    public function branch()
+    {
+        return $this->belongsTo(\App\Models\Setting\Branch::class, 'branch_id');
+    }
+
+    public function asset()
+    {
+        return $this->belongsTo(\App\Models\Report\Asset::class, 'asset_id');
     }
 
     public function driver()

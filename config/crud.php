@@ -46,6 +46,7 @@ return [
 
     // Sidebar heading per module. Used by erp:make-crud.
     'module_labels' => [
+        'Asset' => 'Admin & Assets',
         'Realization' => 'Commission & Export Money',
         'Claim' => 'Claims & Notes',
         'Logistics' => 'Logistics & Tracking',
@@ -53,7 +54,7 @@ return [
         'Inventory' => 'Inventory & Warehouse',
         'Setting' => 'ERP Setup',
         'Lc' => 'LC & Banking',
-        'HR' => 'HR Setup',
+        'HR' => 'HR & Admin',
         'Crm' => 'Party & CRM',
         'Sample' => 'Product & Sample',
         'Costing' => 'Costing & Commission',
@@ -64,6 +65,7 @@ return [
 
     // Icon per module in the sidebar (Bootstrap Icons). Used by erp:make-crud.
     'module_icons' => [
+        'Asset' => 'bi bi-pc-display',
         'Setting' => 'bi bi-gear',
         'Crm' => 'bi bi-person-lines-fill',
         'Sample' => 'bi bi-palette',
@@ -89,6 +91,14 @@ return [
     | the form even when the table allows null.
     */
     'required_columns' => [
+        // HR & admin (design 7.15).
+        'job_posts.title', 'job_posts.department_id', 'job_posts.employment_type', 'job_posts.vacancies', 'job_posts.opens_on', 'job_posts.closes_on',
+        'applicants.job_post_id', 'applicants.applied_on', 'applicants.name', 'applicants.phone', 'applicants.source',
+        'performance_reviews.employee_id', 'performance_reviews.reviewer_id', 'performance_reviews.period', 'performance_reviews.reviewed_on',
+        'asset_custodies.asset_id', 'asset_custodies.employee_id', 'asset_custodies.qty', 'asset_custodies.given_on', 'asset_custodies.condition_out',
+        'asset_maintenances.asset_id', 'asset_maintenances.type', 'asset_maintenances.serviced_on', 'asset_maintenances.work_done',
+        'travel_requests.employee_id', 'travel_requests.purpose', 'travel_requests.destination', 'travel_requests.from_on', 'travel_requests.to_on', 'travel_requests.travel_mode',
+        'vehicles.model', 'vehicles.fuel_type', 'holidays.name', 'holidays.type',
         // Budget & treasury (design 7.14).
         'budgets.financial_year_id', 'budgets.name',
         'cash_forecasts.forecast_on', 'cash_forecasts.direction', 'cash_forecasts.description', 'cash_forecasts.currency_id',
@@ -206,6 +216,10 @@ return [
         'buyer_claims.agreed_amount', 'buyer_claims.factory_share', 'buyer_claims.own_share'],
 
     'form_exclude' => [
+        // HR & admin: numbers, stages moved by buttons, the CV upload, the employee made on hiring, the rating from the score.
+        'job_posts.code', 'applicants.cv_path', 'applicants.employee_id', 'performance_reviews.rating', 'performance_reviews.stage', 'performance_reviews.finalised_at',
+        'travel_requests.code', 'travel_requests.stage', 'travel_requests.approved_by', 'travel_requests.approved_at', 'travel_requests.reject_reason',
+        'travel_requests.actual_cost', 'travel_requests.settled_on',
         'budgets.version', 'budgets.stage', 'budgets.approved_by', 'budgets.approved_at',
         'cash_forecasts.source_type', 'cash_forecasts.source_id', 'cash_forecasts.base_amount',
         // Finance: who locked a month and when, a revaluation's balances and result, and BDT values come from the system.
@@ -280,6 +294,12 @@ return [
     | How a row of a related table is named in dropdowns, where the default (code, name ...) is not right.
     */
     'label_columns' => [
+        'job_posts' => ['code', 'title'],
+        'applicants' => ['name'],
+        'travel_requests' => ['code'],
+        'vehicles' => ['reg_no'],
+        'assets' => ['code', 'title'],
+        'expenses' => ['invoice_no'],
         'budgets' => ['name'],
         'commission_invoices' => ['code'],
         'commission_receipts' => ['code'],
@@ -382,6 +402,8 @@ return [
     | "any" applies to every table. Parties live in users, told apart by type.
     */
     'fk_filters' => [
+        // HR & admin: repairs come from service providers, suppliers or transport companies; assets still in use.
+        'asset_maintenances' => ['vendor_id' => ['type' => ['service', 'supplier', 'transport']]],
         // Budget: an open year only.
         'budgets' => ['financial_year_id' => ['status' => ['Open']]],
         // Finance: only ledgers that take postings; a revaluation only on an asset or liability.
@@ -445,6 +467,14 @@ return [
     | The columns a list (and a child table on a show page) shows, in order, for tables too wide to show whole.
     */
     'list_columns' => [
+        'job_posts' => ['code', 'title', 'department_id', 'designation_id', 'vacancies', 'closes_on', 'stage'],
+        'applicants' => ['name', 'job_post_id', 'phone', 'applied_on', 'source', 'stage', 'interview_at'],
+        'performance_reviews' => ['employee_id', 'period', 'reviewer_id', 'score', 'rating', 'stage'],
+        'asset_custodies' => ['asset_id', 'employee_id', 'qty', 'given_on', 'location', 'returned_on'],
+        'asset_maintenances' => ['asset_id', 'type', 'serviced_on', 'vendor_id', 'cost', 'next_due_on'],
+        'travel_requests' => ['code', 'employee_id', 'destination', 'from_on', 'to_on', 'travel_mode', 'advance', 'stage'],
+        'vehicles' => ['reg_no', 'model', 'driver_id', 'fitness_expires_on', 'tax_token_expires_on', 'insurance_expires_on'],
+        'holidays' => ['holiday_on', 'name', 'type'],
         'budgets' => ['name', 'financial_year_id', 'branch_id', 'cost_center_id', 'version', 'stage', 'approved_at'],
         'cash_forecasts' => ['forecast_on', 'direction', 'description', 'currency_id', 'amount', 'probability', 'account_id', 'settled_on'],
         'posting_rules' => ['event', 'business_model', 'money_path', 'debit_ledger_id', 'credit_ledger_id', 'is_active'],
@@ -532,9 +562,9 @@ return [
     /*
     | Unique checks with no database index: table => [[columns, the one the user types last at the end]].
     */
-    // Tables whose model (App\\Traits\\FinanceRecord) clears a deleted row with the same key before saving, so a
+    // Tables whose model (App\\Traits\\FinanceRecord or HrRecord) clears a deleted row with the same key before saving, so a
     // deleted rule, month lock or cost head can be made again: their unique index is checked against live rows.
-    'unique_clears_deleted' => ['posting_rules', 'period_locks', 'post_costings'],
+    'unique_clears_deleted' => ['posting_rules', 'period_locks', 'post_costings', 'holidays', 'vehicles'],
 
     'unique_rules' => [
         'posting_rules' => [['event', 'business_model', 'money_path']],
@@ -572,6 +602,65 @@ return [
     | Rules a column type cannot say: table => [column => [rule ...]]. "php:" writes the rule as code.
     */
     'extra_rules' => [
+        // HR & admin (design 7.15).
+        'job_posts' => [
+            'designation_id' => ['php:new \\App\\Rules\\HrCheck("post_designation", $this->all(), $id)'],
+            'vacancies' => ['php:new \\App\\Rules\\HrCheck("post_vacancies", $this->all(), $id)'],
+            'stage' => ['php:new \\App\\Rules\\HrCheck("post_stage", $this->all(), $id)'],
+            'opens_on' => ['php:new \\App\\Rules\\HrCheck("post_opens", $this->all(), $id)'],
+            'salary_to' => ['gte:salary_from'],
+            'title' => ['min:3'],
+        ],
+        'applicants' => [
+            'job_post_id' => ['php:new \\App\\Rules\\HrCheck("applicant_post", $this->all(), $id)'],
+            'email' => ['php:new \\App\\Rules\\HrCheck("applicant_contact", $this->all(), $id)'],
+            'phone' => ['php:new \\App\\Rules\\HrCheck("applicant_contact", $this->all(), $id)'],
+            'stage' => ['php:new \\App\\Rules\\HrCheck("applicant_stage", $this->all(), $id)'],
+            'offered_salary' => ['php:new \\App\\Rules\\HrCheck("applicant_offer", $this->all(), $id)'],
+            'joining_on' => ['php:new \\App\\Rules\\HrCheck("applicant_joining", $this->all(), $id)'],
+            'applied_on' => ['before_or_equal:today'],
+            'name' => ['min:2'],
+        ],
+        'performance_reviews' => [
+            'reviewer_id' => ['php:new \\App\\Rules\\HrCheck("review_people", $this->all(), $id)'],
+            'period' => ['php:new \\App\\Rules\\HrCheck("review_period", $this->all(), $id)'],
+            'employee_id' => ['php:new \\App\\Rules\\HrCheck("review_lock", $this->all(), $id)'],
+            'reviewed_on' => ['before_or_equal:today'],
+        ],
+        'asset_custodies' => [
+            'asset_id' => ['php:new \\App\\Rules\\HrCheck("custody_asset", $this->all(), $id)'],
+            'employee_id' => ['php:new \\App\\Rules\\HrCheck("custody_employee", $this->all(), $id)'],
+            'returned_on' => ['before_or_equal:today'],
+            'condition_in' => ['php:new \\App\\Rules\\HrCheck("custody_return", $this->all(), $id)'],
+            'given_on' => ['before_or_equal:today'],
+        ],
+        'asset_maintenances' => [
+            'asset_id' => ['php:new \\App\\Rules\\HrCheck("maint_asset", $this->all(), $id)'],
+            'next_due_on' => ['php:new \\App\\Rules\\HrCheck("maint_next", $this->all(), $id)'],
+            'expense_id' => ['php:new \\App\\Rules\\HrCheck("maint_expense", $this->all(), $id)'],
+            'serviced_on' => ['before_or_equal:today'],
+            'work_done' => ['min:3'],
+        ],
+        'travel_requests' => [
+            'employee_id' => ['php:new \\App\\Rules\\HrCheck("trip_employee", $this->all(), $id)'],
+            'vehicle_id' => ['php:new \\App\\Rules\\HrCheck("trip_vehicle", $this->all(), $id)'],
+            'advance' => ['php:new \\App\\Rules\\HrCheck("trip_advance", $this->all(), $id)'],
+            'from_on' => ['php:new \\App\\Rules\\HrCheck("trip_dates", $this->all(), $id)'],
+            'purpose' => ['min:3', 'php:new \\App\\Rules\\HrCheck("trip_lock", $this->all(), $id)'],
+            'destination' => ['min:2'],
+        ],
+        'vehicles' => [
+            'driver_id' => ['php:new \\App\\Rules\\HrCheck("vehicle_driver", $this->all(), $id)'],
+            'asset_id' => ['php:new \\App\\Rules\\HrCheck("vehicle_asset", $this->all(), $id)'],
+            'fitness_expires_on' => ['php:new \\App\\Rules\\HrCheck("paper_date", $this->all(), $id)'],
+            'tax_token_expires_on' => ['php:new \\App\\Rules\\HrCheck("paper_date", $this->all(), $id)'],
+            'insurance_expires_on' => ['php:new \\App\\Rules\\HrCheck("paper_date", $this->all(), $id)'],
+            'route_permit_expires_on' => ['php:new \\App\\Rules\\HrCheck("paper_date", $this->all(), $id)'],
+        ],
+        'holidays' => [
+            'holiday_on' => ['php:new \\App\\Rules\\HrCheck("holiday_date", $this->all(), $id)'],
+            'name' => ['min:3'],
+        ],
         // Budget & treasury (design 7.14).
         'budgets' => [
             'financial_year_id' => ['php:new \\App\\Rules\\BudgetCheck("year", $this->all(), $id)'],
@@ -1029,6 +1118,42 @@ return [
     | Field names where the column name reads badly: table => [column => title].
     */
     'titles' => [
+        'job_posts' => [
+            'code' => 'Post No.', 'title' => 'Job Title', 'department_id' => 'Department', 'designation_id' => 'Designation', 'employment_type' => 'Employment Type',
+            'location' => 'Work Place', 'vacancies' => 'Vacancies', 'opens_on' => 'Opens On', 'closes_on' => 'Closes On', 'salary_from' => 'Salary From (BDT/month)',
+            'salary_to' => 'Salary To (BDT/month)', 'description' => 'Job Description', 'stage' => 'Stage', 'closed_reason' => 'Why Closed',
+        ],
+        'applicants' => [
+            'job_post_id' => 'Job Post', 'applied_on' => 'Applied On', 'phone' => 'Mobile', 'source' => 'Came Through', 'current_company' => 'Current Company',
+            'experience_years' => 'Experience (years)', 'expected_salary' => 'Expected Salary (BDT/month)', 'interview_at' => 'Interview At',
+            'interview_score' => 'Interview Score (%)', 'offered_salary' => 'Salary Offered (BDT/month)', 'joining_on' => 'Joining On',
+            'rejection_reason' => 'Why Not Taken', 'employee_id' => 'Employee Record', 'stage' => 'Stage',
+        ],
+        'performance_reviews' => [
+            'employee_id' => 'Employee', 'period' => 'Period (2026, 2026-H1, 2026-Q2)', 'reviewer_id' => 'Reviewer', 'reviewed_on' => 'Reviewed On',
+            'score' => 'Score (%)', 'rating' => 'Rating', 'comment' => 'Overall Comment', 'strengths' => 'Strengths', 'improvements' => 'To Improve',
+            'goals' => 'Goals for Next Period', 'stage' => 'Stage', 'finalised_at' => 'Finalised At',
+        ],
+        'asset_custodies' => [
+            'asset_id' => 'Asset', 'employee_id' => 'Given To', 'qty' => 'Quantity', 'location' => 'Kept At', 'purpose' => 'Purpose', 'given_on' => 'Given On',
+            'condition_out' => 'Condition When Given', 'returned_on' => 'Returned On (blank: still held)', 'condition_in' => 'Condition on Return', 'return_note' => 'Return Note',
+        ],
+        'asset_maintenances' => [
+            'asset_id' => 'Asset', 'type' => 'Type', 'vendor_id' => 'Service Provider', 'work_done' => 'Work Done', 'serviced_on' => 'Serviced On',
+            'cost' => 'Cost (BDT)', 'invoice_no' => 'Bill No.', 'next_due_on' => 'Next Service Due', 'expense_id' => 'Paid by Expense (optional)', 'remarks' => 'Remarks',
+        ],
+        'travel_requests' => [
+            'code' => 'Trip No.', 'employee_id' => 'Employee', 'purpose' => 'Purpose', 'destination' => 'Destination', 'from_on' => 'Leaving On', 'to_on' => 'Back On',
+            'travel_mode' => 'Travel By', 'vehicle_id' => 'Office Vehicle', 'estimated_cost' => 'Expected Cost (BDT)', 'advance' => 'Advance (BDT)',
+            'stage' => 'Stage', 'approved_by' => 'Approved By', 'approved_at' => 'Approved At', 'reject_reason' => 'Why Rejected',
+            'actual_cost' => 'Actual Cost (BDT)', 'settled_on' => 'Settled On', 'remarks' => 'Remarks',
+        ],
+        'vehicles' => [
+            'reg_no' => 'Registration No.', 'model' => 'Make & Model', 'fuel_type' => 'Fuel', 'branch_id' => 'Branch', 'asset_id' => 'Fixed Asset (optional)',
+            'driver_id' => 'Driver', 'fitness_expires_on' => 'Fitness Expires On', 'tax_token_expires_on' => 'Tax Token Expires On',
+            'insurance_expires_on' => 'Insurance Expires On', 'route_permit_expires_on' => 'Route Permit Expires On', 'remarks' => 'Remarks',
+        ],
+        'holidays' => ['holiday_on' => 'Date', 'name' => 'Holiday', 'type' => 'Type', 'remarks' => 'Remarks'],
         'budgets' => [
             'financial_year_id' => 'Financial Year', 'branch_id' => 'Branch (blank: whole company)', 'cost_center_id' => 'Cost Center / Department (blank: all)',
             'name' => 'Budget Name', 'version' => 'Version', 'stage' => 'Stage', 'approved_by' => 'Approved By', 'approved_at' => 'Approved At', 'remarks' => 'Remarks',
@@ -1217,6 +1342,10 @@ return [
     | How a column reads in lists and show pages where its raw value means nothing: table => [column => expression].
     */
     'display' => [
+        'job_posts' => ['stage' => "\App\Support\Hr::label(\App\Support\Hr::POST_STAGES, {var}->stage)", 'employment_type' => "\App\Support\Hr::label(\App\Support\Hr::EMPLOYMENT_TYPES, {var}->employment_type)"],
+        'applicants' => ['stage' => "\App\Support\Hr::label(\App\Support\Hr::APPLICANT_STAGES, {var}->stage)"],
+        'performance_reviews' => ['stage' => "\App\Support\Hr::label(\App\Support\Hr::REVIEW_STAGES, {var}->stage)", 'rating' => '__({var}->rating)'],
+        'travel_requests' => ['stage' => "\App\Support\Hr::label(\App\Support\Hr::TRAVEL_STAGES, {var}->stage)", 'approved_by' => '{var}->approvedBy?->name'],
         'budgets' => [
             'stage' => '__({var}->stage)',
             'approved_by' => '{var}->approvedBy?->name',
@@ -1356,6 +1485,11 @@ return [
     | Extra panels on a show page, above the related lists: table => [partial ...].
     */
     'show_partials' => [
+        'job_posts' => ['admin.hr.partials.post-summary'],
+        'applicants' => ['admin.hr.partials.applicant-actions'],
+        'performance_reviews' => ['admin.hr.partials.review-actions'],
+        'travel_requests' => ['admin.hr.partials.trip-actions'],
+        'vehicles' => ['admin.hr.partials.vehicle-papers'],
         'budgets' => ['admin.budget.partials.budget-grid'],
         'commission_invoices' => ['admin.realization.partials.invoice-summary'],
         'commission_receipts' => ['admin.realization.partials.receipt-summary'],
@@ -1389,6 +1523,8 @@ return [
     | Number limits beyond "not below zero": table => [column => value].
     */
     'min_values' => [
+        'job_posts' => ['vacancies' => 1],
+        'asset_custodies' => ['qty' => 1],
         'cash_forecasts' => ['amount' => 0.01, 'exchange_rate' => 0.000001, 'probability' => 1],
         'fx_revaluations' => ['rate' => 0.000001],
         'post_costings' => ['planned' => 0, 'actual' => 0, 'exchange_rate' => 0.000001],
@@ -1449,6 +1585,10 @@ return [
         'factory_evaluations' => ['capacity_pcs_month' => 1, 'lines' => 1],
     ],
     'max_values' => [
+        'job_posts' => ['vacancies' => 500],
+        'applicants' => ['experience_years' => 60, 'interview_score' => 100],
+        'performance_reviews' => ['score' => 100],
+        'asset_custodies' => ['qty' => 100000],
         'cash_forecasts' => ['probability' => 100],
         'tax_rates' => ['rate' => 100],
         'period_locks' => ['month' => 12],
@@ -1482,6 +1622,9 @@ return [
     | Format checks: table => [column => regular expression].
     */
     'patterns' => [
+        'applicants' => ['phone' => '/^\+?[0-9][0-9\s\-()]{6,19}$/'],
+        'vehicles' => ['reg_no' => '/^[A-Za-z][A-Za-z0-9 \-]{3,39}$/'],
+        'asset_maintenances' => ['invoice_no' => '/^[A-Za-z0-9][A-Za-z0-9\-\/ .]{1,59}$/'],
         'commission_receipts' => ['bank_ref' => '/^[A-Za-z0-9][A-Za-z0-9\\-\\/ .]{2,59}$/'],
         'bill_submissions' => ['bank_ref' => '/^[A-Za-z0-9][A-Za-z0-9\\-\\/ .]{2,59}$/'],
         'realizations' => ['prc_no' => '/^[A-Za-z0-9][A-Za-z0-9\\-\\/ .]{2,39}$/'],
@@ -1503,6 +1646,14 @@ return [
     | Extra traits for a generated model.
     */
     'model_traits' => [
+        'job_posts' => ['App\\Traits\\HrRecord'],
+        'applicants' => ['App\\Traits\\HrRecord'],
+        'performance_reviews' => ['App\\Traits\\HrRecord'],
+        'asset_custodies' => ['App\\Traits\\HrRecord'],
+        'asset_maintenances' => ['App\\Traits\\HrRecord'],
+        'travel_requests' => ['App\\Traits\\HrRecord'],
+        'vehicles' => ['App\\Traits\\HrRecord'],
+        'holidays' => ['App\\Traits\\HrRecord'],
         'budgets' => ['App\\Traits\\BudgetRecord'],
         'cash_forecasts' => ['App\\Traits\\BudgetRecord'],
         'posting_rules' => ['App\\Traits\\FinanceRecord'],
@@ -1571,6 +1722,8 @@ return [
     | Child lists shown on a record's page: table => [child table => foreign key].
     */
     'children' => [
+        'job_posts' => ['applicants' => 'job_post_id'],
+        'vehicles' => ['travel_requests' => 'vehicle_id'],
         'commission_invoices' => ['commission_receipt_allocations' => 'commission_invoice_id', 'credit_debit_notes' => 'commission_invoice_id'],
         'commission_receipts' => ['commission_receipt_allocations' => 'commission_receipt_id'],
         'realizations' => ['realization_distributions' => 'realization_id', 'factory_payables' => 'realization_id'],
@@ -1640,6 +1793,8 @@ return [
         ['from_on', 'to_on'],
         ['valid_from', 'valid_until'],
         ['given_on', 'returned_on'],
+        ['opens_on', 'closes_on'],
+        ['serviced_on', 'next_due_on'],
         ['arrive_on', 'leave_on'],
         ['issued_on', 'expires_on'],
         ['submitted_on', 'result_on'],
@@ -1656,6 +1811,12 @@ return [
     | The form shows a dropdown and the request accepts only these values.
     */
     'column_options' => [
+        'job_posts' => ['employment_type' => \App\Support\Hr::EMPLOYMENT_TYPES, 'stage' => \App\Support\Hr::POST_STAGES],
+        'applicants' => ['source' => \App\Support\Hr::SOURCES, 'stage' => ['applied' => 'Applied', 'shortlisted' => 'Shortlisted', 'interview' => 'Interview', 'offered' => 'Offered', 'rejected' => 'Rejected', 'withdrawn' => 'Withdrawn']],
+        'asset_custodies' => ['condition_out' => \App\Support\Hr::CONDITIONS, 'condition_in' => \App\Support\Hr::RETURN_CONDITIONS],
+        'asset_maintenances' => ['type' => \App\Support\Hr::MAINTENANCE_TYPES],
+        'travel_requests' => ['travel_mode' => \App\Support\Hr::TRAVEL_MODES],
+        'vehicles' => ['fuel_type' => \App\Support\Hr::FUEL_TYPES],
         'cash_forecasts' => ['direction' => \App\Support\Treasury::DIRECTIONS],
         'posting_rules' => [
             'event' => array_map(fn ($e) => $e[0], \App\Support\Finance::EVENTS),

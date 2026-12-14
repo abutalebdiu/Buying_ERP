@@ -10,13 +10,13 @@ use Illuminate\Validation\Rule;
 class PartyRequest extends FormRequest
 {
     /** Types this screen may create. Customers and suppliers keep their own screens for balances. */
-    public const NEW_TYPES = ['buyer', 'factory', 'forwarder', 'cnf', 'bank', 'lab', 'inspection', 'agent', 'hotel', 'transport'];
+    public const NEW_TYPES = ['buyer', 'factory', 'forwarder', 'cnf', 'bank', 'lab', 'inspection', 'agent', 'hotel', 'transport', 'service'];
 
     public const TYPES = [
         'buyer' => 'Buyer', 'customer' => 'Customer', 'factory' => 'Factory', 'supplier' => 'Supplier',
         'forwarder' => 'Freight forwarder', 'cnf' => 'C&F agent', 'bank' => 'Bank', 'lab' => 'Testing lab',
         'inspection' => 'Inspection company',
-        'agent' => 'Agent', 'hotel' => 'Hotel', 'transport' => 'Transport',
+        'agent' => 'Agent', 'hotel' => 'Hotel', 'transport' => 'Transport', 'service' => 'Service provider',
     ];
 
     public function authorize(): bool

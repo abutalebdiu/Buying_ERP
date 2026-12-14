@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Holiday extends Model
 {
-    use Searchable, SoftDeletes;
+    use Searchable, SoftDeletes, \App\Traits\HrRecord;
 
     protected $table = 'holidays';
 

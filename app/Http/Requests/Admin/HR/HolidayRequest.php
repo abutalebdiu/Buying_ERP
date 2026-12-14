@@ -21,9 +21,10 @@ class HolidayRequest extends FormRequest
         $id = $this->route('holiday')?->id;
 
         return [
-            'holiday_on' => ['required', 'date', Rule::unique('holidays', 'holiday_on')->ignore($id)],
-            'name' => ['required', 'string', 'max:191'],
-            'type' => ['nullable', Rule::in(array_keys(['public' => 'Public holiday', 'festival' => 'Festival', 'weekly' => 'Weekly off', 'company' => 'Company holiday']))],
+            'holiday_on' => ['required', 'date', Rule::unique('holidays', 'holiday_on')->ignore($id)->whereNull('deleted_at'), new \App\Rules\HrCheck("holiday_date", $this->all(), $id)],
+            'name' => ['required', 'string', 'max:191', 'min:3'],
+            'type' => ['required', Rule::in(array_keys(['public' => 'Public holiday', 'festival' => 'Festival', 'weekly' => 'Weekly off', 'company' => 'Company holiday']))],
+            'remarks' => ['nullable', 'string'],
             'status' => ['sometimes', 'required', Rule::in(['Active', 'Inactive'])],
         ];
     }
@@ -33,8 +34,9 @@ class HolidayRequest extends FormRequest
         // Field names as the form shows them, so messages read "The UOM field is required."
         return [
             'holiday_on' => 'Date',
-            'name' => 'Name',
+            'name' => 'Holiday',
             'type' => 'Type',
+            'remarks' => 'Remarks',
         ];
     }
 }
