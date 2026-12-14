@@ -117,7 +117,22 @@ class ProductController extends Controller
         $data['categories'] = ProductCategory::get();
         $data['brands'] = ProductBrand::get();
         $data['countries'] = Country::where('status','Active')->get();
+        $data += $this->erpLookups();
         return view('admin.products.products.create', $data);
+    }
+
+    /** Item types, units and HS codes for the form (Buying ERP fields). */
+    private function erpLookups(?Product $product = null): array
+    {
+        $pick = fn ($table, $col) => \Illuminate\Support\Facades\DB::table($table)->whereNull('deleted_at')
+            ->where(fn ($q) => $q->where('status', 'Active')->orWhere('id', $product?->{$col}))
+            ->orderBy('code')->get(['id', 'code']);
+
+        return [
+            'itemTypes' => Product::ITEM_TYPES,
+            'uoms' => $pick('uoms', 'uom_id'),
+            'hsCodes' => $pick('hs_codes', 'hs_code_id'),
+        ];
     }
 
     /**
@@ -134,6 +149,10 @@ class ProductController extends Controller
             'country_id'          => 'nullable|exists:countries,id',
             'purchase_price'      => 'nullable|numeric|min:0|max:999999999',
             'sale_price'          => 'nullable|numeric|min:0|max:999999999',
+            'item_type'           => ['required', \Illuminate\Validation\Rule::in(array_keys(Product::ITEM_TYPES))],
+            'uom_id'              => 'nullable|integer|exists:uoms,id',
+            'hs_code_id'          => 'nullable|integer|exists:hs_codes,id',
+            'sku'                 => 'nullable|string|max:191',
             // The pixel limit stops a small file that unpacks into a huge picture.
             'image'               => 'nullable|image|mimes:jpg,jpeg,png,webp|max:4096|dimensions:max_width=6000,max_height=6000',
         ];
@@ -241,6 +260,7 @@ class ProductController extends Controller
         $data['categories'] = ProductCategory::get();
         $data['brands'] = ProductBrand::get();
         $data['countries'] = Country::where('status','Active')->get();
+        $data += $this->erpLookups($product);
         return view('admin.products.products.edit', compact('product'), $data);
     }
 

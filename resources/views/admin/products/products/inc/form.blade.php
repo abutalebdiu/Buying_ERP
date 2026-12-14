@@ -34,13 +34,43 @@
         </select>
     </x-form-field>
 
-    <x-form-field label="Brand" name="product_brand_id" width="col-12 col-md-3" required>
-        <select name="product_brand_id" class="form-control {{ $invalid('product_brand_id') }}" required>
+    <x-form-field label="Brand" name="product_brand_id" width="col-12 col-md-3">
+        <select name="product_brand_id" class="form-control {{ $invalid('product_brand_id') }}">
             <option value="">@lang('Select Brand')</option>
             @foreach ($brands as $brand)
                 <option value="{{ $brand->id }}" @selected($value('product_brand_id') == $brand->id)>{{ $brand->name }}</option>
             @endforeach
         </select>
+    </x-form-field>
+
+    <x-form-field label="Item Type" name="item_type" width="col-12 col-md-3" required hint="Fabric, trims and accessories can go into a BOM.">
+        <select name="item_type" class="form-control {{ $invalid('item_type') }}" required>
+            @foreach ($itemTypes as $key => $label)
+                <option value="{{ $key }}" @selected(($value('item_type') ?? 'finished') === $key)>@lang($label)</option>
+            @endforeach
+        </select>
+    </x-form-field>
+
+    <x-form-field label="Unit (UOM)" name="uom_id" width="col-12 col-md-3">
+        <select name="uom_id" class="form-control {{ $invalid('uom_id') }}">
+            <option value="">@lang('Select Unit')</option>
+            @foreach ($uoms as $uom)
+                <option value="{{ $uom->id }}" @selected($value('uom_id') == $uom->id)>{{ $uom->code }}</option>
+            @endforeach
+        </select>
+    </x-form-field>
+
+    <x-form-field label="HS Code" name="hs_code_id" width="col-12 col-md-3">
+        <select name="hs_code_id" class="form-control {{ $invalid('hs_code_id') }}">
+            <option value="">@lang('Select HS Code')</option>
+            @foreach ($hsCodes as $hs)
+                <option value="{{ $hs->id }}" @selected($value('hs_code_id') == $hs->id)>{{ $hs->code }}</option>
+            @endforeach
+        </select>
+    </x-form-field>
+
+    <x-form-field label="SKU" name="sku" width="col-12 col-md-3">
+        <input type="text" name="sku" class="form-control {{ $invalid('sku') }}" value="{{ $value('sku') }}" maxlength="191">
     </x-form-field>
 
     <x-form-field label="Purchase Price" name="purchase_price" width="col-12 col-md-3">

@@ -76,8 +76,8 @@
                                     @foreach ($products as $item)
                                     <tr>
                                         <td>{{ $item->name }}</td>
-                                        <td>{{ $item->category->name }}</td>
-                                        <td>{{ $item->brand->name }}</td>
+                                        <td>{{ $item->category?->name ?? '-' }}</td>
+                                        <td>{{ $item->brand?->name ?? '-' }}</td>
                                         <td>{{ $item->getstock($item->id) }}</td>
                                         <td>{{ number_format($item->purchase_price, 3) }}</td>
                                         <td>{{ number_format($item->purchase_price * $item->getstock($item->id), 3) }}</td>

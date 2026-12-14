@@ -18,6 +18,30 @@ class Product extends Model
 
     protected $guarded = [];
 
+    /** What the item is used for (Buying ERP): garments sold, or materials in a BOM, or office goods. */
+    public const ITEM_TYPES = [
+        'finished' => 'Finished garment',
+        'fabric' => 'Fabric',
+        'trim' => 'Trim',
+        'accessory' => 'Accessory',
+        'packing' => 'Packing material',
+        'service' => 'Service',
+        'office' => 'Office item',
+    ];
+
+    /** Item types that go into a BOM or a trims approval. */
+    public const MATERIAL_TYPES = ['fabric', 'trim', 'accessory', 'packing'];
+
+    public function uom()
+    {
+        return $this->belongsTo(\App\Models\Setting\Uom::class, 'uom_id');
+    }
+
+    public function hsCode()
+    {
+        return $this->belongsTo(\App\Models\Setting\HsCode::class, 'hs_code_id');
+    }
+
     /** Where product pictures live, under public/. `products.image` holds the file name. */
     public const IMAGE_PATH = 'assets/images/product';
 

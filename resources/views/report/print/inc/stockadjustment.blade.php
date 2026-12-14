@@ -5,8 +5,8 @@
     @foreach ($data['products'] as $item)
     <tr>
         <td>{{ $item->name }}</td>
-        <td>{{ $item->category->name }}</td>
-        <td>{{ $item->brand->name }}</td>
+        <td>{{ $item->category?->name ?? '-' }}</td>
+        <td>{{ $item->brand?->name ?? '-' }}</td>
         <td>{{ $item->getstock($item->id) }}</td>
     </tr>
     @php
