@@ -24,3 +24,4 @@ Route::resource('season', \App\Http\Controllers\Admin\Setting\SeasonController::
 Route::resource('color', \App\Http\Controllers\Admin\Sample\ColorController::class);
 Route::resource('size', \App\Http\Controllers\Admin\Sample\SizeController::class);
 Route::resource('sampletype', \App\Http\Controllers\Admin\Sample\SampleTypeController::class);
+Route::resource('costhead', \App\Http\Controllers\Admin\Costing\CostHeadController::class);

@@ -101,4 +101,18 @@ return array (
       ),
     ),
   ),
+  'Costing' => 
+  array (
+    'label' => 'Costing',
+    'icon' => 'bi bi-calculator',
+    'items' => 
+    array (
+      0 => 
+      array (
+        'route' => 'admin.costhead.index',
+        'label' => 'Cost Heads',
+        'icon' => 'bi bi-circle',
+      ),
+    ),
+  ),
 );
