@@ -15,7 +15,7 @@
              :method="$item ? 'PUT' : 'POST'"
              :back="$returnTo ?: route('admin.{{route}}.index')"
              back-label="{{modelTitlePlural}}"
-             :submit="$item ? 'Update' : 'Save'">
+             :submit="$item ? 'Update' : 'Save'"{{formFiles}}>
 
     @if ($errors->any())
         <div class="col-12">

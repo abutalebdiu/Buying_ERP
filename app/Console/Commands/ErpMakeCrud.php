@@ -116,6 +116,11 @@ class ErpMakeCrud extends GeneratorCommand
                 $this->uniqueIndexes[] = $index['columns'];
             }
         }
+        // Keys the table has no index for but the business still treats as one (BOM version within a style).
+        foreach (config("crud.unique_rules.{$this->table}", []) as $columns) {
+            // No index stands behind it, so a deleted row must not block a new one.
+            $this->uniqueIndexes[] = $columns + ['soft' => true];
+        }
 
         foreach ($this->getColumns() as $column) {
             $this->meta[$column['name']] = $this->describeColumn($column);
@@ -133,6 +138,11 @@ class ErpMakeCrud extends GeneratorCommand
             if ($computed = config("crud.computed.{$this->table}.{$name}")) {
                 $m['hidden'] = true;
                 $m['computed'] = $computed;
+            }
+            if ($folder = config("crud.images.{$this->table}.{$name}")) {
+                $m['kind'] = 'image';
+                $m['folder'] = $folder;
+                $m['max'] = null;
             }
             if ($options = config("crud.column_options.{$this->table}.{$name}")) {
                 $m['kind'] = 'enum';
@@ -379,6 +389,9 @@ class ErpMakeCrud extends GeneratorCommand
             if (in_array($m['kind'], ['text', 'email'])) {
                 $search[] = "'{$m['name']}'";
             }
+            if ($m['kind'] === 'image') {
+                continue;
+            }
             $export[] = "            '{$m['title']}' => '{$m['name']}',";
         }
 
@@ -402,6 +415,11 @@ class ErpMakeCrud extends GeneratorCommand
             '{{storeExtra}}' => $this->withComputed($this->auditArray(['entry_id' => "auth('admin')->id()", 'status' => "'Active'"])),
             '{{updateExtra}}' => $this->withComputed($this->auditArray(['edit_id' => "auth('admin')->id()"])),
             '{{showRelated}}' => $this->relatedCode(),
+            '{{imageProps}}' => ($images = $this->imageColumns())
+                ? "\n    use \\App\\Traits\\ErpImages;\n\n    /** Picture columns and their folders under public/. */\n    protected array \$imageColumns = " . $this->exportOptions($images) . ";\n"
+                : '',
+            '{{storeData}}' => $this->imageColumns() ? '$this->withImages($request, $request->validated())' : '$request->validated()',
+            '{{updateData}}' => $this->imageColumns() ? '$this->withImages($request, $request->validated(), $' . Str::lower($this->name) . ')' : '$request->validated()',
             '{{deleteAudit}}' => $this->hasColumn('deleted_id')
                 ? "\$" . Str::lower($this->name) . "->update(['deleted_id' => auth('admin')->id()]);\n            "
                 : '',
@@ -422,6 +440,12 @@ class ErpMakeCrud extends GeneratorCommand
         ]));
 
         return $this;
+    }
+
+    /** column => folder for picture columns. */
+    protected function imageColumns(): array
+    {
+        return collect($this->formColumns())->where('kind', 'image')->mapWithKeys(fn ($m) => [$m['name'] => $m['folder']])->all();
     }
 
     /** Values worked out on save, never typed (base_amount = amount x exchange_rate). */
@@ -466,8 +490,8 @@ class ErpMakeCrud extends GeneratorCommand
             [$columns, $hasStatus] = $this->metaFor($child);
             $route = Str::lower(Str::studly(Str::singular($child)));
             $cols = [];
-            foreach ($columns as $c) {
-                if ($c['name'] === $fk) {
+            foreach ($this->listColumns($child, $columns) as $c) {
+                if ($c['name'] === $fk || $c['kind'] === 'image') {
                     continue;
                 }
                 $expr = trim(Str::between($this->displayExpr($c, '$r'), '{{', '}}'));
@@ -487,6 +511,21 @@ class ErpMakeCrud extends GeneratorCommand
         }
 
         return $out ? "\n" . implode("\n", $out) : '';
+    }
+
+    /**
+     * The columns a list shows. A wide table (a style has fourteen) names its few in
+     * config/crud.php list_columns, in the order wanted; the rest stay on the show page.
+     */
+    protected function listColumns(string $table, array $columns): array
+    {
+        $wanted = config("crud.list_columns.{$table}");
+        if (! $wanted) {
+            return $columns;
+        }
+        $byName = collect($columns)->keyBy('name');
+
+        return collect($wanted)->filter(fn ($c) => $byName->has($c))->map(fn ($c) => $byName[$c])->values()->all();
     }
 
     protected function varSingularName(): string
@@ -528,6 +567,13 @@ class ErpMakeCrud extends GeneratorCommand
             $active = var_export(config("crud.active_values.{$t}", 'Active'), true);
             $code .= "\n                ->where(fn (\$q) => \$q->where('status', {$active})->orWhere('id', \$item?->{$m['name']}))";
         }
+        if ($sql = config("crud.label_sql.{$t}")) {
+            // A label built from another table (a BOM reads as "ST-1001 - H&M - v2").
+            $code .= "\n                ->orderBy('id')->get(['id', DB::raw(" . var_export("({$sql}) as label", true) . ')])'
+                . "\n                ->mapWithKeys(fn (\$r) => [\$r->id => \$r->label]),";
+
+            return $code;
+        }
         $code .= "\n                ->orderBy('{$cols[0]}')->get({$select})"
             . "\n                ->mapWithKeys(fn (\$r) => [\$r->id => {$label}]),";
 
@@ -539,11 +585,21 @@ class ErpMakeCrud extends GeneratorCommand
         $rules = [];
         $rules[] = ($m['nullable'] && $m['kind'] !== 'bool') ? "'nullable'" : "'required'";
 
+        if ($m['kind'] === 'image') {
+            // The pixel limit stops a small file that unpacks into a huge picture.
+            return ["'nullable'", "'image'", "'mimes:jpg,jpeg,png,webp'", "'max:4096'", "'dimensions:max_width=6000,max_height=6000'"];
+        }
+
         switch ($m['kind']) {
             case 'fk':
                 $rules[] = "'integer'";
-                $rules[] = ($filters = $this->fkFilters($m['name']))
-                    ? "Rule::exists('{$m['foreign_table']}', 'id')" . collect($filters)->map(fn ($v, $c) => "->whereIn('{$c}', " . $this->exportList($v) . ')')->implode('')
+                $filters = $this->fkFilters($m['name']);
+                // The chosen row must belong to what else is on the form (a brand of the chosen buyer).
+                $match = config("crud.fk_match.{$this->table}.{$m['name']}", []);
+                $rules[] = ($filters || $match)
+                    ? "Rule::exists('{$m['foreign_table']}', 'id')"
+                        . collect($filters)->map(fn ($v, $c) => "->whereIn('{$c}', " . $this->exportList($v) . ')')->implode('')
+                        . collect($match)->map(fn ($field, $c) => "->where('{$c}', \$this->input('{$field}'))")->implode('')
                     : "'exists:{$m['foreign_table']},id'";
                 if ($m['foreign_table'] === $this->table) {
                     // A row cannot be its own parent.
@@ -554,15 +610,15 @@ class ErpMakeCrud extends GeneratorCommand
                 $rules[] = "'boolean'";
                 break;
             case 'integer':
-                $rules[] = "'integer'";
-                if ($m['unsigned']) {
-                    $rules[] = "'min:0'";
-                }
-                break;
             case 'decimal':
-                $rules[] = "'numeric'";
-                if ($m['unsigned']) {
-                    $rules[] = "'min:0'";
+                $rules[] = $m['kind'] === 'integer' ? "'integer'" : "'numeric'";
+                // Limits from config/crud.php first (a version starts at 1, a wastage % is at most 100).
+                $min = config("crud.min_values.{$this->table}.{$m['name']}") ?? ($m['unsigned'] ? 0 : null);
+                if ($min !== null) {
+                    $rules[] = "'min:{$min}'";
+                }
+                if (($max = config("crud.max_values.{$this->table}.{$m['name']}")) !== null) {
+                    $rules[] = "'max:{$max}'";
                 }
                 break;
             case 'date':
@@ -592,12 +648,19 @@ class ErpMakeCrud extends GeneratorCommand
         }
 
         foreach ($this->uniqueIndexes as $columns) {
-            if ($columns[0] !== $m['name']) {
+            // On a two-column key the message belongs on the column the user types last
+            // (style_no within a buyer, color within a style), so the rule goes there.
+            $soft = ! empty($columns['soft']) && isset($this->meta['deleted_at']);
+            $columns = array_values(array_filter($columns, 'is_int', ARRAY_FILTER_USE_KEY));
+            if (end($columns) !== $m['name']) {
                 continue;
             }
             $rule = "Rule::unique('{$this->table}', '{$m['name']}')";
-            foreach (array_slice($columns, 1) as $other) {
+            foreach (array_slice($columns, 0, -1) as $other) {
                 $rule .= "->where('{$other}', \$this->input('{$other}'))";
+            }
+            if ($soft) {
+                $rule .= "->whereNull('deleted_at')";
             }
             $rules[] = $rule . '->ignore($id)';
         }
@@ -660,10 +723,13 @@ class ErpMakeCrud extends GeneratorCommand
         $var = '$item';
         $head = $body = $show = $form = [];
 
-        foreach ($this->formColumns() as $m) {
+        foreach ($this->listColumns($this->table, $this->formColumns()) as $m) {
             $num = in_array($m['kind'], ['integer', 'decimal']) ? ' class="text-end"' : '';
             $head[] = "            <th{$num}>@lang('{$m['title']}')</th>";
             $body[] = "                <td{$num}>{$this->displayExpr($m, $var)}</td>";
+        }
+
+        foreach ($this->formColumns() as $m) {
             $show[] = "                    <div class=\"" . ($m['kind'] === 'textarea' ? 'col-12' : 'col-12 col-md-4') . "\">\n                        <dt>@lang('{$m['title']}')</dt>\n                        <dd>" . $this->displayExpr($m, '$' . Str::lower($this->name), true) . "</dd>\n                    </div>";
             $form[] = $this->formField($m);
         }
@@ -684,6 +750,7 @@ class ErpMakeCrud extends GeneratorCommand
                 ? "\n                <td><span class=\"btn btn-{{ statusButton(\$item->status) }} btn-sm\">{{ \$item->status }}</span></td>"
                 : '',
             '{{relatedSections}}' => $this->relatedSections(),
+            '{{formFiles}}' => $this->imageColumns() ? "\n             :files=\"true\"" : '',
             '{{searchPlaceholder}}' => implode(', ', array_map(fn ($m) => $m['title'], array_filter($this->formColumns(), fn ($m) => in_array($m['kind'], ['text', 'email'])))) ?: 'Search',
         ];
 
@@ -707,6 +774,7 @@ class ErpMakeCrud extends GeneratorCommand
                     : "{{ optional({$var}->{$m['relation']})->{$m['label_columns'][0]} }}")
                 : "{{ {$col} }}",
             'bool' => "{{ {$col} ? __('Yes') : __('No') }}",
+            'image' => "@if ({$col})<img src=\"{{ asset('{$m['folder']}/' . {$col}) }}\" alt=\"\" class=\"img-thumbnail " . ($full ? 'erp-thumb-lg' : 'erp-thumb') . "\">@else - @endif",
             'enum' => '{{ ' . $this->exportOptions($m['options']) . "[{$col}] ?? {$col} }}",
             'decimal' => "{{ \\App\\Lib\\ErpFormat::number({$col}, " . ($m['scale'] ?? 2) . ', ' . min(2, $m['scale'] ?? 2) . ') }}',
             'date' => "{{ optional({$col})->format('d M Y') }}",
@@ -744,8 +812,14 @@ class ErpMakeCrud extends GeneratorCommand
         if ($m['step']) {
             $attrs[] = "step=\"{$m['step']}\"";
         }
-        if ($m['unsigned'] && in_array($m['kind'], ['integer', 'decimal'])) {
-            $attrs[] = 'min="0"';
+        if (in_array($m['kind'], ['integer', 'decimal'])) {
+            $min = config("crud.min_values.{$this->table}.{$m['name']}") ?? ($m['unsigned'] ? 0 : null);
+            if ($min !== null) {
+                $attrs[] = "min=\"{$min}\"";
+            }
+            if (($max = config("crud.max_values.{$this->table}.{$m['name']}")) !== null) {
+                $attrs[] = "max=\"{$max}\"";
+            }
         }
 
         $stub = match ($m['kind']) {
@@ -753,6 +827,7 @@ class ErpMakeCrud extends GeneratorCommand
             'enum' => 'select-enum',
             'bool' => 'select-bool',
             'textarea' => 'textarea',
+            'image' => 'image',
             default => 'input',
         };
 
@@ -773,6 +848,7 @@ class ErpMakeCrud extends GeneratorCommand
             '{{attrs}}' => $attrs ? ' ' . implode(' ', $attrs) : '',
             '{{value}}' => $value,
             '{{relation}}' => $m['relation'] ?? '',
+            '{{folder}}' => $m['folder'] ?? '',
             '{{enumOptions}}' => $this->exportOptions($m['options']),
             '{{emptyOption}}' => $required ? '' : "\n            <option value=\"\">@lang('-- None --')</option>",
         ]);

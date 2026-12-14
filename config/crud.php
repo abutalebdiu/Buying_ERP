@@ -90,6 +90,15 @@ return [
         'buyer_brands.buyer_id', 'communications.related_type', 'communications.related_id', 'communications.type',
         'communications.subject', 'communications.happened_at', 'buyer_visits.buyer_id', 'buyer_visits.arrive_on',
         'buyer_visit_expenses.spent_on', 'buyer_visit_expenses.currency_id', 'opportunities.currency_id',
+        // Product, style & sample.
+        'size_set_items.size_id', 'size_set_items.sort',
+        'styles.style_no', 'styles.buyer_id', 'styles.uom_id', 'style_colors.color_id',
+        'tech_packs.style_id', 'tech_packs.version', 'tech_packs.received_on',
+        'boms.style_id', 'boms.version', 'bom_items.product_id', 'bom_items.uom_id',
+        'samples.style_id', 'samples.sample_type_id', 'samples.required_on',
+        'sample_comments.commented_on', 'sample_comments.comment', 'sample_comments.result',
+        'lab_dips.style_id', 'lab_dips.color_id', 'lab_dips.submit_no', 'lab_dips.submitted_on',
+        'trims_approvals.style_id', 'trims_approvals.product_id', 'trims_approvals.submitted_on',
     ],
 
     /*
@@ -108,7 +117,30 @@ return [
     /*
     | How a row of a related table is named in dropdowns, where the default (code, name ...) is not right.
     */
-    'label_columns' => ['users' => ['code', 'company_name']],
+    'label_columns' => [
+        'users' => ['code', 'company_name'],
+        'products' => ['code', 'name'],
+        'product_categories' => ['name'],
+        'employees' => ['emp_id', 'name'],
+        'styles' => ['style_no'],
+        'boms' => ['version'],
+        'samples' => ['code'],
+        'size_sets' => ['name'],
+    ],
+
+    /*
+    | A dropdown label built with SQL from more than one table: table => expression.
+    */
+    'label_sql' => [
+        'styles' => "concat(style_no, ifnull(concat(' - ', (select code from users where users.id = styles.buyer_id)), ''))",
+        'boms' => "concat((select style_no from styles where styles.id = boms.style_id), ' - BOM v', ifnull(version, ''))",
+        'samples' => "concat(code, ifnull(concat(' - ', (select style_no from styles where styles.id = samples.style_id)), ''))",
+    ],
+
+    /*
+    | Picture columns: table => [column => folder under public/].
+    */
+    'images' => ['styles' => ['image' => 'assets/images/style']],
 
     /*
     | The "active" value of a status column that is not 'Active' (users keep 1 / 0).
@@ -129,6 +161,48 @@ return [
             'cnf_agent_id' => ['type' => ['cnf']],
             'lab_id' => ['type' => ['lab']],
         ],
+        // Only materials go into a BOM; a style is a finished garment.
+        'bom_items' => ['product_id' => ['item_type' => ['fabric', 'trim', 'accessory', 'packing']]],
+        'trims_approvals' => ['product_id' => ['item_type' => ['trim', 'accessory', 'packing']]],
+        'styles' => ['product_id' => ['item_type' => ['finished']]],
+    ],
+
+    /*
+    | A dropdown row must belong to another field on the same form: table => [column => [their column => form field]].
+    */
+    'fk_match' => [
+        'styles' => ['buyer_brand_id' => ['buyer_id' => 'buyer_id']],
+    ],
+
+    /*
+    | The columns a list (and a child table on a show page) shows, in order, for tables too wide to show whole.
+    */
+    'list_columns' => [
+        'styles' => ['image', 'style_no', 'buyer_id', 'buyer_brand_id', 'season_id', 'product_id'],
+        'samples' => ['code', 'style_id', 'sample_type_id', 'factory_id', 'qty', 'required_on', 'sent_on', 'result'],
+        'bom_items' => ['product_id', 'color_id', 'placement', 'consumption', 'uom_id', 'wastage_pct', 'supplier_id'],
+        'lab_dips' => ['style_id', 'color_id', 'submit_no', 'submitted_on', 'result', 'result_on', 'factory_id'],
+    ],
+
+    /*
+    | Unique checks with no database index: table => [[columns, the one the user types last at the end]].
+    */
+    'unique_rules' => [
+        'boms' => [['style_id', 'version']],
+        'lab_dips' => [['style_id', 'color_id', 'submit_no']],
+        'trims_approvals' => [['style_id', 'product_id', 'submitted_on']],
+    ],
+
+    /*
+    | Number limits beyond "not below zero": table => [column => value].
+    */
+    'min_values' => [
+        'tech_packs' => ['version' => 1], 'boms' => ['version' => 1], 'lab_dips' => ['submit_no' => 1],
+        'size_set_items' => ['sort' => 1], 'samples' => ['qty' => 1], 'bom_items' => ['consumption' => 0.001],
+        'styles' => ['gsm' => 1],
+    ],
+    'max_values' => [
+        'bom_items' => ['wastage_pct' => 100], 'styles' => ['gsm' => 2000], 'lab_dips' => ['submit_no' => 99],
     ],
 
     /*
@@ -157,6 +231,13 @@ return [
     */
     'children' => [
         'buyer_visits' => ['buyer_visit_members' => 'buyer_visit_id', 'buyer_visit_expenses' => 'buyer_visit_id'],
+        'size_sets' => ['size_set_items' => 'size_set_id'],
+        'boms' => ['bom_items' => 'bom_id'],
+        'samples' => ['sample_comments' => 'sample_id'],
+        'styles' => [
+            'style_colors' => 'style_id', 'tech_packs' => 'style_id', 'boms' => 'style_id',
+            'samples' => 'style_id', 'lab_dips' => 'style_id', 'trims_approvals' => 'style_id',
+        ],
     ],
 
     /*
@@ -170,6 +251,7 @@ return [
         ['given_on', 'returned_on'],
         ['arrive_on', 'leave_on'],
         ['issued_on', 'expires_on'],
+        ['submitted_on', 'result_on'],
     ],
 
     /*
@@ -208,6 +290,11 @@ return [
             'related_type' => ['App\Models\User' => 'Party'],
             'type' => ['call' => 'Phone call', 'meeting' => 'Meeting', 'email' => 'Email', 'visit' => 'Visit', 'video' => 'Video call', 'message' => 'Message'],
         ],
+        'styles' => ['gender' => ['men' => 'Men', 'women' => 'Women', 'boys' => 'Boys', 'girls' => 'Girls', 'unisex' => 'Unisex', 'kids' => 'Kids', 'baby' => 'Baby']],
+        'samples' => ['result' => ['pending' => 'Pending', 'approved' => 'Approved', 'approved_with_comments' => 'Approved with comments', 'resubmit' => 'Resubmit', 'rejected' => 'Rejected']],
+        'sample_comments' => ['result' => ['pending' => 'Pending', 'approved' => 'Approved', 'approved_with_comments' => 'Approved with comments', 'resubmit' => 'Resubmit', 'rejected' => 'Rejected']],
+        'lab_dips' => ['result' => ['pending' => 'Pending', 'approved' => 'Approved', 'approved_with_comments' => 'Approved with comments', 'resubmit' => 'Resubmit', 'rejected' => 'Rejected']],
+        'trims_approvals' => ['result' => ['pending' => 'Pending', 'approved' => 'Approved', 'approved_with_comments' => 'Approved with comments', 'resubmit' => 'Resubmit', 'rejected' => 'Rejected']],
         'cost_heads' => ['group' => [
             'fabric' => 'Fabric', 'trims' => 'Trims & accessories', 'cm' => 'CM (making)', 'wash' => 'Washing',
             'print' => 'Print & embroidery', 'test' => 'Testing', 'freight' => 'Freight', 'commission' => 'Commission', 'other' => 'Other',

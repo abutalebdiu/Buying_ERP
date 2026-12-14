@@ -47,3 +47,10 @@
 .erp-crud .erp-section-title { font-size: .8rem; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: #6c757d; margin: .75rem 0 0; padding-bottom: .35rem; border-bottom: 1px solid #eef0f3; }
 .erp-crud .erp-type-tabs .nav-link { padding: .35rem .8rem; font-size: .875rem; }
 .erp-crud .erp-type-tabs .nav-link:not(.active) { color: #495057; background: #f6f7f9; }
+.erp-thumb { width: 48px; height: 48px; object-fit: cover; padding: 2px; }
+.erp-thumb-lg { max-width: 220px; max-height: 160px; object-fit: contain; }
+
+/* Long names (a buyer's full company name) wrap inside their cell instead of pushing the table wider than the screen. */
+.erp-crud .table tbody td { white-space: normal; }
+.erp-crud .table tbody td:first-child,
+.erp-crud .table tbody td.text-end { white-space: nowrap; }
