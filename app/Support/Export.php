@@ -282,8 +282,13 @@ class Export
 
         $value = (float) $exp->value;
         $realized = self::realized($exp->commercial_invoice_id);
-        if ($value > 0 && $realized + 0.005 >= $value) {
-            return ['realized', __('Money received'), 'success', null];
+        // A shortfall the buyer will not pay (a claim, a discount) is written off on the realization and closes the EXP too.
+        $short = $exp->commercial_invoice_id ? (float) DB::table('realizations')->whereNull('deleted_at')
+            ->where('commercial_invoice_id', $exp->commercial_invoice_id)->sum('short_amount') : 0.0;
+        if ($value > 0 && $realized + $short + 0.005 >= $value) {
+            return $short > 0.005
+                ? ['realized', __('Money received, :s short', ['s' => self::money($short)]), 'success', null]
+                : ['realized', __('Money received'), 'success', null];
         }
         if ($exp->repatriation_due_on) {
             $days = (int) $today->diffInDays(Carbon::parse($exp->repatriation_due_on), false);

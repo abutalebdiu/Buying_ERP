@@ -107,6 +107,10 @@ trait ExportDocument
             if ($table === 'commercial_invoices' && DB::table('exp_forms')->whereNull('deleted_at')->where('commercial_invoice_id', $doc->id)->exists()) {
                 throw ValidationException::withMessages(['stage' => __('An EXP form is made on this invoice.')]);
             }
+            if ($table === 'commercial_invoices' && (DB::table('realizations')->whereNull('deleted_at')->where('commercial_invoice_id', $doc->id)->exists()
+                || DB::table('bill_submissions')->whereNull('deleted_at')->where('commercial_invoice_id', $doc->id)->exists())) {
+                throw ValidationException::withMessages(['stage' => __('This invoice is with the bank or its money is recorded, so it stays.')]);
+            }
             foreach (static::$documentParts[$table] ?? [] as [$parts, $key]) {
                 DB::table($parts)->where($key, $doc->id)->delete();
             }
@@ -143,7 +147,27 @@ trait ExportDocument
             return $child === 'shipment_lines' ? ($this->stage ?: 'draft') !== 'draft' : ($this->stage ?: 'draft') === 'cancelled';
         }
 
+        if ($this->getTable() === 'commercial_invoices' && in_array($child, ['bill_submissions', 'realizations'], true)) {
+            // The bank and the money come after the invoice is final.
+            return ($this->stage ?: 'draft') !== 'final';
+        }
+
         return $this->children_locked;
+    }
+
+    /** A bill for collection is for an invoice without an LC, one per invoice; money only while some is still to come. */
+    public function childAddable(string $child): bool
+    {
+        if ($this->getTable() === 'commercial_invoices') {
+            if ($child === 'bill_submissions') {
+                return ! $this->lc_id && ! DB::table('bill_submissions')->whereNull('deleted_at')->where('commercial_invoice_id', $this->id)->exists();
+            }
+            if ($child === 'realizations') {
+                return \App\Support\Income::ciOpen((object) $this->getAttributes()) > 0.005;
+            }
+        }
+
+        return true;
     }
 
     public function getStageLabelAttribute(): string

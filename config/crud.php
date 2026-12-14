@@ -46,6 +46,8 @@ return [
 
     // Sidebar heading per module. Used by erp:make-crud.
     'module_labels' => [
+        'Realization' => 'Commission & Export Money',
+        'Claim' => 'Claims & Notes',
         'Logistics' => 'Logistics & Tracking',
         'Commercial' => 'Export Documents & Customs',
         'Inventory' => 'Inventory & Warehouse',
@@ -86,6 +88,16 @@ return [
     | the form even when the table allows null.
     */
     'required_columns' => [
+        // Commission income, export money & claims (design 7.12).
+        'commission_invoices.payer_id', 'commission_invoices.order_id', 'commission_invoices.shipment_id', 'commission_invoices.invoice_on',
+        'commission_receipts.payer_id', 'commission_receipts.account_id', 'commission_receipts.received_on', 'commission_receipts.currency_id',
+        'commission_receipt_allocations.commission_invoice_id',
+        'bill_submissions.commercial_invoice_id', 'bill_submissions.payment_mode', 'bill_submissions.submitted_on',
+        'realizations.commercial_invoice_id', 'realizations.value_on', 'realization_distributions.head',
+        'factory_payables.factory_id', 'factory_payables.order_id',
+        'buyer_claims.buyer_id', 'buyer_claims.order_id', 'buyer_claims.claim_type', 'buyer_claims.claimed_on', 'buyer_claims.description',
+        'claim_lines.order_detail_id', 'credit_debit_notes.note_type', 'credit_debit_notes.party_id', 'credit_debit_notes.issued_on', 'credit_debit_notes.reason',
+        'factory_recoveries.factory_id', 'factory_recoveries.method', 'factory_recoveries.recovered_on',
         // LC & banking (design 7.11).
         'lcs.kind', 'lcs.buyer_id', 'lcs.issuing_bank', 'lcs.lc_type', 'lcs.currency_id', 'lcs.issued_on', 'lcs.expires_on', 'lcs.last_ship_on',
         'lc_orders.order_id', 'lc_amendments.amended_on', 'lc_amendments.changes',
@@ -178,9 +190,23 @@ return [
     | Columns left off the form (filled by the system or by a later step).
     */
     // Not null in the table, but the form may leave them blank: the model fills them in.
-    'optional_columns' => ['grn_lines.unit_cost', 'grn_lines.uom_id', 'ci_lines.unit_price', 'proforma_invoices.total', 'proforma_invoices.exchange_rate'],
+    'optional_columns' => ['grn_lines.unit_cost', 'grn_lines.uom_id', 'ci_lines.unit_price', 'proforma_invoices.total', 'proforma_invoices.exchange_rate',
+        'buyer_claims.agreed_amount', 'buyer_claims.factory_share', 'buyer_claims.own_share'],
 
     'form_exclude' => [
+        // Commission income, export money & claims: numbers, currencies and rates of the order or invoice, totals,
+        // BDT values, links and what is received come from the system (App\Traits\IncomeRecord).
+        'commission_invoices.code', 'commission_invoices.commission_agreement_id', 'commission_invoices.currency_id', 'commission_invoices.exchange_rate',
+        'commission_invoices.amount', 'commission_invoices.base_amount', 'commission_invoices.received_amount',
+        'commission_receipts.code', 'commission_receipts.base_amount', 'commission_receipts.journal_entry_id',
+        'bill_submissions.code', 'bill_submissions.currency_id', 'bill_submissions.exchange_rate', 'bill_submissions.base_amount', 'bill_submissions.due_on',
+        'realizations.code', 'realizations.lc_document_submission_id', 'realizations.bill_submission_id', 'realizations.currency_id',
+        'realizations.invoice_value', 'realizations.base_amount', 'realizations.journal_entry_id',
+        'realization_distributions.ledger_account_id', 'realization_distributions.base_amount', 'realization_distributions.reference_type', 'realization_distributions.reference_id',
+        'factory_payables.code', 'factory_payables.currency_id', 'factory_payables.exchange_rate', 'factory_payables.base_amount',
+        'buyer_claims.code', 'buyer_claims.currency_id', 'buyer_claims.exchange_rate', 'buyer_claims.base_amount', 'buyer_claims.buyer_share',
+        'credit_debit_notes.code', 'credit_debit_notes.reference_type', 'credit_debit_notes.reference_id', 'credit_debit_notes.base_amount', 'credit_debit_notes.journal_entry_id',
+        'factory_recoveries.currency_id', 'factory_recoveries.exchange_rate', 'factory_recoveries.base_amount',
         // LC & banking: codes, BDT values, the margin, the amendment number and the system's own discrepancies come from the system;
         // documents at the bank take the LC's currency and rate.
         'lc_document_submissions.code', 'lc_document_submissions.currency_id', 'lc_document_submissions.exchange_rate', 'lc_document_submissions.base_amount',
@@ -235,6 +261,11 @@ return [
     | How a row of a related table is named in dropdowns, where the default (code, name ...) is not right.
     */
     'label_columns' => [
+        'commission_invoices' => ['code'],
+        'commission_receipts' => ['code'],
+        'realizations' => ['code'],
+        'buyer_claims' => ['code'],
+        'bill_submissions' => ['code'],
         'bookings' => ['code'],
         'shipments' => ['code'],
         'commercial_invoices' => ['code'],
@@ -272,6 +303,14 @@ return [
     | A dropdown label built with SQL from more than one table: table => expression.
     */
     'label_sql' => [
+        // Commission income, export money & claims: each record by its number and party or invoice.
+        'commission_invoices' => "concat(code, ifnull(concat(' - ', (select code from users where users.id = commission_invoices.payer_id)), ''))",
+        'commission_receipts' => "concat(code, ifnull(concat(' - ', (select code from users where users.id = commission_receipts.payer_id)), ''))",
+        'bill_submissions' => "concat(code, ifnull(concat(' - ', (select code from commercial_invoices where commercial_invoices.id = bill_submissions.commercial_invoice_id)), ''))",
+        'realizations' => "concat(code, ifnull(concat(' - ', (select code from commercial_invoices where commercial_invoices.id = realizations.commercial_invoice_id)), ''))",
+        'factory_payables' => "concat(ifnull(code, ''), ifnull(concat(' - ', (select code from users where users.id = factory_payables.factory_id)), ''))",
+        'buyer_claims' => "concat(code, ifnull(concat(' - ', (select code from users where users.id = buyer_claims.buyer_id)), ''))",
+        'btb_acceptances' => "concat(bill_no, ifnull(concat(' - ', (select btb_no from btb_lcs where btb_lcs.id = btb_acceptances.btb_lc_id)), ''))",
         // LC & banking: an LC by its number and buyer; a bank limit by bank and kind.
         'lcs' => "concat(lc_no, ifnull(concat(' - ', (select code from users where users.id = lcs.buyer_id)), ''), if(is_own = 1, '', ' (factory)'))",
         'btb_lcs' => "btb_no",
@@ -318,6 +357,10 @@ return [
     | "any" applies to every table. Parties live in users, told apart by type.
     */
     'fk_filters' => [
+        // Commission is paid by a buyer or a factory; notes go to them too.
+        'commission_invoices' => ['payer_id' => ['type' => ['buyer', 'customer', 'factory']]],
+        'commission_receipts' => ['payer_id' => ['type' => ['buyer', 'customer', 'factory']]],
+        'credit_debit_notes' => ['party_id' => ['type' => ['buyer', 'customer', 'factory']]],
         // LC & banking: the beneficiary of a factory's LC is a factory.
         'lcs' => ['beneficiary_id' => ['type' => ['factory']]],
         // Logistics: freight bills come from forwarders, C&F agents and transporters, under a freight cost head.
@@ -343,6 +386,8 @@ return [
     | A dropdown row must belong to another field on the same form: table => [column => [their column => form field]].
     */
     'fk_match' => [
+        // A claim's order is the claiming buyer's.
+        'buyer_claims' => ['order_id' => ['customer_id' => 'buyer_id']],
         // Export: a PI's order is the buyer's; an EXP's or packing list's invoice is of the same shipment.
         'proforma_invoices' => ['order_id' => ['customer_id' => 'buyer_id']],
         'exp_forms' => ['commercial_invoice_id' => ['shipment_id' => 'shipment_id']],
@@ -369,6 +414,17 @@ return [
     | The columns a list (and a child table on a show page) shows, in order, for tables too wide to show whole.
     */
     'list_columns' => [
+        'commission_invoices' => ['code', 'payer_id', 'order_id', 'shipment_id', 'invoice_on', 'currency_id', 'amount', 'received_amount', 'due_on'],
+        'commission_receipts' => ['code', 'payer_id', 'received_on', 'currency_id', 'amount', 'bank_charges', 'account_id', 'bank_ref'],
+        'commission_receipt_allocations' => ['commission_receipt_id', 'commission_invoice_id', 'amount'],
+        'bill_submissions' => ['code', 'commercial_invoice_id', 'payment_mode', 'submitted_on', 'amount', 'currency_id', 'due_on', 'bank_ref'],
+        'realizations' => ['code', 'commercial_invoice_id', 'value_on', 'currency_id', 'realized_amount', 'short_amount', 'bank_charges', 'exchange_rate', 'prc_no'],
+        'realization_distributions' => ['realization_id', 'head', 'reference_id', 'amount', 'base_amount', 'account_id', 'remarks'],
+        'factory_payables' => ['code', 'factory_id', 'order_id', 'currency_id', 'amount', 'paid_amount', 'due_on', 'paid_on'],
+        'buyer_claims' => ['code', 'buyer_id', 'order_id', 'claim_type', 'claimed_on', 'claimed_amount', 'agreed_amount', 'stage'],
+        'claim_lines' => ['buyer_claim_id', 'order_detail_id', 'defect_code_id', 'qty', 'amount', 'remarks'],
+        'credit_debit_notes' => ['code', 'note_type', 'party_id', 'issued_on', 'amount', 'reference_id'],
+        'factory_recoveries' => ['buyer_claim_id', 'factory_id', 'method', 'recovered_on', 'amount'],
         'lcs' => ['lc_no', 'kind', 'is_own', 'buyer_id', 'beneficiary_id', 'lc_type', 'currency_id', 'amount', 'issued_on', 'last_ship_on', 'expires_on'],
         'lc_orders' => ['lc_id', 'order_id', 'value'],
         'lc_amendments' => ['lc_id', 'amend_no', 'amended_on', 'new_amount', 'new_last_ship_on', 'new_expires_on', 'accepted_on'],
@@ -438,6 +494,9 @@ return [
     | Unique checks with no database index: table => [[columns, the one the user types last at the end]].
     */
     'unique_rules' => [
+        'commission_receipt_allocations' => [['commission_receipt_id', 'commission_invoice_id']],
+        'bill_submissions' => [['commercial_invoice_id']],
+        'realizations' => [['prc_no']],
         'lc_orders' => [['lc_id', 'order_id']],
         'btb_acceptances' => [['btb_lc_id', 'bill_no']],
         'lc_document_submissions' => [['bill_no']],
@@ -467,6 +526,84 @@ return [
     | Rules a column type cannot say: table => [column => [rule ...]]. "php:" writes the rule as code.
     */
     'extra_rules' => [
+        // Commission income, export money & claims (design 7.12, D03 to D05).
+        'commission_invoices' => [
+            'order_id' => ['php:new \\App\\Rules\\IncomeCheck("ci_order", $this->all(), $id)'],
+            'shipment_id' => ['php:new \\App\\Rules\\IncomeCheck("ci_shipment", $this->all(), $id)'],
+            'payer_id' => ['php:new \\App\\Rules\\IncomeCheck("ci_payer", $this->all(), $id)'],
+            'invoice_on' => ['before_or_equal:today', 'php:new \\App\\Rules\\IncomeCheck("ci_date", $this->all(), $id)'],
+        ],
+        'commission_receipts' => [
+            'payer_id' => ["php:new \\App\\Rules\\FixedOnceLines('commission_receipts', \$id, 'commission_receipt_allocations', 'commission_receipt_id')"],
+            'currency_id' => ["php:new \\App\\Rules\\FixedOnceLines('commission_receipts', \$id, 'commission_receipt_allocations', 'commission_receipt_id')"],
+            'exchange_rate' => ['php:new \App\Rules\BaseCurrencyRate($this->input("currency_id"))'],
+            'received_on' => ['before_or_equal:today'],
+            'amount' => ['php:new \\App\\Rules\\IncomeCheck("rc_amount", $this->all(), $id)'],
+            'bank_charges' => ['php:new \\App\\Rules\\IncomeCheck("rc_charges", $this->all(), $id)'],
+        ],
+        'commission_receipt_allocations' => ['amount' => ['php:new \\App\\Rules\\IncomeCheck("alloc", $this->all(), $id)']],
+        'bill_submissions' => [
+            'commercial_invoice_id' => ['php:new \\App\\Rules\\IncomeCheck("bs_invoice", $this->all(), $id)'],
+            'account_id' => ['php:\\Illuminate\\Validation\\Rule::requiredIf(fn () => ($c = \\App\\Support\\Income::ci($this->input("commercial_invoice_id"))) && \\App\\Support\\Income::ciIsOurs($c))'],
+            'tenor_days' => ['php:\\Illuminate\\Validation\\Rule::requiredIf(fn () => $this->input("payment_mode") === "da")'],
+            'submitted_on' => ['before_or_equal:today', 'php:new \\App\\Rules\\IncomeCheck("bs_date", $this->all(), $id)'],
+            'amount' => ['php:new \\App\\Rules\\IncomeCheck("bs_amount", $this->all(), $id)'],
+        ],
+        'realizations' => [
+            'commercial_invoice_id' => ['php:new \\App\\Rules\\IncomeCheck("rl_invoice", $this->all(), $id)'],
+            'account_id' => ['php:\\Illuminate\\Validation\\Rule::requiredIf(fn () => ($c = \\App\\Support\\Income::ci($this->input("commercial_invoice_id"))) && \\App\\Support\\Income::ciIsOurs($c))'],
+            'value_on' => ['before_or_equal:today', 'php:new \\App\\Rules\\IncomeCheck("rl_date", $this->all(), $id)'],
+            'exchange_rate' => ['php:new \App\Rules\BaseCurrencyRate(\App\Support\Income::ci($this->input("commercial_invoice_id"))?->currency_id)'],
+            'realized_amount' => ['php:new \\App\\Rules\\IncomeCheck("rl_amount", $this->all(), $id)'],
+            'short_reason' => ['php:\\Illuminate\\Validation\\Rule::requiredIf(fn () => (float) $this->input("short_amount") > 0)', 'min:5'],
+            'bank_charges' => ['php:new \\App\\Rules\\IncomeCheck("rl_charges", $this->all(), $id)'],
+        ],
+        'realization_distributions' => [
+            'head' => ['php:new \\App\\Rules\\IncomeCheck("dist_head", $this->all(), $id)'],
+            'amount' => ['php:new \\App\\Rules\\IncomeCheck("dist_amount", $this->all(), $id)'],
+            'account_id' => ['php:\\Illuminate\\Validation\\Rule::requiredIf(fn () => in_array($this->input("head"), ["erq", "margin", "own"], true))'],
+            'commission_invoice_id' => ['php:\\Illuminate\\Validation\\Rule::requiredIf(fn () => $this->input("head") === "commission")', 'php:new \\App\\Rules\\IncomeCheck("dist_ref", $this->all(), $id)'],
+            'factory_payable_id' => ['php:\\Illuminate\\Validation\\Rule::requiredIf(fn () => $this->input("head") === "factory")', 'php:new \\App\\Rules\\IncomeCheck("dist_ref", $this->all(), $id)'],
+            'btb_acceptance_id' => ['php:\\Illuminate\\Validation\\Rule::requiredIf(fn () => $this->input("head") === "btb")', 'php:new \\App\\Rules\\IncomeCheck("dist_ref", $this->all(), $id)'],
+            'export_loan_id' => ['php:\\Illuminate\\Validation\\Rule::requiredIf(fn () => $this->input("head") === "pc")', 'php:new \\App\\Rules\\IncomeCheck("dist_ref", $this->all(), $id)'],
+        ],
+        'factory_payables' => [
+            'order_id' => ['php:new \\App\\Rules\\IncomeCheck("fp_order", $this->all(), $id)'],
+            'factory_id' => ['php:new \\App\\Rules\\IncomeCheck("fp_factory", $this->all(), $id)'],
+            'realization_id' => ['php:new \\App\\Rules\\IncomeCheck("fp_realization", $this->all(), $id)'],
+            'amount' => ['php:new \\App\\Rules\\IncomeCheck("fp_amount", $this->all(), $id)'],
+            'paid_amount' => ['php:new \\App\\Rules\\IncomeCheck("fp_paid", $this->all(), $id)'],
+            'paid_on' => ['php:\\Illuminate\\Validation\\Rule::requiredIf(fn () => (float) $this->input("paid_amount") > 0)', 'before_or_equal:today'],
+        ],
+        'buyer_claims' => [
+            'order_id' => ['php:new \\App\\Rules\\IncomeCheck("cl_order", $this->all(), $id)'],
+            'shipment_id' => ['php:new \\App\\Rules\\IncomeCheck("cl_shipment", $this->all(), $id)'],
+            'claimed_on' => ['before_or_equal:today', 'php:new \\App\\Rules\\IncomeCheck("cl_date", $this->all(), $id)'],
+            'claimed_amount' => ['php:new \\App\\Rules\\IncomeCheck("cl_claimed", $this->all(), $id)'],
+            'agreed_amount' => ['php:\\Illuminate\\Validation\\Rule::requiredIf(fn () => in_array($this->input("stage"), ["agreed", "settled"], true))', 'php:new \\App\\Rules\\IncomeCheck("cl_agreed", $this->all(), $id)'],
+            'factory_share' => ['php:\\Illuminate\\Validation\\Rule::requiredIf(fn () => in_array($this->input("stage"), ["agreed", "settled"], true))', 'php:new \\App\\Rules\\IncomeCheck("cl_shares", $this->all(), $id)'],
+            'own_share' => ['php:\\Illuminate\\Validation\\Rule::requiredIf(fn () => in_array($this->input("stage"), ["agreed", "settled"], true))'],
+            'stage' => ['php:new \\App\\Rules\\IncomeCheck("cl_stage", $this->all(), $id)'],
+            'settle_method' => ['php:\\Illuminate\\Validation\\Rule::requiredIf(fn () => in_array($this->input("stage"), ["agreed", "settled"], true))'],
+            'settled_on' => ['php:\\Illuminate\\Validation\\Rule::requiredIf(fn () => $this->input("stage") === "settled")', 'before_or_equal:today'],
+            'description' => ['min:10'],
+        ],
+        'claim_lines' => ['order_detail_id' => ['php:new \\App\\Rules\\IncomeCheck("cl_line", $this->all(), $id)'], 'amount' => ['php:new \\App\\Rules\\IncomeCheck("cl_line_amount", $this->all(), $id)']],
+        'factory_recoveries' => [
+            'factory_id' => ['php:new \\App\\Rules\\IncomeCheck("rec_factory", $this->all(), $id)'],
+            'amount' => ['php:new \\App\\Rules\\IncomeCheck("rec_amount", $this->all(), $id)'],
+            'recovered_on' => ['before_or_equal:today', 'php:new \\App\\Rules\\IncomeCheck("rec_date", $this->all(), $id)'],
+        ],
+        'credit_debit_notes' => [
+            'party_id' => ['php:new \\App\\Rules\\IncomeCheck("note_party", $this->all(), $id)'],
+            'buyer_claim_id' => ['php:new \\App\\Rules\\IncomeCheck("note_ref", $this->all(), $id)'],
+            'commission_invoice_id' => ['php:new \\App\\Rules\\IncomeCheck("note_ref", $this->all(), $id)'],
+            'factory_payable_id' => ['php:new \\App\\Rules\\IncomeCheck("note_ref", $this->all(), $id)'],
+            'currency_id' => ['php:\\Illuminate\\Validation\\Rule::requiredIf(fn () => ! $this->filled("buyer_claim_id") && ! $this->filled("commission_invoice_id") && ! $this->filled("factory_payable_id"))'],
+            'exchange_rate' => ['php:new \App\Rules\BaseCurrencyRate($this->input("currency_id"))'],
+            'issued_on' => ['before_or_equal:today'],
+            'reason' => ['min:10'],
+        ],
         // LC & banking (design 7.11): UCP 600, Bangladesh Bank foreign exchange rules and D08.
         'lcs' => [
             'kind' => ['php:new \App\Rules\LcCheck("lc_kind", $this->all(), $id)'],
@@ -798,6 +935,46 @@ return [
     | Field names where the column name reads badly: table => [column => title].
     */
     'titles' => [
+        // Commission income, export money & claims (design 7.12).
+        'commission_invoices' => [
+            'code' => 'Invoice No.', 'payer_id' => 'Bill To (Payer)', 'order_id' => 'Order', 'shipment_id' => 'Shipment', 'invoice_on' => 'Invoice Date',
+            'currency_id' => 'Currency', 'amount' => 'Commission', 'received_amount' => 'Received', 'due_on' => 'Due Date',
+        ],
+        'commission_receipts' => [
+            'code' => 'Receipt No.', 'payer_id' => 'Received From', 'account_id' => 'Into Bank Account', 'received_on' => 'Received On',
+            'exchange_rate' => 'Rate to BDT', 'amount' => 'Amount Received', 'bank_charges' => 'Bank Charges', 'bank_ref' => 'Bank Ref. / Swift No.',
+        ],
+        'commission_receipt_allocations' => ['commission_receipt_id' => 'Money Received', 'commission_invoice_id' => 'Commission Invoice', 'amount' => 'Amount Set Against'],
+        'bill_submissions' => [
+            'code' => 'Ref.', 'commercial_invoice_id' => 'Commercial Invoice', 'account_id' => 'Collecting Bank Account', 'payment_mode' => 'Payment Terms',
+            'tenor_days' => 'D/A Tenor (days)', 'submitted_on' => 'Sent to Bank On', 'amount' => 'Bill Amount', 'due_on' => 'Payment Due', 'bank_ref' => 'Bank Bill No.',
+        ],
+        'realizations' => [
+            'code' => 'Ref.', 'commercial_invoice_id' => 'Commercial Invoice', 'account_id' => 'Credited to Account', 'value_on' => 'Value Date',
+            'exchange_rate' => 'Rate to BDT', 'invoice_value' => 'Invoice Value', 'realized_amount' => 'Money Received', 'short_amount' => 'Short (written off)',
+            'short_reason' => 'Why Short', 'bank_charges' => 'Bank Charges', 'base_amount' => 'In BDT', 'prc_no' => 'PRC No.',
+        ],
+        'realization_distributions' => [
+            'realization_id' => 'Export Money', 'head' => 'Goes To', 'account_id' => 'Bank Account', 'amount' => 'Amount', 'base_amount' => 'In BDT',
+            'reference_id' => 'Settles', 'commission_invoice_id' => 'Commission Invoice', 'factory_payable_id' => 'Factory Payable',
+            'btb_acceptance_id' => 'BTB Bill', 'export_loan_id' => 'Packing Credit / EDF', 'remarks' => 'Remarks',
+        ],
+        'factory_payables' => [
+            'code' => 'Ref.', 'factory_id' => 'Factory', 'order_id' => 'Order', 'realization_id' => 'From Export Money', 'amount' => 'Owed to Factory',
+            'due_on' => 'Due Date', 'paid_amount' => 'Paid Direct', 'paid_on' => 'Paid On',
+        ],
+        'buyer_claims' => [
+            'code' => 'Claim No.', 'buyer_id' => 'Buyer', 'order_id' => 'Order', 'shipment_id' => 'Shipment', 'claim_type' => 'Claim For', 'claimed_on' => 'Claim Date',
+            'claimed_amount' => 'Claimed', 'agreed_amount' => 'Agreed', 'buyer_share' => 'Buyer Gave Up', 'factory_share' => 'Factory Bears', 'own_share' => 'We Bear',
+            'settle_method' => 'Settled By', 'stage' => 'Stage', 'settled_on' => 'Settled On', 'description' => 'What the Buyer Says',
+        ],
+        'claim_lines' => ['buyer_claim_id' => 'Claim', 'order_detail_id' => 'Order Line', 'defect_code_id' => 'Defect', 'qty' => 'Pcs', 'amount' => 'Amount'],
+        'credit_debit_notes' => [
+            'code' => 'Note No.', 'note_type' => 'Note', 'party_id' => 'To Party', 'issued_on' => 'Issue Date', 'reference_id' => 'Against',
+            'buyer_claim_id' => 'Buyer Claim', 'commission_invoice_id' => 'Commission Invoice', 'factory_payable_id' => 'Factory Payable',
+            'currency_id' => 'Currency (blank: from the record)', 'exchange_rate' => 'Rate to BDT', 'amount' => 'Amount', 'reason' => 'Reason',
+        ],
+        'factory_recoveries' => ['buyer_claim_id' => 'Claim', 'factory_id' => 'Factory', 'amount' => 'Recovered', 'method' => 'How', 'recovered_on' => 'Recovered On'],
         'lcs' => [
             'lc_no' => 'LC No.', 'kind' => 'LC Kind', 'is_own' => 'Own LC (in our books)', 'buyer_id' => 'Buyer (Applicant)', 'beneficiary_id' => 'Beneficiary Factory',
             'issuing_bank' => 'Issuing Bank', 'account_id' => 'Our Bank Account (Lien)', 'lc_type' => 'Payment', 'exchange_rate' => 'Rate to BDT',
@@ -917,6 +1094,38 @@ return [
     | How a column reads in lists and show pages where its raw value means nothing: table => [column => expression].
     */
     'display' => [
+        // Commission income, export money & claims.
+        'commission_invoices' => [
+            'currency_id' => '{var}->currency?->code', 'order_id' => '{var}->order?->oid', 'shipment_id' => '{var}->shipment?->code',
+            'due_on' => "collect([{var}->due_on ? \\Carbon\\Carbon::parse({var}->due_on)->format('d M Y') : null, {var}->income_state[1]])->filter()->implode(' · ')",
+        ],
+        'commission_receipts' => ['currency_id' => '{var}->currency?->code'],
+        'commission_receipt_allocations' => ['commission_receipt_id' => '{var}->commissionReceipt?->code', 'commission_invoice_id' => '{var}->commissionInvoice?->code'],
+        'bill_submissions' => [
+            'currency_id' => '{var}->currency?->code', 'commercial_invoice_id' => '{var}->commercialInvoice?->code',
+            'payment_mode' => "__(\\App\\Support\\Income::PAYMENT_MODES[{var}->payment_mode] ?? (string) {var}->payment_mode)",
+        ],
+        'realizations' => ['currency_id' => '{var}->currency?->code', 'commercial_invoice_id' => '{var}->commercialInvoice?->code'],
+        'realization_distributions' => [
+            'realization_id' => '{var}->realization?->code', 'reference_id' => '{var}->reference_label',
+            'head' => "__(\\App\\Support\\Income::DIST_HEADS[{var}->head] ?? (string) {var}->head)",
+        ],
+        'factory_payables' => ['currency_id' => '{var}->currency?->code', 'order_id' => '{var}->order?->oid', 'realization_id' => '{var}->realization?->code'],
+        'buyer_claims' => [
+            'currency_id' => '{var}->currency?->code', 'order_id' => '{var}->order?->oid', 'shipment_id' => '{var}->shipment?->code',
+            'claim_type' => "__(\\App\\Support\\Income::CLAIM_TYPES[{var}->claim_type] ?? (string) {var}->claim_type)",
+            'stage' => "__(\\App\\Support\\Income::CLAIM_STAGES[{var}->stage] ?? (string) {var}->stage)",
+            'settle_method' => "__(\\App\\Support\\Income::SETTLE_METHODS[{var}->settle_method] ?? (string) {var}->settle_method)",
+        ],
+        'claim_lines' => ['buyer_claim_id' => '{var}->buyerClaim?->code', 'order_detail_id' => '\\App\\Support\\Sourcing::lineLabel({var}->order_detail_id, false)'],
+        'credit_debit_notes' => [
+            'currency_id' => '{var}->currency?->code', 'reference_id' => '{var}->reference_label',
+            'note_type' => "__(\\App\\Support\\Income::NOTE_TYPES[{var}->note_type] ?? (string) {var}->note_type)",
+        ],
+        'factory_recoveries' => [
+            'buyer_claim_id' => '{var}->buyerClaim?->code', 'currency_id' => '{var}->currency?->code',
+            'method' => "__(\\App\\Support\\Income::RECOVERY_METHODS[{var}->method] ?? (string) {var}->method)",
+        ],
         'lcs' => [
             'kind' => "__(\\App\\Support\\Lc::KINDS[{var}->kind] ?? (string) {var}->kind)", 'lc_type' => "__(\\App\\Support\\Lc::TYPES[{var}->lc_type] ?? (string) {var}->lc_type)",
             'currency_id' => '{var}->currency?->code',
@@ -1003,6 +1212,11 @@ return [
     | Extra panels on a show page, above the related lists: table => [partial ...].
     */
     'show_partials' => [
+        'commission_invoices' => ['admin.realization.partials.invoice-summary'],
+        'commission_receipts' => ['admin.realization.partials.receipt-summary'],
+        'realizations' => ['admin.realization.partials.realization-summary'],
+        'factory_payables' => ['admin.realization.partials.payable-summary'],
+        'buyer_claims' => ['admin.claim.partials.claim-summary'],
         'lcs' => ['admin.lc.partials.lc-summary'],
         'btb_lcs' => ['admin.lc.partials.btb-summary'],
         'lc_document_submissions' => ['admin.lc.partials.submission-summary'],
@@ -1030,6 +1244,16 @@ return [
     | Number limits beyond "not below zero": table => [column => value].
     */
     'min_values' => [
+        'commission_receipts' => ['amount' => 0.01, 'exchange_rate' => 0.000001],
+        'commission_receipt_allocations' => ['amount' => 0.01],
+        'bill_submissions' => ['amount' => 0.01, 'tenor_days' => 1],
+        'realizations' => ['exchange_rate' => 0.000001],
+        'realization_distributions' => ['amount' => 0.01],
+        'factory_payables' => ['amount' => 0.01],
+        'buyer_claims' => ['claimed_amount' => 0.01],
+        'claim_lines' => ['amount' => 0.01],
+        'credit_debit_notes' => ['amount' => 0.01, 'exchange_rate' => 0.000001],
+        'factory_recoveries' => ['amount' => 0.01],
         'lcs' => ['amount' => 0.01, 'exchange_rate' => 0.000001, 'presentation_days' => 1, 'usance_days' => 1],
         'lc_orders' => ['value' => 0.01],
         'btb_lcs' => ['amount' => 0.01, 'exchange_rate' => 0.000001, 'usance_days' => 1],
@@ -1074,6 +1298,7 @@ return [
         'factory_evaluations' => ['capacity_pcs_month' => 1, 'lines' => 1],
     ],
     'max_values' => [
+        'bill_submissions' => ['tenor_days' => 360],
         'lcs' => ['tolerance_pct' => 10, 'presentation_days' => 60, 'usance_days' => 360],
         'btb_lcs' => ['margin_pct' => 100],
         'export_loans' => ['interest_rate' => 30],
@@ -1103,6 +1328,9 @@ return [
     | Format checks: table => [column => regular expression].
     */
     'patterns' => [
+        'commission_receipts' => ['bank_ref' => '/^[A-Za-z0-9][A-Za-z0-9\\-\\/ .]{2,59}$/'],
+        'bill_submissions' => ['bank_ref' => '/^[A-Za-z0-9][A-Za-z0-9\\-\\/ .]{2,59}$/'],
+        'realizations' => ['prc_no' => '/^[A-Za-z0-9][A-Za-z0-9\\-\\/ .]{2,39}$/'],
         'lcs' => ['lc_no' => '/^[A-Za-z0-9][A-Za-z0-9\\-\\/ ]{4,39}$/'],
         'btb_lcs' => ['btb_no' => '/^[A-Za-z0-9][A-Za-z0-9\\-\\/ ]{4,39}$/'],
         'btb_acceptances' => ['bill_no' => '/^[A-Za-z0-9][A-Za-z0-9\\-\\/ ]{2,39}$/'],
@@ -1121,6 +1349,17 @@ return [
     | Extra traits for a generated model.
     */
     'model_traits' => [
+        'commission_invoices' => ['App\\Traits\\IncomeRecord'],
+        'commission_receipts' => ['App\\Traits\\IncomeRecord'],
+        'commission_receipt_allocations' => ['App\\Traits\\IncomeRecord'],
+        'bill_submissions' => ['App\\Traits\\IncomeRecord'],
+        'realizations' => ['App\\Traits\\IncomeRecord'],
+        'realization_distributions' => ['App\\Traits\\IncomeRecord'],
+        'factory_payables' => ['App\\Traits\\IncomeRecord'],
+        'buyer_claims' => ['App\\Traits\\IncomeRecord'],
+        'claim_lines' => ['App\\Traits\\IncomeRecord'],
+        'credit_debit_notes' => ['App\\Traits\\IncomeRecord'],
+        'factory_recoveries' => ['App\\Traits\\IncomeRecord'],
         'lcs' => ['App\\Traits\\LcRecord'],
         'lc_orders' => ['App\\Traits\\LcRecord'],
         'lc_amendments' => ['App\\Traits\\LcRecord'],
@@ -1171,6 +1410,11 @@ return [
     | Child lists shown on a record's page: table => [child table => foreign key].
     */
     'children' => [
+        'commission_invoices' => ['commission_receipt_allocations' => 'commission_invoice_id', 'credit_debit_notes' => 'commission_invoice_id'],
+        'commission_receipts' => ['commission_receipt_allocations' => 'commission_receipt_id'],
+        'realizations' => ['realization_distributions' => 'realization_id', 'factory_payables' => 'realization_id'],
+        'factory_payables' => ['credit_debit_notes' => 'factory_payable_id'],
+        'buyer_claims' => ['claim_lines' => 'buyer_claim_id', 'factory_recoveries' => 'buyer_claim_id', 'credit_debit_notes' => 'buyer_claim_id'],
         'lcs' => [
             'lc_orders' => 'lc_id', 'lc_amendments' => 'lc_id', 'btb_lcs' => 'master_lc_id', 'commercial_invoices' => 'lc_id',
             'lc_document_submissions' => 'lc_id', 'export_loans' => 'lc_id',
@@ -1183,7 +1427,7 @@ return [
             'coo_records' => 'shipment_id', 'shipping_instructions' => 'shipment_id', 'exp_forms' => 'shipment_id', 'export_declarations' => 'shipment_id',
             'bookings' => 'shipment_id', 'containers' => 'shipment_id', 'shipment_events' => 'shipment_id', 'freight_bills' => 'shipment_id',
         ],
-        'commercial_invoices' => ['ci_lines' => 'commercial_invoice_id', 'exp_forms' => 'commercial_invoice_id'],
+        'commercial_invoices' => ['ci_lines' => 'commercial_invoice_id', 'exp_forms' => 'commercial_invoice_id', 'bill_submissions' => 'commercial_invoice_id', 'realizations' => 'commercial_invoice_id'],
         'packing_lists' => ['cartons' => 'packing_list_id'],
         'sales_contracts' => ['sales_contract_orders' => 'sales_contract_id'],
         'grns' => ['grn_lines' => 'grn_id', 'invoice_matches' => 'grn_id'],
@@ -1210,6 +1454,8 @@ return [
     | Date pairs: the second may not be before the first.
     */
     'date_ranges' => [
+        ['invoice_on', 'due_on'],
+        ['claimed_on', 'settled_on'],
         // LC & banking: shipment before expiry, and each step of a bill after the one before it.
         ['last_ship_on', 'expires_on'],
         ['issued_on', 'last_ship_on'],
@@ -1249,6 +1495,12 @@ return [
     | The form shows a dropdown and the request accepts only these values.
     */
     'column_options' => [
+        // Commission income, export money & claims.
+        'bill_submissions' => ['payment_mode' => \App\Support\Income::PAYMENT_MODES],
+        'realization_distributions' => ['head' => \App\Support\Income::DIST_HEADS],
+        'buyer_claims' => ['claim_type' => \App\Support\Income::CLAIM_TYPES, 'stage' => \App\Support\Income::CLAIM_STAGES, 'settle_method' => \App\Support\Income::SETTLE_METHODS],
+        'credit_debit_notes' => ['note_type' => \App\Support\Income::NOTE_TYPES],
+        'factory_recoveries' => ['method' => \App\Support\Income::RECOVERY_METHODS],
         // LC & banking.
         'lcs' => ['kind' => \App\Support\Lc::KINDS, 'lc_type' => \App\Support\Lc::TYPES],
         'bank_facilities' => ['facility_type' => \App\Support\Lc::FACILITY_TYPES],
@@ -1357,6 +1609,13 @@ return [
     | Words shown differently in titles, labels and menus.
     */
     'words' => [
+        'Commission Receipt Allocations' => 'Invoices Paid', 'Commission Receipt Allocation' => 'Invoice Paid',
+        'Realization Distributions' => 'Money Shared Out', 'Realization Distribution' => 'Money Share',
+        'Realizations' => 'Export Money Received', 'Realization' => 'Export Money',
+        'Bill Submissions' => 'Bills for Collection', 'Bill Submission' => 'Bill for Collection',
+        'Credit Debit Notes' => 'Credit & Debit Notes', 'Credit Debit Note' => 'Credit / Debit Note',
+        'Factory Recoveries' => 'Recoveries from Factory', 'Factory Recovery' => 'Recovery from Factory',
+        'Commission Receipts' => 'Commission Received', 'Commission Receipt' => 'Commission Received',
         'Uoms' => 'Units of Measure', 'Uom' => 'UOM', 'Hs' => 'HS', 'Aql' => 'AQL', 'Bn' => '(Bangla)',
         'Pct' => '%', 'Lc' => 'LC', 'Btb' => 'BTB', 'Exp' => 'EXP', 'Grn' => 'GRN', 'Grns' => 'GRNs', 'Bom' => 'BOM',
         'Boms' => 'BOMs', 'Rfq' => 'RFQ', 'Rfqs' => 'RFQs', 'Capa' => 'CAPA', 'Capas' => 'CAPAs', 'Coo' => 'COO',
