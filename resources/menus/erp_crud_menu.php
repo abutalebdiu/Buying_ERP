@@ -129,4 +129,24 @@ return array (
       ),
     ),
   ),
+  'Quality' => 
+  array (
+    'label' => 'QC & Compliance',
+    'icon' => 'bi bi-patch-check',
+    'items' => 
+    array (
+      0 => 
+      array (
+        'route' => 'admin.defectcode.index',
+        'label' => 'Defect Codes',
+        'icon' => 'bi bi-circle',
+      ),
+      1 => 
+      array (
+        'route' => 'admin.aqlplan.index',
+        'label' => 'AQL Plans',
+        'icon' => 'bi bi-circle',
+      ),
+    ),
+  ),
 );
