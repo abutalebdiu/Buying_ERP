@@ -361,6 +361,25 @@ class User extends Authenticatable
         return $balance = $advance - $payment;
     }
 
+    /* Party profile (Buying ERP): country, trading currency, payment term and branch. */
 
+    public function country()
+    {
+        return $this->belongsTo(\App\Models\Setting\Country::class);
+    }
 
+    public function currency()
+    {
+        return $this->belongsTo(\App\Models\Setting\Currency::class);
+    }
+
+    public function paymentTerm()
+    {
+        return $this->belongsTo(\App\Models\Setting\PaymentTerm::class);
+    }
+
+    public function branch()
+    {
+        return $this->belongsTo(\App\Models\Setting\Branch::class);
+    }
 }

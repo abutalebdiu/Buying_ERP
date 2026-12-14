@@ -159,4 +159,55 @@ return [
             ],
         ],
     ],
+    'Crm' => [
+        'label' => 'Party & CRM',
+        'icon' => 'bi bi-person-lines-fill',
+        'items' => [
+            [
+                'route' => 'admin.party.index',
+                'label' => 'Parties',
+                'icon' => 'bi bi-circle',
+            ],
+            [
+                'route' => 'admin.partycontact.index',
+                'label' => 'Party Contacts',
+                'icon' => 'bi bi-circle',
+            ],
+            [
+                'route' => 'admin.partyaddress.index',
+                'label' => 'Party Addresses',
+                'icon' => 'bi bi-circle',
+            ],
+            [
+                'route' => 'admin.partybankaccount.index',
+                'label' => 'Party Bank Accounts',
+                'icon' => 'bi bi-circle',
+            ],
+            [
+                'route' => 'admin.certificate.index',
+                'label' => 'Certificates',
+                'icon' => 'bi bi-circle',
+            ],
+            [
+                'route' => 'admin.buyerbrand.index',
+                'label' => 'Buyer Brands',
+                'icon' => 'bi bi-circle',
+            ],
+            [
+                'route' => 'admin.opportunity.index',
+                'label' => 'Opportunities',
+                'icon' => 'bi bi-circle',
+            ],
+            [
+                'route' => 'admin.communication.index',
+                'label' => 'Communications',
+                'icon' => 'bi bi-circle',
+            ],
+            [
+                'route' => 'admin.buyervisit.index',
+                'label' => 'Buyer Visits',
+                'icon' => 'bi bi-circle',
+            ],
+        ],
+    ],
 ];

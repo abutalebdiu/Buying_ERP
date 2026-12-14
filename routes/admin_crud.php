@@ -33,3 +33,16 @@ Route::resource('assetcategory', \App\Http\Controllers\Admin\Finance\AssetCatego
 Route::resource('designation', \App\Http\Controllers\Admin\HR\DesignationController::class);
 Route::resource('holiday', \App\Http\Controllers\Admin\HR\HolidayController::class);
 Route::resource('vehicle', \App\Http\Controllers\Admin\HR\VehicleController::class);
+// Parties (buyers, factories, forwarders ...) with their contacts, addresses and bank accounts on one page.
+Route::resource('party', \App\Http\Controllers\Admin\Crm\PartyController::class)->except(['destroy']);
+Route::post('party/bank/{account}/verify', [\App\Http\Controllers\Admin\Crm\PartyController::class, 'verifyBank'])->name('party.verifybank');
+Route::resource('partycontact', \App\Http\Controllers\Admin\Crm\PartyContactController::class);
+Route::resource('partyaddress', \App\Http\Controllers\Admin\Crm\PartyAddressController::class);
+Route::resource('partybankaccount', \App\Http\Controllers\Admin\Crm\PartyBankAccountController::class);
+Route::resource('certificate', \App\Http\Controllers\Admin\Crm\CertificateController::class);
+Route::resource('buyerbrand', \App\Http\Controllers\Admin\Crm\BuyerBrandController::class);
+Route::resource('opportunity', \App\Http\Controllers\Admin\Crm\OpportunityController::class);
+Route::resource('communication', \App\Http\Controllers\Admin\Crm\CommunicationController::class);
+Route::resource('buyervisitmember', \App\Http\Controllers\Admin\Crm\BuyerVisitMemberController::class);
+Route::resource('buyervisitexpense', \App\Http\Controllers\Admin\Crm\BuyerVisitExpenseController::class);
+Route::resource('buyervisit', \App\Http\Controllers\Admin\Crm\BuyerVisitController::class);
