@@ -1,0 +1,34 @@
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+// B2: সম্পদের ধরন ও অবচয় নিয়ম
+// Buying ERP Database Design v1.0 (docs/plan/Buying_ERP_Database_Design.md)
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::create('asset_categories', function (Blueprint $t) {
+            $t->id();
+            $t->string('name', 191)->nullable();
+            $t->string('depreciation_method', 30)->nullable();
+            $t->decimal('rate', 7, 4)->default(0);
+            $t->integer('useful_life')->nullable();
+            $t->unsignedBigInteger('ledger_account_id')->nullable();
+            $t->string('status', 30)->default('Active')->index();
+            $t->unsignedBigInteger('entry_id')->nullable(); // admins.id
+            $t->unsignedBigInteger('edit_id')->nullable(); // admins.id
+            $t->unsignedBigInteger('deleted_id')->nullable(); // admins.id
+            $t->timestamps();
+            $t->softDeletes();
+            $t->foreign('ledger_account_id', 'asset_categories_ledger_account_id_fk')->references('id')->on('ledger_accounts')->restrictOnDelete();
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('asset_categories');
+    }
+};
