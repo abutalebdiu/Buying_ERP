@@ -511,7 +511,8 @@ class ErpMakeCrud extends GeneratorCommand
                 . "            'route' => '{$route}',\n"
                 . "            'rows' => \$related['{$child}'] ?? collect(),\n"
                 . "            'addQuery' => ['{$fk}' => {$var}->id],\n"
-                . "            'locked' => (bool) {$var}->children_locked,\n"
+                // A parent may lock each child list on its own (childLocked), or all of them (children_locked).
+                . "            'locked' => (bool) (method_exists({$var}, 'childLocked') ? {$var}->childLocked('{$child}') : {$var}->children_locked),\n"
                 . "            'columns' => [\n" . implode("\n", $cols) . "\n            ],\n"
                 . '        ])';
         }

@@ -83,6 +83,12 @@ return [
     | the form even when the table allows null.
     */
     'required_columns' => [
+        // QC & compliance.
+        'aql_plans.inspection_level', 'aql_plans.aql_critical', 'aql_plans.aql_major', 'aql_plans.aql_minor', 'defect_codes.severity',
+        'inspections.order_id', 'inspections.factory_id', 'inspections.type', 'inspections.inspected_on', 'inspections.inspector_id', 'inspections.aql_plan_id', 'inspections.lot_qty',
+        'inspection_defects.inspection_id', 'inspection_defects.defect_code_id', 'inspection_defects.qty',
+        'capas.inspection_id', 'capas.action', 'capas.owner_id', 'capas.due_on',
+        'lab_tests.style_id', 'lab_tests.lab_id', 'lab_tests.test_type', 'lab_tests.sent_on', 'lab_tests.result',
         'name', 'title',
         // Costing, inquiry & commission.
         'cost_sheets.style_id', 'cost_sheets.buyer_id', 'cost_sheets.business_model', 'cost_sheets.currency_id', 'cost_sheets.exchange_rate', 'cost_sheets.qty', 'cost_sheets.final_price',
@@ -131,6 +137,9 @@ return [
     | Columns left off the form (filled by the system or by a later step).
     */
     'form_exclude' => [
+        // QC: an inspection's number, sample size, counts and result come from the system (App\Traits\InspectionWorkflow).
+        'inspections.code', 'inspections.sample_qty', 'inspections.critical', 'inspections.major', 'inspections.minor',
+        'inspections.result', 'inspections.finished_by', 'inspections.finished_at',
         'party_bank_accounts.verified_by', 'buyer_visit_expenses.expense_id', 'cost_sheets.revision',
         // A commission share's amount, currency and BDT value come from its order (App\Traits\ComputesCommissionShare).
         'commission_shares.amount', 'commission_shares.currency_id', 'commission_shares.exchange_rate', 'commission_shares.base_amount',
@@ -156,6 +165,8 @@ return [
     | How a row of a related table is named in dropdowns, where the default (code, name ...) is not right.
     */
     'label_columns' => [
+        'inspections' => ['code'],
+        'aql_plans' => ['name'],
         'users' => ['code', 'company_name'],
         'products' => ['code', 'name'],
         'product_categories' => ['name'],
@@ -178,6 +189,9 @@ return [
     | A dropdown label built with SQL from more than one table: table => expression.
     */
     'label_sql' => [
+        // A delivery reads by its order, its number and its qty.
+        'order_deliveries' => "concat((select ifnull(oid, concat('Order #', orders.id)) from orders where orders.id = order_deliveries.order_id), ' - Delivery ', delivery_no, ' (', trim(trailing '.' from trim(trailing '0' from qty)), ' pcs)')",
+        'inspections' => "concat(code, ' - ', ifnull((select ifnull(oid, concat('Order #', orders.id)) from orders where orders.id = inspections.order_id), ''))",
         // An order reads by its number and buyer; an order line by its order and style (or product).
         'orders' => "concat(ifnull(oid, concat('Order #', id)), ifnull(concat(' - ', (select code from users where users.id = orders.customer_id)), ''))",
         'order_details' => "concat((select ifnull(oid, concat('Order #', orders.id)) from orders where orders.id = order_details.order_id), ' - ', ifnull((select style_no from styles where styles.id = order_details.style_id), (select name from products where products.id = order_details.product_id)))",
@@ -204,6 +218,7 @@ return [
     | "any" applies to every table. Parties live in users, told apart by type.
     */
     'fk_filters' => [
+        'inspections' => ['third_party_id' => ['type' => ['inspection', 'lab']]],
         'any' => [
             'buyer_id' => ['type' => ['buyer', 'customer']],
             'factory_id' => ['type' => ['factory']],
@@ -224,6 +239,8 @@ return [
     | A dropdown row must belong to another field on the same form: table => [column => [their column => form field]].
     */
     'fk_match' => [
+        // An inspection's delivery must be a delivery of the same order.
+        'inspections' => ['order_delivery_id' => ['order_id' => 'order_id']],
         'styles' => ['buyer_brand_id' => ['buyer_id' => 'buyer_id']],
         // A cost sheet's style must be one of the chosen buyer's styles.
         'cost_sheets' => ['style_id' => ['buyer_id' => 'buyer_id']],
@@ -237,6 +254,11 @@ return [
     | The columns a list (and a child table on a show page) shows, in order, for tables too wide to show whole.
     */
     'list_columns' => [
+        'inspections' => ['code', 'inspected_on', 'order_id', 'type', 'factory_id', 'lot_qty', 'result'],
+        'inspection_defects' => ['defect_code_id', 'severity', 'qty', 'remark'],
+        'capas' => ['inspection_id', 'action', 'owner_id', 'due_on', 'closed_on'],
+        'lab_tests' => ['style_id', 'order_id', 'lab_id', 'test_type', 'sent_on', 'result_on', 'result', 'report_no'],
+        'aql_plans' => ['name', 'inspection_level', 'aql_critical', 'aql_major', 'aql_minor'],
         'styles' => ['image', 'style_no', 'buyer_id', 'buyer_brand_id', 'season_id', 'product_id'],
         'samples' => ['code', 'style_id', 'sample_type_id', 'factory_id', 'qty', 'required_on', 'sent_on', 'result'],
         'bom_items' => ['product_id', 'color_id', 'placement', 'consumption', 'uom_id', 'wastage_pct', 'supplier_id'],
@@ -264,6 +286,7 @@ return [
     | Unique checks with no database index: table => [[columns, the one the user types last at the end]].
     */
     'unique_rules' => [
+        'inspection_defects' => [['inspection_id', 'defect_code_id']],
         'boms' => [['style_id', 'version']],
         'lab_dips' => [['style_id', 'color_id', 'submit_no']],
         'trims_approvals' => [['style_id', 'product_id', 'submitted_on']],
@@ -278,6 +301,35 @@ return [
     | Rules a column type cannot say: table => [column => [rule ...]]. "php:" writes the rule as code.
     */
     'extra_rules' => [
+        // QC (design 7.7): inspections on a confirmed order, by a factory holding its PO, a lot no bigger than
+        // the order or delivery, one final inspection at a time; defects while open, CAPAs once finished.
+        'aql_plans' => [
+            'aql_critical' => ['php:new \\App\\Rules\\AqlValue', 'lte:aql_major'],
+            'aql_major' => ['php:new \\App\\Rules\\AqlValue', 'lte:aql_minor'],
+            'aql_minor' => ['php:new \\App\\Rules\\AqlValue', 'gt:0'],
+        ],
+        'inspections' => [
+            'order_id' => ['php:new \\App\\Rules\\OrderReadyForQc'],
+            'factory_id' => ["php:new \\App\\Rules\\FactoryHasPo(\$this->input('order_id'))"],
+            'type' => ["php:new \\App\\Rules\\FinalInspectionAllowed(\$this->input('order_id'), \$this->input('order_delivery_id'), \$this->route('inspection')?->id ?? \$this->route('inspection'))"],
+            'inspected_on' => ['before_or_equal:today'],
+            'lot_qty' => ["php:new \\App\\Rules\\LotWithinOrder(\$this->input('order_id'), \$this->input('order_delivery_id'))"],
+        ],
+        'inspection_defects' => [
+            'inspection_id' => ['php:new \\App\\Rules\\InspectionState(false)'],
+        ],
+        'capas' => [
+            'inspection_id' => ['php:new \\App\\Rules\\InspectionState(true)'],
+            'action' => ['min:10'],
+            'due_on' => ["php:new \\App\\Rules\\NotBeforeInspection(\$this->input('inspection_id'))"],
+            'closed_on' => ['before_or_equal:today', "php:new \\App\\Rules\\NotBeforeInspection(\$this->input('inspection_id'))"],
+        ],
+        'lab_tests' => [
+            'order_id' => ["php:new \\App\\Rules\\StyleOnOrder(\$this->input('style_id'))", 'php:new \\App\\Rules\\OrderOpen'],
+            'sent_on' => ['before_or_equal:today'],
+            'result_on' => ['before_or_equal:today', 'required_unless:result,pending'],
+            'result' => ["php:\\App\\Support\\Qc::labResultRule(\$this->input('result_on'))"],
+        ],
         // Sourcing (design 7.6): a factory PO only on a confirmed order, never more than the line plus
         // tolerance, fixed once issued; production only from a factory holding an issued PO.
         'rfqs' => [
@@ -357,6 +409,15 @@ return [
     | Field names where the column name reads badly: table => [column => title].
     */
     'titles' => [
+        'aql_plans' => ['aql_critical' => 'Critical AQL', 'aql_major' => 'Major AQL', 'aql_minor' => 'Minor AQL'],
+        'inspections' => [
+            'code' => 'Inspection No.', 'order_delivery_id' => 'Delivery', 'inspected_on' => 'Inspected On', 'inspector_id' => 'Inspector',
+            'third_party_id' => 'Third-party Inspector', 'aql_plan_id' => 'AQL Plan', 'lot_qty' => 'Lot Qty (pcs)', 'sample_qty' => 'Sample',
+            'remarks' => 'Inspector Summary',
+        ],
+        'inspection_defects' => ['defect_code_id' => 'Defect', 'qty' => 'Found'],
+        'capas' => ['inspection_id' => 'Inspection', 'root_cause' => 'Root Cause', 'action' => 'Corrective Action', 'owner_id' => 'Responsible', 'due_on' => 'Due On', 'closed_on' => 'Closed On'],
+        'lab_tests' => ['lab_id' => 'Lab', 'test_type' => 'Test', 'sent_on' => 'Sent On', 'result_on' => 'Result On', 'report_no' => 'Report No.'],
         'commission_rules' => ['scope_id' => 'Applies To', 'min_qty' => 'From Qty'],
         'commission_agreements' => ['basis' => 'Commission Basis', 'rate' => 'Commission Rate'],
         'cost_sheets' => ['qty' => 'Order Qty', 'final_price' => 'Final FOB Price', 'target_price' => 'Buyer Target Price'],
@@ -382,6 +443,9 @@ return [
     | How a column reads in lists and show pages where its raw value means nothing: table => [column => expression].
     */
     'display' => [
+        'aql_plans' => ['aql_critical' => '\\App\\Support\\Qc::aqlLabel({var}->aql_critical)', 'aql_major' => '\\App\\Support\\Qc::aqlLabel({var}->aql_major)', 'aql_minor' => '\\App\\Support\\Qc::aqlLabel({var}->aql_minor)'],
+        'inspections' => ['order_id' => '{var}->order?->oid', 'order_delivery_id' => '\\App\\Support\\Qc::deliveryLabel({var}->order_delivery_id)', 'type' => '{var}->type_label', 'result' => '{var}->result_label'],
+        'lab_tests' => ['order_id' => '{var}->order?->oid'],
         'commission_rules' => ['scope_id' => '{var}->scope_label'],
         // Currency by its code (USD) so price columns stay narrow; the code is what merchandisers say.
         'cost_sheets' => ['currency_id' => '{var}->currency?->code'],
@@ -413,6 +477,8 @@ return [
     | Extra panels on a show page, above the related lists: table => [partial ...].
     */
     'show_partials' => [
+        'inspections' => ['admin.quality.partials.inspection-summary'],
+        'aql_plans' => ['admin.quality.partials.aql-preview'],
         'cost_sheets' => ['admin.costing.partials.cost-sheet-summary'],
         'rfqs' => ['admin.sourcing.partials.rfq-compare'],
         'comparative_statements' => ['admin.sourcing.partials.statement-approval'],
@@ -423,6 +489,8 @@ return [
     | Number limits beyond "not below zero": table => [column => value].
     */
     'min_values' => [
+        'inspections' => ['lot_qty' => 1],
+        'inspection_defects' => ['qty' => 1],
         'cost_sheets' => ['exchange_rate' => 0.000001, 'qty' => 1, 'final_price' => 0.0001],
         'cost_sheet_items' => ['consumption' => 0.001],
         'inquiry_items' => ['qty' => 1],
@@ -473,6 +541,8 @@ return [
     | Extra traits for a generated model.
     */
     'model_traits' => [
+        'inspections' => ['App\\Traits\\InspectionWorkflow'],
+        'inspection_defects' => ['App\\Traits\\InspectionDefectCounts'],
         'party_bank_accounts' => ['App\Traits\ResetsBankVerification'],
         'cost_sheets' => ['App\Traits\FillsCommissionFromAgreement'],
         'commission_rules' => ['App\Traits\DescribesCommissionScope'],
@@ -488,6 +558,7 @@ return [
     | Child lists shown on a record's page: table => [child table => foreign key].
     */
     'children' => [
+        'inspections' => ['inspection_defects' => 'inspection_id', 'capas' => 'inspection_id'],
         'buyer_visits' => ['buyer_visit_members' => 'buyer_visit_id', 'buyer_visit_expenses' => 'buyer_visit_id'],
         'size_sets' => ['size_set_items' => 'size_set_id'],
         'boms' => ['bom_items' => 'bom_id'],
@@ -508,6 +579,7 @@ return [
     | Date pairs: the second may not be before the first.
     */
     'date_ranges' => [
+        ['sent_on', 'result_on'],
         ['starts_on', 'ends_on'],
         ['effective_from', 'effective_to'],
         ['from_on', 'to_on'],
@@ -529,6 +601,17 @@ return [
     | The form shows a dropdown and the request accepts only these values.
     */
     'column_options' => [
+        // QC & compliance.
+        'inspections' => ['type' => ['inline' => 'Inline', 'pre_final' => 'Pre-final', 'final' => 'Final']],
+        'inspection_defects' => ['severity' => ['critical' => 'Critical', 'major' => 'Major', 'minor' => 'Minor']],
+        'lab_tests' => [
+            'test_type' => [
+                'composition' => 'Fibre composition', 'color_fastness' => 'Colour fastness', 'shrinkage' => 'Dimensional stability (shrinkage)',
+                'pilling' => 'Pilling', 'strength' => 'Tensile / seam strength', 'weight' => 'Fabric weight (GSM)', 'ph' => 'pH value',
+                'azo' => 'Azo dyes / restricted chemicals', 'formaldehyde' => 'Formaldehyde', 'flammability' => 'Flammability', 'other' => 'Other',
+            ],
+            'result' => ['pending' => 'Waiting for result', 'pass' => 'Pass', 'fail' => 'Fail'],
+        ],
         // Sourcing & production.
         'factory_evaluations' => [
             'type' => ['initial' => 'Initial (new factory)', 'periodic' => 'Periodic review', 'capacity' => 'Capacity check', 'technical' => 'Technical audit'],
