@@ -1,6 +1,10 @@
 @extends('admin.layouts.app',['title'=> 'Send Notification to '. $user->username])
+@push('style-lib')
+    @once <link rel="stylesheet" href="{{ assetv('assets/admin/css/erp-crud.css') }}"> @endonce
+@endpush
 
 @section('panel')
+    <div class="erp-crud erp-style-{{ config('crud.style', 'a') }}">
     <div class="row mb-none-30">
         <div class="col-xl-12">
             <div class="card">
@@ -25,6 +29,7 @@
                 </form>
             </div>
         </div>
+    </div>
     </div>
 
 @endsection

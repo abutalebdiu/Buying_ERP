@@ -1,6 +1,10 @@
 @extends('admin.layouts.app', ['title' => 'Record Loan Return'])
+@push('style-lib')
+    @once <link rel="stylesheet" href="{{ assetv('assets/admin/css/erp-crud.css') }}"> @endonce
+@endpush
 
 @section('panel')
+    <div class="erp-crud erp-style-{{ config('crud.style', 'a') }}">
     <x-form-card title="Record Loan Return" :action="route('admin.loanreturn.store')"
                  :back="route('admin.loan.index')" backLabel="Loan List"
                  submit="Record Return" size="col-xl-9">
@@ -44,4 +48,5 @@
         </x-form-field>
 
     </x-form-card>
+    </div>
 @endsection

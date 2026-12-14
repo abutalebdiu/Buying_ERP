@@ -1,5 +1,9 @@
 @extends('admin.layouts.app', ['title' => 'Edit Attendance'])
+@push('style-lib')
+    @once <link rel="stylesheet" href="{{ assetv('assets/admin/css/erp-crud.css') }}"> @endonce
+@endpush
 @section('panel')
+    <div class="erp-crud erp-style-{{ config('crud.style', 'a') }}">
     @push('breadcrumb-plugins')
         <div class="d-flex gap-2 flex-wrap">
             <a href="{{ route('admin.attendance.index') }}" class="btn btn-sm btn-outline-primary">Attendance List
@@ -11,6 +15,9 @@
         @csrf
         @method('PUT')
         <div class="card">
+            <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
+                <div class="d-flex align-items-center gap-3"><span class="erp-icon"><i class="bi bi-pencil-square"></i></span><div><h5 class="erp-title">@lang('Edit Attendance')</h5></div></div>
+            </div>
             <div class="card-body">
                 <div class="row">
                     <div class="col-12 col-md-6">
@@ -75,4 +82,5 @@
             </div>
         </div>
     </form>
+    </div>
 @endsection

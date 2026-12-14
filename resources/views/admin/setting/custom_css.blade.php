@@ -1,5 +1,9 @@
 @extends('admin.layouts.app',['title'=> 'Custom CSS'])
+@push('style-lib')
+    @once <link rel="stylesheet" href="{{ assetv('assets/admin/css/erp-crud.css') }}"> @endonce
+@endpush
 @section('panel')
+    <div class="erp-crud erp-style-{{ config('crud.style', 'a') }}">
     <div class="row mb-none-30">
       <div class="col-md-12 mb-30">
             <div class="card">
@@ -11,8 +15,8 @@
         </div>
         <div class="col-lg-12">
             <div class="card">
-                <div class="card-header">
-                    <h6>@lang('Write Custom CSS')</h6>
+                <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
+                    <div class="d-flex align-items-center gap-3"><span class="erp-icon"><i class="bi bi-grid"></i></span><div><h5 class="erp-title">@lang('Write Custom CSS')</h5></div></div>
                 </div>
                 <form action="" method="post">
                     @csrf
@@ -27,6 +31,7 @@
                 </form>
             </div>
         </div>
+    </div>
     </div>
 @endsection
 @push('style')

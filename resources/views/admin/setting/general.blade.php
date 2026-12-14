@@ -1,9 +1,16 @@
 @extends('admin.layouts.app',['title'=> 'General Setting'])
+@push('style-lib')
+    @once <link rel="stylesheet" href="{{ assetv('assets/admin/css/erp-crud.css') }}"> @endonce
+@endpush
 @section('panel')
+    <div class="erp-crud erp-style-{{ config('crud.style', 'a') }}">
     <div class="row mb-none-30">
         <div class="col-lg-12 col-md-12 mb-30">
             <div class="card">
-                <div class="card-body">
+                <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
+                <div class="d-flex align-items-center gap-3"><span class="erp-icon"><i class="bi bi-gear"></i></span><div><h5 class="erp-title">@lang('General Setting')</h5></div></div>
+            </div>
+            <div class="card-body">
                     <form action="" method="POST">
                         @csrf
                         <div class="row">
@@ -46,6 +53,7 @@
                 </div>
             </div>
         </div>
+    </div>
     </div>
 @endsection
 

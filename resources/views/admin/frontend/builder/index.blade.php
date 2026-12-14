@@ -1,5 +1,9 @@
 @extends('admin.layouts.app',['title'=> 'Manage Section of '.$pdata->name])
+@push('style-lib')
+    @once <link rel="stylesheet" href="{{ assetv('assets/admin/css/erp-crud.css') }}"> @endonce
+@endpush
 @section('panel')
+    <div class="erp-crud erp-style-{{ config('crud.style', 'a') }}">
 @if($pdata->is_default == Status::NO)
 <div class="mb-4 row">
     <div class="col-md-12">
@@ -42,8 +46,8 @@
 <div class="row">
     <div class="col-md-7">
         <div class="card">
-            <div class="card-header">
-                <h5 class="card-title">{{__($pdata->name)}} @lang('Page')</h5>
+            <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
+                <div class="d-flex align-items-center gap-3"><span class="erp-icon"><i class="bi bi-table"></i></span><div><h5 class="erp-title">{{__($pdata->name)}} @lang('Page')</h5></div></div>
             </div>
 
             <div class="card-body">
@@ -102,6 +106,7 @@
 
     </div>
 </div>
+    </div>
 @stop
 
 @push('script-lib')

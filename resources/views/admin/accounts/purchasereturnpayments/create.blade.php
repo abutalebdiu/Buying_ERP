@@ -1,6 +1,10 @@
 @extends('admin.layouts.app', ['title' => 'Add New Purchase Return Payment'])
+@push('style-lib')
+    @once <link rel="stylesheet" href="{{ assetv('assets/admin/css/erp-crud.css') }}"> @endonce
+@endpush
 
 @section('panel')
+    <div class="erp-crud erp-style-{{ config('crud.style', 'a') }}">
     {{--
         The old form posted order_detail_id and buyer_account_id.
         purchase_return_payments has neither: it is keyed by purchase_return_id
@@ -47,6 +51,7 @@
                    value="{{ old('date', date('Y-m-d')) }}" required>
         </x-form-field>
     </x-form-card>
+    </div>
 @endsection
 
 @include('components.select2')

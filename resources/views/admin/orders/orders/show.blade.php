@@ -1,5 +1,9 @@
 @extends('admin.layouts.app', ['title' => 'Order Detail'])
+@push('style-lib')
+    @once <link rel="stylesheet" href="{{ assetv('assets/admin/css/erp-crud.css') }}"> @endonce
+@endpush
 @section('panel')
+    <div class="erp-crud erp-style-{{ config('crud.style', 'a') }}">
     @php
         $money = fn ($v) => number_format((float) $v, 2);
         $tone = ['Paid' => 'success', 'Partial' => 'warning', 'Unpaid' => 'danger'][$order->payment_status] ?? 'secondary';
@@ -85,7 +89,7 @@
     <div class="row g-3 mb-3">
         <div class="col-lg-6">
             <div class="card h-100 mb-0">
-                <div class="card-header"><h6 class="mb-0">@lang('Order Info')</h6></div>
+                <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2"><div class="d-flex align-items-center gap-3"><span class="erp-icon"><i class="bi bi-file-earmark-text"></i></span><div><h5 class="erp-title">@lang('Order Info')</h5></div></div></div>
                 <div class="card-body">
                     <table class="table table-sm mb-0 facts">
                         <tr><th>@lang('Order No')</th><td>{{ $order->oid }}</td></tr>
@@ -383,6 +387,7 @@
     ])
 
     <x-destroy-confirmation-modal />
+    </div>
 @endsection
 
 @push('style')

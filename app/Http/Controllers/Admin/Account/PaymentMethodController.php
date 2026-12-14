@@ -56,7 +56,7 @@ class PaymentMethodController extends Controller
     public function store(Request $request)
     {
         $request->validate([
-            'name' => 'required',
+            'name' => ['required', 'string', 'max:255', \Illuminate\Validation\Rule::unique('payment_methods', 'name')->where(fn ($q) => $q->where('status', '!=', 'Deleted'))],
         ]);
 
         PaymentMethod::create(array_merge($this->safeInput($request), [
@@ -81,7 +81,7 @@ class PaymentMethodController extends Controller
     public function update(Request $request, PaymentMethod $paymentmethod)
     {
         $request->validate([
-            'name' => 'required',
+            'name' => ['required', 'string', 'max:255', \Illuminate\Validation\Rule::unique('payment_methods', 'name')->ignore($paymentmethod->id)->where(fn ($q) => $q->where('status', '!=', 'Deleted'))],
         ]);
 
         $paymentmethod->update(array_merge($this->safeInput($request), [

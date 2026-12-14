@@ -55,7 +55,7 @@ class ProductCategoryController extends Controller
     public function store(Request $request)
     {
         $request->validate([
-            'name' => 'required',
+            'name' => ['required', 'string', 'max:255', \Illuminate\Validation\Rule::unique('product_categories', 'name')->where(fn ($q) => $q->where('status', '!=', 'Deleted'))],
         ]);
 
         ProductCategory::create(array_merge($this->safeInput($request), [
@@ -80,7 +80,7 @@ class ProductCategoryController extends Controller
     public function update(Request $request, ProductCategory $productcategory)
     {
         $request->validate([
-            'name' => 'required',
+            'name' => ['required', 'string', 'max:255', \Illuminate\Validation\Rule::unique('product_categories', 'name')->ignore($productcategory->id)->where(fn ($q) => $q->where('status', '!=', 'Deleted'))],
         ]);
 
         $productcategory->update(array_merge($this->safeInput($request), [

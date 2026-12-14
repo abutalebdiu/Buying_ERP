@@ -1,6 +1,10 @@
 @extends('admin.layouts.app', ['title' => @$title])
+@push('style-lib')
+    @once <link rel="stylesheet" href="{{ assetv('assets/admin/css/erp-crud.css') }}"> @endonce
+@endpush
 
 @section('panel')
+    <div class="erp-crud erp-style-{{ config('crud.style', 'a') }}">
     <div class="card">
         <div class="card-header">
             <div class="card-title">
@@ -80,4 +84,5 @@
             </div>
         @endif
     </div><!-- card end -->
+    </div>
 @endsection

@@ -1,6 +1,10 @@
 @extends('admin.layouts.app', ['title' => 'Receive Payment'])
+@push('style-lib')
+    @once <link rel="stylesheet" href="{{ assetv('assets/admin/css/erp-crud.css') }}"> @endonce
+@endpush
 
 @section('panel')
+    <div class="erp-crud erp-style-{{ config('crud.style', 'a') }}">
     {{--
         One screen for every way a customer settles an invoice: in full, with VAT
         and/or AIT withheld at source, from advance, or any mix of these in part.
@@ -25,8 +29,8 @@
         @include('admin.orders.documents.errors')
 
         <div class="card">
-            <div class="card-header d-flex flex-wrap gap-2 align-items-center">
-                <h6 class="mb-0 me-auto"><i class="bi bi-cash-coin"></i> @lang('Receive Payment') — {{ $order->invoice_no ?: $order->oid }}</h6>
+            <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
+                <div class="d-flex align-items-center gap-3"><span class="erp-icon"><i class="bi bi-cash-coin"></i></span><div><h5 class="erp-title">@lang('Receive Payment') — {{ $order->invoice_no ?: $order->oid }}</h5></div></div>
                 <a href="{{ route('admin.order.show', $order->id) }}" class="btn btn-outline-primary btn-sm">
                     <i class="bi bi-eye"></i> @lang('Order Detail')
                 </a>
@@ -204,6 +208,7 @@
             </div>
         @endif
     </form>
+    </div>
 @endsection
 
 @push('style')

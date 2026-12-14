@@ -1,12 +1,16 @@
 @extends('admin.layouts.app', ['title' => 'Manual Journal Entry'])
+@push('style-lib')
+    @once <link rel="stylesheet" href="{{ assetv('assets/admin/css/erp-crud.css') }}"> @endonce
+@endpush
 @section('panel')
+    <div class="erp-crud erp-style-{{ config('crud.style', 'a') }}">
     @include('admin.orders.documents.errors')
 
     <form method="POST" action="{{ route('admin.journal.store') }}" id="manualForm">
         @csrf
         <div class="card">
-            <div class="card-header d-flex flex-wrap gap-2 align-items-center">
-                <h6 class="mb-0 me-auto"><i class="bi bi-pencil-square"></i> @lang('Manual Journal Entry')</h6>
+            <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
+                <div class="d-flex align-items-center gap-3"><span class="erp-icon"><i class="bi bi-pencil-square"></i></span><div><h5 class="erp-title">@lang('Manual Journal Entry')</h5></div></div>
                 <a href="{{ route('admin.journal.index') }}" class="btn btn-sm btn-outline-secondary">
                     <i class="bi bi-arrow-left"></i> @lang('Back')
                 </a>
@@ -83,6 +87,7 @@
             </div>
         </div>
     </form>
+    </div>
 @endsection
 
 @push('style')

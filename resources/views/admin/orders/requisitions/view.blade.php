@@ -1,10 +1,12 @@
 @extends('admin.layouts.app', ['title' => $listTitle])
+@push('style-lib')
+    @once <link rel="stylesheet" href="{{ assetv('assets/admin/css/erp-crud.css') }}"> @endonce
+@endpush
 @section('panel')
+    <div class="erp-crud erp-style-{{ config('crud.style', 'a') }}">
     <div class="card">
-        <div class="card-header d-flex justify-content-between">
-            <h6 class="mb-0 text-capitalize">
-                {{ __($listTitle) }}
-            </h6>
+        <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
+            <div class="d-flex align-items-center gap-3"><span class="erp-icon"><i class="bi bi-table"></i></span><div><h5 class="erp-title">{{ __($listTitle) }}</h5></div></div>
             <div>
                 {{-- Employee submissions wait here until someone acts on them --}}
                 @if (($pendingCount ?? 0) > 0 || request('approval_status'))
@@ -56,4 +58,5 @@
 
 
     <x-destroy-confirmation-modal />
+    </div>
 @endsection

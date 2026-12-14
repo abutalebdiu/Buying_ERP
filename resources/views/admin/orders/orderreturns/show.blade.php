@@ -1,4 +1,7 @@
 @extends('admin.layouts.app', ['title' => 'Order Return Detail'])
+@push('style-lib')
+    @once <link rel="stylesheet" href="{{ assetv('assets/admin/css/erp-crud.css') }}"> @endonce
+@endpush
 @push('style')
     <style>
         table,
@@ -9,23 +12,24 @@
     </style>
 @endpush
 @section('panel')
+    <div class="erp-crud erp-style-{{ config('crud.style', 'a') }}">
     <div class="card">
-        <div class="card-header">
-            <h6 class="mb-0 text-capitalize">Order Return Detail
-
-                @if ($refundable > 0)
-                    <a href="#" class="btn btn-sm btn-outline-success float-end ms-2" data-bs-toggle="modal"
+        <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
+            <div class="d-flex align-items-center gap-3"><span class="erp-icon"><i class="bi bi-file-earmark-text"></i></span><div><h5 class="erp-title">Order Return Detail</h5></div></div>
+                <div class="d-flex flex-wrap gap-2">
+                    @if ($refundable > 0)
+                    <a href="#" class="btn btn-sm btn-outline-success" data-bs-toggle="modal"
                         data-bs-target="#order_payment">
                         <i class="fa fa-money-bill"></i> @lang('Refund Payment')
                     </a>
                 @endif
-                <a href="{{ route('admin.orderreturn.edit', $orderreturn->id) }}" class="btn btn-sm btn-outline-primary float-end ms-2">
+                <a href="{{ route('admin.orderreturn.edit', $orderreturn->id) }}" class="btn btn-sm btn-outline-primary">
                     <i class="fa fa-edit"></i> @lang('Edit')
                 </a>
-                <a href="{{ route('admin.orderreturn.index') }}" class="btn btn-sm btn-outline-primary float-end ms-2">
+                <a href="{{ route('admin.orderreturn.index') }}" class="btn btn-sm btn-outline-primary">
                     <i class="fa fa-list"></i> @lang('Order Return List')
                 </a>
-            </h6>
+                </div>
 
             <!-- Modal -->
             <div class="modal fade" id="order_payment" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
@@ -228,6 +232,7 @@
                 </tfoot>
             </table>
         </div>
+    </div>
     </div>
  
 @endsection

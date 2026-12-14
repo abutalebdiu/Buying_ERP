@@ -94,8 +94,10 @@ class SalaryGenerateController extends Controller
     public function store(Request $request)
     {
         $request->validate([
-            'month_id' => 'required',
-            'year_id' => 'required',
+            'month_id' => 'required|exists:months,id',
+            'year_id' => 'required|exists:years,id',
+            'employee_id' => 'nullable|exists:employees,id',
+            'note' => 'nullable|string|max:1000',
         ]);
 
         $query = Employee::query();

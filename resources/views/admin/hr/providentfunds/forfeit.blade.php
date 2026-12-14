@@ -1,5 +1,9 @@
 @extends('admin.layouts.app', ['title' => 'Forfeit Company Share'])
+@push('style-lib')
+    @once <link rel="stylesheet" href="{{ assetv('assets/admin/css/erp-crud.css') }}"> @endonce
+@endpush
 @section('panel')
+    <div class="erp-crud erp-style-{{ config('crud.style', 'a') }}">
     @php $money = fn ($v) => number_format((float) $v, 2); @endphp
 
     @include('admin.orders.documents.errors')
@@ -7,9 +11,8 @@
     <div class="row justify-content-center">
         <div class="col-lg-7">
             <div class="card">
-                <div class="card-header">
-                    <h6 class="mb-0"><i class="bi bi-arrow-counterclockwise"></i>
-                        @lang('Forfeit Company Share') — {{ $employee->name }}</h6>
+                <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
+                    <div class="d-flex align-items-center gap-3"><span class="erp-icon"><i class="bi bi-arrow-counterclockwise"></i></span><div><h5 class="erp-title">@lang('Forfeit Company Share') — {{ $employee->name }}</h5></div></div>
                 </div>
                 <div class="card-body">
                     <div class="alert alert-{{ $vested ? 'success' : 'warning' }}">
@@ -72,5 +75,6 @@
                 </div>
             </div>
         </div>
+    </div>
     </div>
 @endsection

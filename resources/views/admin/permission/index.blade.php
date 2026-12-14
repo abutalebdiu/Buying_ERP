@@ -1,5 +1,9 @@
 @extends('admin.layouts.app')
+@push('style-lib')
+    @once <link rel="stylesheet" href="{{ assetv('assets/admin/css/erp-crud.css') }}"> @endonce
+@endpush
 @section('panel')
+    <div class="erp-crud erp-style-{{ config('crud.style', 'a') }}">
     <form action="{{ route('admin.permissions.update') }}" method="POST">
         @csrf
         <div class="row gy-4">
@@ -9,8 +13,8 @@
             @foreach ($permissions as $key => $permissionGroups)
                 <div class="col-12">
                     <div class="card b-radius--10">
-                        <div class="card-header">
-                            <h6 class="card-title m-0">{{ $key }}</h6>
+                        <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
+                            <div class="d-flex align-items-center gap-3"><span class="erp-icon"><i class="bi bi-table"></i></span><div><h5 class="erp-title">{{ $key }}</h5></div></div>
                         </div>
                         <div class="card-body">
                             <div class="row gx-5">
@@ -63,4 +67,5 @@
         <button type="submit" class="btn btn-primary w-100 mt-3">@lang('Update permission')</button>
 
     </form>
+    </div>
 @endsection

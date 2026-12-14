@@ -1,9 +1,18 @@
 @extends('admin.layouts.app', ['title' => 'Add New Employee'])
+@push('style-lib')
+    @once <link rel="stylesheet" href="{{ assetv('assets/admin/css/erp-crud.css') }}"> @endonce
+@endpush
 @section('panel')
-    <div class="page-breadcrumb d-flex flex-wrap gap-2 align-items-center mb-2 border-bottom pb-2">
-        <h6 class="m-0 me-auto">@lang('Add New Employee')</h6>
-        <a href="{{ route('admin.employee.index') }}" class="btn btn-primary btn-sm"><i class="bi bi-list"></i> @lang('Employee List')</a>
+    <div class="erp-crud erp-style-{{ config('crud.style', 'a') }}">
+    <div class="card mb-3">
+        <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2 border-0">
+            <div class="d-flex align-items-center gap-3"><span class="erp-icon"><i class="bi bi-plus-square"></i></span><div><h5 class="erp-title">@lang('Add New Employee')</h5></div></div>
+            <div class="d-flex flex-wrap gap-2">
+                <a href="{{ route('admin.employee.index') }}" class="btn btn-primary btn-sm"><i class="bi bi-list"></i> @lang('Employee List')</a>
+            </div>
+        </div>
     </div>
 
     @include('admin.hr.employees.form', ['employee' => null])
+    </div>
 @endsection

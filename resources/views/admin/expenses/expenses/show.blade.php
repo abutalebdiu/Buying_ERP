@@ -1,5 +1,9 @@
 @extends('admin.layouts.app', ['title' => 'Show Expense'])
+@push('style-lib')
+    @once <link rel="stylesheet" href="{{ assetv('assets/admin/css/erp-crud.css') }}"> @endonce
+@endpush
 @section('panel')
+    <div class="erp-crud erp-style-{{ config('crud.style', 'a') }}">
     @push('breadcrumb-plugins')
         <div class="d-flex gap-2 flex-wrap">
             <a href="{{ route('admin.expense.index') }}" class="btn btn-sm btn-outline-primary">@lang('Expense List')</a>
@@ -7,8 +11,8 @@
     @endpush
 
     <div class="card">
-        <div class="card-header d-flex justify-content-between">
-            <h5 class="mb-0">@lang('Expense Detail') — {{ $expense->invoice_no }}</h5>
+        <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
+            <div class="d-flex align-items-center gap-3"><span class="erp-icon"><i class="bi bi-file-earmark-text"></i></span><div><h5 class="erp-title">@lang('Expense Detail') — {{ $expense->invoice_no }}</h5></div></div>
             <div>
                 @if ($expense->approval_status === 'Approved' && $expense->status === 'Unpaid')
                     <a href="{{ route('admin.expense.pay', $expense->id) }}" class="btn btn-sm btn-success ms-2">
@@ -129,5 +133,6 @@
                 </div>
             </div>
         </div>
+    </div>
     </div>
 @endsection

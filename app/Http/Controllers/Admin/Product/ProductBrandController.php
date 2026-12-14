@@ -56,7 +56,7 @@ class ProductBrandController extends Controller
     public function store(Request $request)
     {
         $request->validate([
-            'name' => 'required',
+            'name' => ['required', 'string', 'max:255', \Illuminate\Validation\Rule::unique('product_brands', 'name')->where(fn ($q) => $q->where('status', '!=', 'Deleted'))],
         ]);
 
         ProductBrand::create(array_merge($this->safeInput($request), [
@@ -81,7 +81,7 @@ class ProductBrandController extends Controller
     public function update(Request $request, ProductBrand $productbrand)
     {
         $request->validate([
-            'name' => 'required',
+            'name' => ['required', 'string', 'max:255', \Illuminate\Validation\Rule::unique('product_brands', 'name')->ignore($productbrand->id)->where(fn ($q) => $q->where('status', '!=', 'Deleted'))],
         ]);
 
         $productbrand->update(array_merge($this->safeInput($request), [

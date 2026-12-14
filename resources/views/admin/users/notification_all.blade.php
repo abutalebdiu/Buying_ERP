@@ -1,5 +1,9 @@
 @extends('admin.layouts.app',['title'=> 'Notification to Verified Users'])
+@push('style-lib')
+    @once <link rel="stylesheet" href="{{ assetv('assets/admin/css/erp-crud.css') }}"> @endonce
+@endpush
 @section('panel')
+    <div class="erp-crud erp-style-{{ config('crud.style', 'a') }}">
 <div class="card">
     <form class="notify-form" action="">
         @csrf
@@ -123,6 +127,7 @@
                 </div>
             </div>
         </div>
+    </div>
     </div>
 @endsection
 

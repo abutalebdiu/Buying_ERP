@@ -1,10 +1,9 @@
 @extends('admin.layouts.app', ['title' => 'Employee List'])
+@push('style-lib')
+    @once <link rel="stylesheet" href="{{ assetv('assets/admin/css/erp-crud.css') }}"> @endonce
+@endpush
 @section('panel')
-    <div class="page-breadcrumb d-flex flex-wrap gap-2 align-items-center mb-2 border-bottom pb-2">
-        <h6 class="m-0 me-auto">@lang('Employee List')</h6>
-        <a href="{{ route('admin.department.index') }}" class="btn btn-outline-primary btn-sm"><i class="bi bi-diagram-3"></i> @lang('Departments')</a>
-        <a href="{{ route('admin.employee.create') }}" class="btn btn-primary btn-sm"><i class="bi bi-plus-circle"></i> @lang('Add New')</a>
-    </div>
+    <div class="erp-crud erp-style-{{ config('crud.style', 'a') }}">
 
     <div class="d-flex flex-wrap gap-2 mb-3">
         @php $picked = (string) request('department_id'); @endphp
@@ -28,7 +27,14 @@
     </div>
 
     <div class="card">
-        <div class="card-body">
+        <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
+                <div class="d-flex align-items-center gap-3"><span class="erp-icon"><i class="bi bi-table"></i></span><div><h5 class="erp-title">@lang('Employee List')</h5></div></div>
+                <div class="d-flex flex-wrap gap-2">
+                    <a href="{{ route('admin.department.index') }}" class="btn btn-outline-primary btn-sm"><i class="bi bi-diagram-3"></i> @lang('Departments')</a>
+        <a href="{{ route('admin.employee.create') }}" class="btn btn-primary btn-sm"><i class="bi bi-plus-circle"></i> @lang('Add New')</a>
+                </div>
+            </div>
+            <div class="card-body">
             <x-ajax-table :url="route('admin.employee.index')" id="employeeTable" exports placeholder="ID, name, mobile or designation">
                 <div class="col">
                     <select name="department_id" class="form-select" aria-label="@lang('Department')">
@@ -51,4 +57,5 @@
     </div>
 
     <x-destroy-confirmation-modal />
+    </div>
 @endsection

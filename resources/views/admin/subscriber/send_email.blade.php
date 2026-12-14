@@ -1,6 +1,10 @@
 @extends('admin.layouts.app',['title' => 'Email to Subscribers'])
+@push('style-lib')
+    @once <link rel="stylesheet" href="{{ assetv('assets/admin/css/erp-crud.css') }}"> @endonce
+@endpush
 
 @section('panel')
+    <div class="erp-crud erp-style-{{ config('crud.style', 'a') }}">
     <div class="row">
 
         <div class="col-xl-12">
@@ -25,6 +29,7 @@
                 </form>
             </div>
         </div>
+    </div>
     </div>
 @endsection
 

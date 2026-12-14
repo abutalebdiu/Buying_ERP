@@ -11,6 +11,8 @@
 
 @if (isset($errors) && $errors->any())
     @php
+        // keyed by field, before $errors is turned into a plain list below
+        $fieldErrors = collect($errors->getMessages())->map(fn ($m) => $m[0])->all();
         $collection = collect($errors->all());
         $errors = $collection->unique();
     @endphp
@@ -23,6 +25,38 @@
             position: "topRight"
         });
         @endforeach
+    </script>
+
+    {{-- Older forms only showed the toast above. Mark each failed field on the form too, with its
+         message under it, unless the form already does that itself (x-form-field). --}}
+    <script>
+        "use strict";
+        document.addEventListener('DOMContentLoaded', function () {
+            const bag = @json($fieldErrors);
+            let first = null;
+            Object.keys(bag).forEach(function (key) {
+                const parts = key.split('.');
+                const name = parts[0] + parts.slice(1).map(p => '[' + p + ']').join('');
+                const q = n => document.querySelector('form [name="' + CSS.escape(n) + '"]');
+                let el = q(name) || q(name + '[]');
+                if (!el && parts.length > 2 && /^\d+$/.test(parts[1])) {
+                    el = document.querySelectorAll('form [name="' + CSS.escape(parts[0] + '[][' + parts.slice(2).join('][') + ']') + '"]')[+parts[1]] || null;
+                }
+                if (!el || el.type === 'hidden' || el.classList.contains('is-invalid')) return;
+                el.classList.add('is-invalid');
+                let after = el.closest('.input-group') || el;
+                if (el.classList.contains('select2-hidden-accessible') && el.nextElementSibling) after = el.nextElementSibling;
+                const box = document.createElement('div');
+                box.className = 'invalid-feedback d-block';
+                box.textContent = bag[key];
+                after.insertAdjacentElement('afterend', box);
+                const clear = function () { el.classList.remove('is-invalid'); box.remove(); };
+                el.addEventListener('input', clear, {once: true});
+                el.addEventListener('change', clear, {once: true});
+                first = first || el;
+            });
+            if (first && first.scrollIntoView) first.scrollIntoView({block: 'center'});
+        });
     </script>
 
 @endif

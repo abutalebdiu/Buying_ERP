@@ -1,8 +1,12 @@
 @extends('admin.layouts.app', ['title' => 'Purchase Detail'])
+@push('style-lib')
+    @once <link rel="stylesheet" href="{{ assetv('assets/admin/css/erp-crud.css') }}"> @endonce
+@endpush
 @section('panel')
+    <div class="erp-crud erp-style-{{ config('crud.style', 'a') }}">
     <div class="card">
-        <div class="card-header d-flex flex-wrap gap-2 align-items-center">
-            <h6 class="mb-0 me-auto">@lang('Purchase Detail') — {{ $purchase->pid }}</h6>
+        <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
+            <div class="d-flex align-items-center gap-3"><span class="erp-icon"><i class="bi bi-file-earmark-text"></i></span><div><h5 class="erp-title">@lang('Purchase Detail') — {{ $purchase->pid }}</h5></div></div>
             @if ($figures['due'] > 0)
                 <a href="{{ route('admin.ordersupplierpayment.create', ['purchase_id' => $purchase->id]) }}" class="btn btn-success btn-sm">
                     <i class="fa fa-money-bill"></i> @lang('Make Payment')
@@ -156,5 +160,6 @@
                 </table>
             </div>
         </div>
+    </div>
     </div>
 @endsection

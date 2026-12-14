@@ -1,9 +1,13 @@
 @extends('admin.layouts.app', ['title' => 'Loan Return'])
+@push('style-lib')
+    @once <link rel="stylesheet" href="{{ assetv('assets/admin/css/erp-crud.css') }}"> @endonce
+@endpush
 
 @section('panel')
+    <div class="erp-crud erp-style-{{ config('crud.style', 'a') }}">
     <div class="card">
-        <div class="card-header">
-            <h6 class="mb-0">@lang('Employee Loan Return')</h6>
+        <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
+            <div class="d-flex align-items-center gap-3"><span class="erp-icon"><i class="bi bi-file-earmark-text"></i></span><div><h5 class="erp-title">@lang('Employee Loan Return')</h5></div></div>
 
             <span class="badge bg-{{ statusButton($return->status) }}">{{ $return->status }}</span>
 
@@ -67,5 +71,6 @@
                 <dd class="col-6 col-md-10">{{ $return->note ?: '—' }}</dd>
             </dl>
         </div>
+    </div>
     </div>
 @endsection

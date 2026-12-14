@@ -1,5 +1,9 @@
 @extends('admin.layouts.app', ['title' => 'Journal'])
+@push('style-lib')
+    @once <link rel="stylesheet" href="{{ assetv('assets/admin/css/erp-crud.css') }}"> @endonce
+@endpush
 @section('panel')
+    <div class="erp-crud erp-style-{{ config('crud.style', 'a') }}">
     <link rel="stylesheet" href="{{ assetv('assets/admin/css/table-sort.css') }}">
     <script src="{{ assetv('assets/admin/js/table-sort.js') }}" defer></script>
     @php $money = fn ($v) => number_format((float) $v, 2); @endphp
@@ -50,8 +54,8 @@
     @endif
 
     <div class="card">
-        <div class="card-header d-flex flex-wrap gap-2 align-items-center">
-            <h6 class="mb-0 me-auto"><i class="bi bi-journal-text"></i> @lang('Journal')</h6>
+        <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
+            <div class="d-flex align-items-center gap-3"><span class="erp-icon"><i class="bi bi-journal-text"></i></span><div><h5 class="erp-title">@lang('Journal')</h5></div></div>
             @if (\App\Models\Role::hasPermission('admin.journal.create'))
                 <a href="{{ route('admin.journal.create') }}" class="btn btn-sm btn-success">
                     <i class="bi bi-plus-lg"></i> @lang('Manual Entry')
@@ -173,6 +177,7 @@
                 @lang('Every entry here balances — debits equal credits — because the engine refuses anything that does not. A cash movement writes its entry automatically; a wrong entry is reversed, never edited or deleted, so both halves stay on record.')
             </div>
         </div>
+    </div>
     </div>
 @endsection
 

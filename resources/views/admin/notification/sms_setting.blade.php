@@ -1,5 +1,9 @@
 @extends('admin.layouts.app',['title'=> 'SMS Notification Settings'])
+@push('style-lib')
+    @once <link rel="stylesheet" href="{{ assetv('assets/admin/css/erp-crud.css') }}"> @endonce
+@endpush
 @section('panel')
+    <div class="erp-crud erp-style-{{ config('crud.style', 'a') }}">
     <div class="row">
         <div class="col-md-12">
             <div class="card">
@@ -178,8 +182,8 @@
                                 </div>
                                 <div class="col-md-6">
                                     <div class="mb-3 card border-dark">
-                                        <div class="card-header bg-dark d-flex justify-content-between">
-                                            <h5 class="text-white">@lang('Headers')</h5>
+                                        <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
+                                            <div class="d-flex align-items-center gap-3"><span class="erp-icon"><i class="bi bi-grid"></i></span><div><h5 class="erp-title">@lang('Headers')</h5></div></div>
                                             <button type="button" class="float-right btn btn-sm btn-outline-light addHeader"><i class="la la-fw la-plus"></i>@lang('Add') </button>
                                         </div>
                                         <div class="card-body">
@@ -268,6 +272,7 @@
                 </form>
             </div>
         </div>
+    </div>
     </div>
 @endsection
 @push('breadcrumb-plugins')

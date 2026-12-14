@@ -1,5 +1,9 @@
 @extends('admin.layouts.app', ['title' => 'Review Request'])
+@push('style-lib')
+    @once <link rel="stylesheet" href="{{ assetv('assets/admin/css/erp-crud.css') }}"> @endonce
+@endpush
 @section('panel')
+    <div class="erp-crud erp-style-{{ config('crud.style', 'a') }}">
     @php
         $money = fn ($v) => number_format((float) $v, 2);
         $status = $row->{$config['column']} === 'Cancel' ? 'Rejected' : $row->{$config['column']};
@@ -10,8 +14,8 @@
     @include('admin.orders.documents.errors')
 
     <div class="card">
-        <div class="card-header d-flex flex-wrap gap-2 align-items-center">
-            <h6 class="mb-0 me-auto"><i class="bi {{ $config['icon'] }}"></i> {{ __($config['label']) }} — {{ $employee?->name }}</h6>
+        <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
+            <div class="d-flex align-items-center gap-3"><span class="erp-icon"><i class="bi {{"></i></span><div><h5 class="erp-title">{{ __($config['label']) }} — {{ $employee?->name }}</h5></div></div>
             <span class="badge bg-{{ ['Pending' => 'warning', 'Rejected' => 'danger'][$status] ?? 'success' }}">{{ __($pending ? 'Pending' : ($status === 'Rejected' ? 'Rejected' : 'Approved')) }}</span>
             <a href="{{ route('admin.employeerequest.index') }}" class="btn btn-outline-primary btn-sm"><i class="bi bi-list-ul"></i> @lang('All Requests')</a>
         </div>
@@ -113,4 +117,5 @@
             </div>
         </form>
     @endif
+    </div>
 @endsection

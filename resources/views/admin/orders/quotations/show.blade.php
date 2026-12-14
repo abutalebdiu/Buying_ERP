@@ -1,10 +1,14 @@
 @extends('admin.layouts.app', ['title' => 'Quotation Detail'])
+@push('style-lib')
+    @once <link rel="stylesheet" href="{{ assetv('assets/admin/css/erp-crud.css') }}"> @endonce
+@endpush
 @section('panel')
+    <div class="erp-crud erp-style-{{ config('crud.style', 'a') }}">
     @include('admin.orders.documents.approval', ['record' => $quotation, 'route' => 'admin.quotation'])
 
     <div class="card">
-        <div class="card-header d-flex flex-wrap gap-2 align-items-center">
-            <h6 class="mb-0 me-auto">@lang('Quotation Detail') — {{ $quotation->qid }}</h6>
+        <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
+            <div class="d-flex align-items-center gap-3"><span class="erp-icon"><i class="bi bi-file-earmark-text"></i></span><div><h5 class="erp-title">@lang('Quotation Detail') — {{ $quotation->qid }}</h5></div></div>
             @if ($quotation->approval_status === 'Approved')
                 <a href="{{ route('admin.order.create', ['quotation_id' => $quotation->id]) }}" class="btn btn-success btn-sm"
                     @if ($quotation->orders->isNotEmpty())
@@ -174,4 +178,5 @@
     ])
 
     <x-destroy-confirmation-modal />
+    </div>
 @endsection

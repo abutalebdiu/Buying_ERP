@@ -1,12 +1,16 @@
 @extends('admin.layouts.app', ['title' => 'Supplier Statement'])
+@push('style-lib')
+    @once <link rel="stylesheet" href="{{ assetv('assets/admin/css/erp-crud.css') }}"> @endonce
+@endpush
 @section('panel')
+    <div class="erp-crud erp-style-{{ config('crud.style', 'a') }}">
     @php
         $name = $supplier->company_name ?: $supplier->name;
         $self = ['party' => $supplier->id, 'view' => 'detail'];
     @endphp
     <div class="card">
-        <div class="card-header d-flex flex-wrap gap-2 align-items-center">
-            <h6 class="mb-0 me-auto"><i class="bi bi-journal-text"></i> @lang('Statement') — {{ $name }}</h6>
+        <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
+            <div class="d-flex align-items-center gap-3"><span class="erp-icon"><i class="bi bi-journal-text"></i></span><div><h5 class="erp-title">@lang('Statement') — {{ $name }}</h5></div></div>
             <a href="{{ route('admin.reports.supplierledger', ['party' => $supplier->id]) }}" class="btn btn-outline-secondary btn-sm">
                 <i class="bi bi-list-columns"></i> @lang('Simple Ledger')
             </a>
@@ -75,6 +79,7 @@
                 @include('admin.customers.ledger_table', ['linked' => true])
             </div>
         </div>
+    </div>
     </div>
 @endsection
 

@@ -1,6 +1,10 @@
 @extends('admin.layouts.app', ['title' => 'Add New Withdrawal'])
+@push('style-lib')
+    @once <link rel="stylesheet" href="{{ assetv('assets/admin/css/erp-crud.css') }}"> @endonce
+@endpush
 
 @section('panel')
+    <div class="erp-crud erp-style-{{ config('crud.style', 'a') }}">
     <x-form-card title="Add New Withdrawal"
                  :action="route('admin.withdrawal.store')"
                  :back="route('admin.withdrawal.index')"
@@ -23,4 +27,5 @@
             <textarea name="note" id="note" class="form-control" rows="3">{{ old('note') }}</textarea>
         </x-form-field>
     </x-form-card>
+    </div>
 @endsection

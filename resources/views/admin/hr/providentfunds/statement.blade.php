@@ -1,14 +1,18 @@
 @extends('admin.layouts.app', ['title' => 'Provident Fund Statement'])
+@push('style-lib')
+    @once <link rel="stylesheet" href="{{ assetv('assets/admin/css/erp-crud.css') }}"> @endonce
+@endpush
 
 @section('panel')
+    <div class="erp-crud erp-style-{{ config('crud.style', 'a') }}">
     @include('admin.orders.documents.errors')
 
     <div class="card">
-        <div class="card-header d-flex flex-wrap gap-2 align-items-center">
-            <h6 class="mb-0 me-auto">
-                @lang('Statement') — {{ $employee->name }}
-                <span class="text-muted small">({{ $employee->emp_id }})</span>
-            </h6>
+        <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
+            <div class="d-flex align-items-center gap-3"><span class="erp-icon"><i class="bi bi-bar-chart"></i></span><div><h5 class="erp-title">@lang('Statement') — {{ $employee->name }}</h5></div></div>
+                <div class="d-flex flex-wrap gap-2">
+                    <span class="text-muted small">({{ $employee->emp_id }})</span>
+                </div>
 
             @if ($balance > 0 && adminCan('admin.providentfund.withdrawal'))
                 <a href="{{ route('admin.providentfund.withdrawal', ['employee_id' => $employee->id]) }}"
@@ -59,6 +63,7 @@
                 @include($table)
             </div>
         </div>
+    </div>
     </div>
 @endsection
 

@@ -1,11 +1,15 @@
 @extends('admin.layouts.app', ['title' => 'Salary Increment'])
+@push('style-lib')
+    @once <link rel="stylesheet" href="{{ assetv('assets/admin/css/erp-crud.css') }}"> @endonce
+@endpush
 
 @section('panel')
+    <div class="erp-crud erp-style-{{ config('crud.style', 'a') }}">
     {{-- A raise round is decided department by department, so the department is
          chosen first and the sheet is built from it. --}}
     <div class="card mb-3">
-        <div class="card-header">
-            <h6 class="mb-0">@lang('Choose a Department')</h6>
+        <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
+            <div class="d-flex align-items-center gap-3"><span class="erp-icon"><i class="bi bi-plus-square"></i></span><div><h5 class="erp-title">@lang('Choose a Department')</h5></div></div>
 
             <a href="{{ route('admin.salaryincrement.index') }}" class="btn btn-outline-primary btn-sm">
                 <i class="bi bi-clock-history"></i> @lang('Increment History')
@@ -154,6 +158,7 @@
             </div>
         </form>
     @endif
+    </div>
 @endsection
 
 @push('script')

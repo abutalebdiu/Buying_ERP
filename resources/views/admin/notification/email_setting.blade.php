@@ -1,10 +1,14 @@
 @extends('admin.layouts.app',['title'=> 'Email Notification Settings'])
+@push('style-lib')
+    @once <link rel="stylesheet" href="{{ assetv('assets/admin/css/erp-crud.css') }}"> @endonce
+@endpush
 @php
     $config = $general->mail_config;
     $method = old('email_method', @$config->name === 'smtp' ? 'smtp' : 'php');
     $fromDomain = substr(strrchr((string) $general->email_from, '@') ?: '', 1);
 @endphp
 @section('panel')
+    <div class="erp-crud erp-style-{{ config('crud.style', 'a') }}">
     <div class="row g-3">
         <div class="col-xl-8">
             <div class="card">
@@ -97,6 +101,9 @@
                 </div>
             </div>
             <div class="card">
+                <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
+                    <div class="d-flex align-items-center gap-3"><span class="erp-icon"><i class="bi bi-envelope"></i></span><div><h5 class="erp-title">@lang('Email Notification Settings')</h5></div></div>
+                </div>
                 <div class="card-body small">
                     <h6 class="mb-2">@lang('Webmail settings')</h6>
                     <ul class="ps-3 mb-2">
@@ -111,6 +118,7 @@
                 </div>
             </div>
         </div>
+    </div>
     </div>
 @endsection
 @push('script')

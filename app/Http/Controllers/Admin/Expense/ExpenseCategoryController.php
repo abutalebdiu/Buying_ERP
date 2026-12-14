@@ -53,7 +53,7 @@ class ExpenseCategoryController extends Controller
     public function store(Request $request)
     {
         $request->validate([
-            'name' => 'required|string|max:255',
+            'name' => ['required', 'string', 'max:255', \Illuminate\Validation\Rule::unique('expense_categories', 'name')->where(fn ($q) => $q->where('status', '!=', 'Deleted'))],
         ]);
 
         // Only the name. ExpenseCategory has $guarded = [], so $request->all()
@@ -76,7 +76,7 @@ class ExpenseCategoryController extends Controller
     public function update(Request $request, ExpenseCategory $expensecategory)
     {
         $request->validate([
-            'name' => 'required|string|max:255',
+            'name' => ['required', 'string', 'max:255', \Illuminate\Validation\Rule::unique('expense_categories', 'name')->ignore($expensecategory->id)->where(fn ($q) => $q->where('status', '!=', 'Deleted'))],
         ]);
 
         $expensecategory->update([

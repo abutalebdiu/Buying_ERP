@@ -54,7 +54,7 @@ class StockController extends Controller
     public function store(Request $request)
     {
         $request->validate([
-            'name' => 'required',
+            'name' => ['required', 'string', 'max:255', \Illuminate\Validation\Rule::unique('stocks', 'name')->where(fn ($q) => $q->where('status', '!=', 'Deleted'))],
         ]);
 
         Stock::create(array_merge($this->safeInput($request), [
@@ -79,7 +79,7 @@ class StockController extends Controller
     public function update(Request $request, Stock $stock)
     {
         $request->validate([
-            'name' => 'required',
+            'name' => ['required', 'string', 'max:255', \Illuminate\Validation\Rule::unique('stocks', 'name')->ignore($stock->id)->where(fn ($q) => $q->where('status', '!=', 'Deleted'))],
         ]);
 
         $stock->update(array_merge($this->safeInput($request), [

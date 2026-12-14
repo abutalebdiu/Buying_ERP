@@ -53,7 +53,7 @@ class SalaryTypeController extends Controller
     public function store(Request $request)
     {
         $request->validate([
-            'name' => 'required'
+            'name' => ['required', 'string', 'max:255', \Illuminate\Validation\Rule::unique('salary_types', 'name')->where(fn ($q) => $q->where('status', '!=', 'Deleted'))]
         ]);
 
         SalaryType::create(array_merge($this->safeInput($request), [
@@ -78,7 +78,7 @@ class SalaryTypeController extends Controller
     public function update(Request $request, SalaryType $salarytype)
     {
         $request->validate([
-            'name' => 'required',
+            'name' => ['required', 'string', 'max:255', \Illuminate\Validation\Rule::unique('salary_types', 'name')->ignore($salarytype->id)->where(fn ($q) => $q->where('status', '!=', 'Deleted'))],
         ]);
 
         $salarytype->update(array_merge($this->safeInput($request), [

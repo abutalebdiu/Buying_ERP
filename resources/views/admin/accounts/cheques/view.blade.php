@@ -1,4 +1,7 @@
 @extends('admin.layouts.app', ['title' => 'Cheque Register'])
+@push('style-lib')
+    @once <link rel="stylesheet" href="{{ assetv('assets/admin/css/erp-crud.css') }}"> @endonce
+@endpush
 
 @push('breadcrumb-plugins')
     <a href="{{ route('admin.transactionhistory.index') }}" class="btn btn-sm btn-outline-primary">
@@ -7,6 +10,7 @@
 @endpush
 
 @section('panel')
+    <div class="erp-crud erp-style-{{ config('crud.style', 'a') }}">
     @php $money = fn ($v) => number_format((float) $v, 2); @endphp
 
     <div class="alert alert-light border d-flex gap-2">
@@ -49,6 +53,9 @@
     </div>
 
     <div class="card">
+        <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
+            <div class="d-flex align-items-center gap-3"><span class="erp-icon"><i class="bi bi-table"></i></span><div><h5 class="erp-title">@lang('Cheque Register')</h5></div></div>
+        </div>
         <div class="card-body">
             <x-ajax-table :url="route('admin.cheque.index')" id="chequeTable" exports date-range
                           placeholder="Cheque no, bank or note">
@@ -83,5 +90,6 @@
                 @lang('Total matching this filter'): {{ $money($totalAmount) }}
             </div>
         </div>
+    </div>
     </div>
 @endsection

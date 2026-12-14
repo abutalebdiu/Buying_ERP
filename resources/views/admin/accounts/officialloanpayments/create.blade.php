@@ -1,6 +1,10 @@
 @extends('admin.layouts.app', ['title' => 'Add New Official Loan Payment'])
+@push('style-lib')
+    @once <link rel="stylesheet" href="{{ assetv('assets/admin/css/erp-crud.css') }}"> @endonce
+@endpush
 
 @section('panel')
+    <div class="erp-crud erp-style-{{ config('crud.style', 'a') }}">
     {{--
         The old form asked for a CUSTOMER and posted `customer_id`, which
         official_loan_payments has no column for — so store()'s mass assignment
@@ -41,6 +45,7 @@
             <textarea name="note" class="form-control" rows="3">{{ old('note') }}</textarea>
         </x-form-field>
     </x-form-card>
+    </div>
 @endsection
 
 @include('components.select2')

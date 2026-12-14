@@ -1,6 +1,10 @@
 @extends('admin.layouts.app', ['title' => 'Provident Fund Contribution Register'])
+@push('style-lib')
+    @once <link rel="stylesheet" href="{{ assetv('assets/admin/css/erp-crud.css') }}"> @endonce
+@endpush
 
 @section('panel')
+    <div class="erp-crud erp-style-{{ config('crud.style', 'a') }}">
     @include('admin.orders.documents.errors')
 
     @if (abs($register['difference']) > 0.004)
@@ -11,8 +15,8 @@
     @endif
 
     <div class="card">
-        <div class="card-header">
-            <h6 class="mb-0"><i class="bi bi-calendar3"></i> @lang('Contribution Register') — {{ $register['year'] }}</h6>
+        <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
+            <div class="d-flex align-items-center gap-3"><span class="erp-icon"><i class="bi bi-calendar3"></i></span><div><h5 class="erp-title">@lang('Contribution Register') — {{ $register['year'] }}</h5></div></div>
         </div>
         <div class="card-body">
             <form method="GET" class="row g-2 align-items-end">
@@ -39,6 +43,7 @@
                 @include($table)
             </div>
         </div>
+    </div>
     </div>
 @endsection
 

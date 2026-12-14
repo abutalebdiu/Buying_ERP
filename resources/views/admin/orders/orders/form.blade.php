@@ -1,5 +1,9 @@
 @extends('admin.layouts.app', ['title' => $order->exists ? 'Edit Sale Order' : 'Add New Order'])
+@push('style-lib')
+    @once <link rel="stylesheet" href="{{ assetv('assets/admin/css/erp-crud.css') }}"> @endonce
+@endpush
 @section('panel')
+    <div class="erp-crud erp-style-{{ config('crud.style', 'a') }}">
     @php
         $customerId = old('customer_id', $order->customer_id);
         $customer = $customerId ? \App\Models\User::where('type', 'customer')->find($customerId) : null;
@@ -34,8 +38,8 @@
         @endif
 
         <div class="card">
-            <div class="card-header d-flex justify-content-between align-items-center">
-                <h6 class="mb-0">{{ $order->exists ? __('Edit Sales Order') . ' ' . $order->oid : __('Add New Order') }}</h6>
+            <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
+                <div class="d-flex align-items-center gap-3"><span class="erp-icon"><i class="bi bi-grid"></i></span><div><h5 class="erp-title">{{ $order->exists ? __('Edit Sales Order') . ' ' . $order->oid : __('Add New Order') }}</h5></div></div>
                 <a href="{{ route('admin.order.index') }}" class="btn btn-outline-primary btn-sm">
                     <i class="fa fa-list"></i> @lang('Order List')
                 </a>
@@ -111,6 +115,7 @@
 
         @include('admin.orders.documents.actions', ['back' => route('admin.order.index')])
     </form>
+    </div>
 @endsection
 
 @include('admin.orders.documents.assets', [

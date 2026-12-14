@@ -1,6 +1,10 @@
 @extends('admin.layouts.app', ['title' => 'Provident Fund Rules'])
+@push('style-lib')
+    @once <link rel="stylesheet" href="{{ assetv('assets/admin/css/erp-crud.css') }}"> @endonce
+@endpush
 
 @section('panel')
+    <div class="erp-crud erp-style-{{ config('crud.style', 'a') }}">
     <x-form-card title="Provident Fund Rules"
                  :action="route('admin.providentfund.setting.update')"
                  :back="route('admin.providentfund.members')" backLabel="Members"
@@ -60,4 +64,5 @@
         </div>
 
     </x-form-card>
+    </div>
 @endsection

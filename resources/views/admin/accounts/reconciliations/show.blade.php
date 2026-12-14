@@ -1,4 +1,7 @@
 @extends('admin.layouts.app', ['title' => 'Reconciliation Worksheet'])
+@push('style-lib')
+    @once <link rel="stylesheet" href="{{ assetv('assets/admin/css/erp-crud.css') }}"> @endonce
+@endpush
 
 @push('breadcrumb-plugins')
     <a href="{{ route('admin.reconciliation.index') }}" class="btn btn-sm btn-outline-secondary">
@@ -7,6 +10,7 @@
 @endpush
 
 @section('panel')
+    <div class="erp-crud erp-style-{{ config('crud.style', 'a') }}">
     @php
         $money  = fn ($v) => number_format((float) $v, 2);
         $closed = $reconciliation->isClosed();
@@ -15,14 +19,14 @@
     @include('admin.orders.documents.errors')
 
     <div class="card mb-3">
-        <div class="card-header d-flex flex-wrap gap-2 align-items-center">
-            <h6 class="mb-0 me-auto">
-                <i class="bi bi-bank"></i> {{ $reconciliation->account?->title }}
-                — {{ $reconciliation->statement_date->format('d M Y') }}
-                <span class="badge bg-{{ $closed ? 'success' : 'warning text-dark' }}">
+        <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
+            <div class="d-flex align-items-center gap-3"><span class="erp-icon"><i class="bi bi-bank"></i></span><div><h5 class="erp-title">{{ $reconciliation->account?->title }}
+                — {{ $reconciliation->statement_date->format('d M Y') }}</h5></div></div>
+                <div class="d-flex flex-wrap gap-2">
+                    <span class="badge bg-{{ $closed ? 'success' : 'warning text-dark' }}">
                     {{ $closed ? __('Agreed') : __('Open') }}
                 </span>
-            </h6>
+                </div>
             @if ($closed && \App\Models\Role::hasPermission('admin.reconciliation.reopen'))
                 <form action="{{ route('admin.reconciliation.reopen', $reconciliation->id) }}" method="POST"
                       onsubmit="return confirm('{{ __('Reopening releases these entries so they can be changed again. Continue?') }}')">
@@ -214,6 +218,7 @@
 
     {{-- Statement lines matched to the ledger, export postings included (design 7.13). --}}
     @include('admin.finance.partials.statement-lines', ['reconciliation' => $reconciliation, 'closed' => $closed])
+    </div>
 @endsection
 
 @push('script')

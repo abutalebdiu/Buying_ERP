@@ -1,5 +1,9 @@
 @extends('admin.layouts.app', ['title' => $purchasereturn->exists ? 'Edit Purchase Return' : 'Add New Purchase Return'])
+@push('style-lib')
+    @once <link rel="stylesheet" href="{{ assetv('assets/admin/css/erp-crud.css') }}"> @endonce
+@endpush
 @section('panel')
+    <div class="erp-crud erp-style-{{ config('crud.style', 'a') }}">
     @php
         $others = $purchase->purchasereturn->where('id', '!=', $purchasereturn->id);
         $otherIds = $others->pluck('id')->all();
@@ -27,8 +31,8 @@
         @include('admin.orders.documents.errors')
 
         <div class="card">
-            <div class="card-header d-flex justify-content-between align-items-center">
-                <h6 class="mb-0">{{ $purchasereturn->exists ? __('Edit Purchase Return') : __('Purchase Return') }} — {{ $purchase->pid }}</h6>
+            <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
+                <div class="d-flex align-items-center gap-3"><span class="erp-icon"><i class="bi bi-grid"></i></span><div><h5 class="erp-title">{{ $purchasereturn->exists ? __('Edit Purchase Return') : __('Purchase Return') }} — {{ $purchase->pid }}</h5></div></div>
                 <a href="{{ route('admin.purchasereturn.index') }}" class="btn btn-outline-primary btn-sm">
                     <i class="fa fa-list"></i> @lang('Purchase Return List')
                 </a>
@@ -124,6 +128,7 @@
 
         @include('admin.orders.documents.actions', ['back' => route('admin.purchase.show', $purchase->id)])
     </form>
+    </div>
 @endsection
 
 @push('script')

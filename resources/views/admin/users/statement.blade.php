@@ -1,5 +1,9 @@
 @extends('admin.layouts.app', ['title' => 'Supplier Account Statement'])
+@push('style-lib')
+    @once <link rel="stylesheet" href="{{ assetv('assets/admin/css/erp-crud.css') }}"> @endonce
+@endpush
 @section('panel')
+    <div class="erp-crud erp-style-{{ config('crud.style', 'a') }}">
     @include('admin.partials.statement_summary', [
         'party' => $supplier, 'sheet' => $sheet,
         'balanceLabel' => 'Total Payable', 'creditLabel' => 'Supplier Owes Us',
@@ -52,6 +56,7 @@
     @if ($sheet['balance'] > 0.004 && adminCan('admin.supplierduepayment.store'))
         @include('admin.partials.statement_due_modal', ['side' => 'supplier', 'party' => $supplier, 'due' => $sheet['balance']])
     @endif
+    </div>
 @endsection
 
 @push('breadcrumb-plugins')

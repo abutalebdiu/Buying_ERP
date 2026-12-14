@@ -1,6 +1,10 @@
 @extends('admin.layouts.app', ['title' => 'Edit Account Transfer'])
+@push('style-lib')
+    @once <link rel="stylesheet" href="{{ assetv('assets/admin/css/erp-crud.css') }}"> @endonce
+@endpush
 
 @section('panel')
+    <div class="erp-crud erp-style-{{ config('crud.style', 'a') }}">
     {{-- `date` is a real column the old edit form had no field for. --}}
     <x-form-card title="Edit Account Transfer"
                  :action="route('admin.accounttransfer.update', $accounttransfer->id)"
@@ -51,4 +55,5 @@
             </span>
         </x-slot:footerActions>
     </x-form-card>
+    </div>
 @endsection

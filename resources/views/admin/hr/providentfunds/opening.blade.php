@@ -1,6 +1,10 @@
 @extends('admin.layouts.app', ['title' => 'Provident Fund Opening Balance'])
+@push('style-lib')
+    @once <link rel="stylesheet" href="{{ assetv('assets/admin/css/erp-crud.css') }}"> @endonce
+@endpush
 
 @section('panel')
+    <div class="erp-crud erp-style-{{ config('crud.style', 'a') }}">
     @include('admin.orders.documents.errors')
 
     <div class="alert alert-info">
@@ -12,8 +16,8 @@
         @csrf
 
         <div class="card">
-            <div class="card-header d-flex flex-wrap gap-2 align-items-center">
-                <h6 class="mb-0 me-auto"><i class="bi bi-box-arrow-in-down"></i> @lang('Opening Balances')</h6>
+            <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
+                <div class="d-flex align-items-center gap-3"><span class="erp-icon"><i class="bi bi-box-arrow-in-down"></i></span><div><h5 class="erp-title">@lang('Opening Balances')</h5></div></div>
                 <input type="search" id="openingFilter" class="form-control form-control-sm w-auto"
                        aria-label="@lang('Search')" placeholder="@lang('Employee name or ID')">
             </div>
@@ -98,6 +102,7 @@
             </div>
         </div>
     </form>
+    </div>
 @endsection
 
 @push('script')

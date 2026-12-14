@@ -1,4 +1,7 @@
 @extends('admin.layouts.app', ['title' => 'Employee Detail - ' . $employee->name])
+@push('style-lib')
+    @once <link rel="stylesheet" href="{{ assetv('assets/admin/css/erp-crud.css') }}"> @endonce
+@endpush
 
 @php
     $sym   = gs('cur_sym');
@@ -13,6 +16,7 @@
 @endphp
 
 @section('panel')
+    <div class="erp-crud erp-style-{{ config('crud.style', 'a') }}">
     {{-- ------------------------------------------------------ the employee --}}
     <div class="panel mb-3">
         <div class="panel__head">
@@ -222,6 +226,7 @@
     @include('admin.hr.partials.employee-hr', ['employee' => $employee])
 
     <x-confirmation-modal />
+    </div>
 @endsection
 
 @push('breadcrumb-plugins')

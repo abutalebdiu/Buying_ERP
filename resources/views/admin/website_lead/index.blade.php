@@ -1,6 +1,10 @@
 @extends('admin.layouts.app', ['title' => 'Website Leads'])
+@push('style-lib')
+    @once <link rel="stylesheet" href="{{ assetv('assets/admin/css/erp-crud.css') }}"> @endonce
+@endpush
 
 @section('panel')
+    <div class="erp-crud erp-style-{{ config('crud.style', 'a') }}">
     <div class="row row-cols-2 row-cols-md-4 g-3 mb-3">
         @foreach (\App\Models\Website\WebsiteLead::STATUSES as $status)
             <div class="col">
@@ -69,5 +73,6 @@
                 </div>
             </x-ajax-table>
         </div>
+    </div>
     </div>
 @endsection

@@ -1,6 +1,10 @@
 @extends('admin.layouts.app', ['title' => 'Visitor Analytics'])
+@push('style-lib')
+    @once <link rel="stylesheet" href="{{ assetv('assets/admin/css/erp-crud.css') }}"> @endonce
+@endpush
 
 @section('panel')
+    <div class="erp-crud erp-style-{{ config('crud.style', 'a') }}">
     @php
         $rangeLabel = __(\App\Lib\WebAnalytics::RANGES[$days]);
         $sourceMax = max(1, (int) $report['sources']->max('visitors'));
@@ -209,6 +213,7 @@
     <p class="text-muted small mb-0">
         @lang('Counted by this website itself; signed-in staff are left out and no IP address is stored. The words people type into Google appear only in Google Search Console. A visit from an app that sends no referrer shows as Direct.')
     </p>
+    </div>
 @endsection
 
 @push('script-lib')

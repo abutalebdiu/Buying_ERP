@@ -1,5 +1,9 @@
 @extends('admin.layouts.app', ['title' => 'One Call Service Bill'])
+@push('style-lib')
+    @once <link rel="stylesheet" href="{{ assetv('assets/admin/css/erp-crud.css') }}"> @endonce
+@endpush
 @section('panel')
+    <div class="erp-crud erp-style-{{ config('crud.style', 'a') }}">
     @include('admin.orders.documents.errors')
 
     <form action="{{ route('admin.serviceinvoice.store') }}" method="POST" id="serviceBillForm">
@@ -7,8 +11,8 @@
         <input type="hidden" name="type" value="One Call">
 
         <div class="card">
-            <div class="card-header d-flex flex-wrap gap-2 align-items-center">
-                <h6 class="mb-0 me-auto"><i class="bi bi-tools"></i> @lang('One Call Service Bill')</h6>
+            <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
+                <div class="d-flex align-items-center gap-3"><span class="erp-icon"><i class="bi bi-tools"></i></span><div><h5 class="erp-title">@lang('One Call Service Bill')</h5></div></div>
                 <a href="{{ route('admin.serviceinvoice.index') }}" class="btn btn-outline-secondary btn-sm">
                     <i class="bi bi-list"></i> @lang('Service Bills')
                 </a>
@@ -115,6 +119,7 @@
             </div>
         </div>
     </form>
+    </div>
 @endsection
 
 @push('script')

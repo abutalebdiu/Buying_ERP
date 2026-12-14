@@ -1,6 +1,10 @@
 @extends('admin.layouts.app', ['title' => 'Edit Customer Loan'])
+@push('style-lib')
+    @once <link rel="stylesheet" href="{{ assetv('assets/admin/css/erp-crud.css') }}"> @endonce
+@endpush
 
 @section('panel')
+    <div class="erp-crud erp-style-{{ config('crud.style', 'a') }}">
     <x-form-card title="Edit Customer Loan"
                  :action="route('admin.customerloan.update', $customerloan->id)"
                  method="PUT"
@@ -68,4 +72,5 @@
             <textarea name="note" class="form-control" rows="3">{{ old('note', $customerloan->note) }}</textarea>
         </x-form-field>
     </x-form-card>
+    </div>
 @endsection

@@ -55,7 +55,7 @@ class CountryController extends Controller
     public function store(Request $request)
     {
         $request->validate([
-            'name' => 'required',
+            'name' => ['required', 'string', 'max:255', \Illuminate\Validation\Rule::unique('countries', 'name')->where(fn ($q) => $q->where('status', '!=', 'Deleted'))],
         ]);
 
         Country::create(array_merge($this->safeInput($request), [
@@ -80,7 +80,7 @@ class CountryController extends Controller
     public function update(Request $request, Country $country)
     {
         $request->validate([
-            'name' => 'required',
+            'name' => ['required', 'string', 'max:255', \Illuminate\Validation\Rule::unique('countries', 'name')->ignore($country->id)->where(fn ($q) => $q->where('status', '!=', 'Deleted'))],
         ]);
 
         $country->update(array_merge($this->safeInput($request), [

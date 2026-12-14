@@ -1,5 +1,9 @@
 @extends('admin.layouts.app', ['title' => 'Financial Years'])
+@push('style-lib')
+    @once <link rel="stylesheet" href="{{ assetv('assets/admin/css/erp-crud.css') }}"> @endonce
+@endpush
 @section('panel')
+    <div class="erp-crud erp-style-{{ config('crud.style', 'a') }}">
     @php $money = fn ($v) => number_format((float) $v, 2); @endphp
 
     @include('admin.orders.documents.errors')
@@ -39,8 +43,8 @@
     @endif
 
     <div class="card">
-        <div class="card-header d-flex flex-wrap gap-2 align-items-center">
-            <h6 class="mb-0 me-auto"><i class="bi bi-calendar-range"></i> @lang('Financial Years')</h6>
+        <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
+            <div class="d-flex align-items-center gap-3"><span class="erp-icon"><i class="bi bi-calendar-range"></i></span><div><h5 class="erp-title">@lang('Financial Years')</h5></div></div>
             <button type="button" class="btn btn-sm btn-success" id="addYear"
                     data-bs-toggle="modal" data-bs-target="#yearModal">
                 <i class="bi bi-plus-lg"></i> @lang('Add Year')
@@ -216,6 +220,7 @@
     </div>
 
     <x-destroy-confirmation-modal />
+    </div>
 @endsection
 
 @push('script')

@@ -166,7 +166,7 @@ class ServiceInvoiceController extends Controller
         $request->validate([
             'month_id'    => 'required|exists:months,id',
             'year_id'     => 'required|exists:years,id',
-            'term'        => 'required',
+            'term'        => 'required|in:Monthly,Yearly',
             'customer_id' => 'nullable|exists:users,id',
         ], [], ['month_id' => 'month', 'year_id' => 'year']);
 

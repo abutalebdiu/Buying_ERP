@@ -1,6 +1,10 @@
 @extends('admin.layouts.app', ['title' => 'Edit Festival Bonus'])
+@push('style-lib')
+    @once <link rel="stylesheet" href="{{ assetv('assets/admin/css/erp-crud.css') }}"> @endonce
+@endpush
 
 @section('panel')
+    <div class="erp-crud erp-style-{{ config('crud.style', 'a') }}">
     <x-form-card title="Edit Festival Bonus"
                  :action="route('admin.festivalbonus.update', $festivalbonus->id)"
                  method="PUT"
@@ -51,4 +55,5 @@
             </div>
         </div>
     </x-form-card>
+    </div>
 @endsection

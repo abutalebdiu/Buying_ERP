@@ -66,7 +66,7 @@ class CashAdvanceController extends Controller
     public function store(Request $request)
     {
         $request->validate([
-            'name' => 'required',
+            'name' => ['required', 'string', 'max:255', \Illuminate\Validation\Rule::unique('cash_advances', 'name')->where(fn ($q) => $q->where('status', '!=', 'Deleted'))],
         ]);
 
         CashAdvance::create(array_merge($this->safeInput($request, ['status']), [
@@ -91,7 +91,7 @@ class CashAdvanceController extends Controller
     public function update(Request $request, CashAdvance $cashadvance)
     {
         $request->validate([
-            'name' => 'required',
+            'name' => ['required', 'string', 'max:255', \Illuminate\Validation\Rule::unique('cash_advances', 'name')->ignore($cashadvance->id)->where(fn ($q) => $q->where('status', '!=', 'Deleted'))],
         ]);
 
         $cashadvance->update(array_merge($this->safeInput($request, ['status']), [

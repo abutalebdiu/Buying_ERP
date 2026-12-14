@@ -1,6 +1,10 @@
 @extends('admin.layouts.app', ['title' => 'Edit Deposit'])
+@push('style-lib')
+    @once <link rel="stylesheet" href="{{ assetv('assets/admin/css/erp-crud.css') }}"> @endonce
+@endpush
 
 @section('panel')
+    <div class="erp-crud erp-style-{{ config('crud.style', 'a') }}">
     {{--
         The old form carried four inputs the deposits table has no column for —
         currency, convert_rate, currency_amount and attachment — so they were
@@ -38,4 +42,5 @@
             </span>
         </x-slot:footerActions>
     </x-form-card>
+    </div>
 @endsection

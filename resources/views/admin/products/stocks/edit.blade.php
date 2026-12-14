@@ -1,5 +1,9 @@
 @extends('admin.layouts.app', ['title' => 'Edit Stock'])
+@push('style-lib')
+    @once <link rel="stylesheet" href="{{ assetv('assets/admin/css/erp-crud.css') }}"> @endonce
+@endpush
 @section('panel')
+    <div class="erp-crud erp-style-{{ config('crud.style', 'a') }}">
     <div class="row">
         <div class="col-12">
             <form action="{{ route('admin.stock.update', $stock->id) }}" method="POST"
@@ -7,7 +11,10 @@
                 @csrf
                 @method('PUT')
                 <div class="card">
-                    <div class="card-body">
+                    <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
+                <div class="d-flex align-items-center gap-3"><span class="erp-icon"><i class="bi bi-pencil-square"></i></span><div><h5 class="erp-title">@lang('Edit Stock')</h5></div></div>
+            </div>
+            <div class="card-body">
                         <div class="row">
                             <div class="pb-3 col-md-4">
                                 <div class="form-group">
@@ -29,5 +36,6 @@
                 </div>
             </form>
         </div>
+    </div>
     </div>
 @endsection

@@ -1,5 +1,9 @@
 @extends('admin.layouts.app', ['title' => 'Journal Entry'])
+@push('style-lib')
+    @once <link rel="stylesheet" href="{{ assetv('assets/admin/css/erp-crud.css') }}"> @endonce
+@endpush
 @section('panel')
+    <div class="erp-crud erp-style-{{ config('crud.style', 'a') }}">
     @php
         $money = fn ($v) => number_format((float) $v, 2);
         $canReverse = \App\Models\Role::hasPermission('admin.journal.reverse');
@@ -8,16 +12,16 @@
     @include('admin.orders.documents.errors')
 
     <div class="card">
-        <div class="card-header d-flex flex-wrap gap-2 align-items-center">
-            <h6 class="mb-0 me-auto">
-                <i class="bi bi-journal-text"></i> {{ $entry->entry_no }}
-                <span class="badge bg-{{ ['Posted' => 'success', 'Reversed' => 'secondary', 'Reversal' => 'warning'][$entry->status] ?? 'secondary' }}">
+        <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
+            <div class="d-flex align-items-center gap-3"><span class="erp-icon"><i class="bi bi-journal-text"></i></span><div><h5 class="erp-title">{{ $entry->entry_no }}</h5></div></div>
+                <div class="d-flex flex-wrap gap-2">
+                    <span class="badge bg-{{ ['Posted' => 'success', 'Reversed' => 'secondary', 'Reversal' => 'warning'][$entry->status] ?? 'secondary' }}">
                     {{ __($entry->status) }}
                 </span>
                 @if ($entry->is_manual)
                     <span class="badge bg-info-subtle text-info-emphasis border">@lang('Manual')</span>
                 @endif
-            </h6>
+                </div>
             <a href="{{ route('admin.journal.index') }}" class="btn btn-sm btn-outline-secondary">
                 <i class="bi bi-arrow-left"></i> @lang('Back')
             </a>
@@ -149,6 +153,7 @@
             </div>
         </div>
     @endif
+    </div>
 @endsection
 
 @push('style')

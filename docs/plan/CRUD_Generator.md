@@ -260,3 +260,16 @@ Dashboard, security & integration (design 7.16), built beside the old dashboard,
 Products (his own screen) gained Item Type (required), Unit, HS Code and SKU.
 
 New routes are not given to any role automatically: after `php artisan permission:sync`, give the new pages to roles in the role screen.
+
+## Old pages on Look A, and their validation (Dec 14)
+
+- The 285 older admin pages (the ones that came with the project) now sit inside the same `erp-crud` wrapper as the generated
+  screens and load `erp-crud.css`. Their page header has the Look A icon and title, with the buttons on the right.
+  Forms, field names, routes and scripts are unchanged.
+- Left with the wrapper only, on purpose: the classic home dashboard (not touched at all), the website/system settings pages
+  (site builder, settings, notification templates, languages, subscribers, website leads and analytics, support tickets, roles)
+  and the detail pages that already have their own panel layout (supplier/customer detail and statement, employee and product detail).
+- Validation: every admin add form refuses an empty save. On older forms the failed fields are now marked on the form with the
+  message under them (`partials/notify`), not only in the corner message. Old master lists (countries, payment methods,
+  salary types, product categories and brands, stocks, cash advance accounts, module types, expense categories) refuse a name
+  that is already in use. Expense item lines check quantity and amount are numbers.

@@ -1,5 +1,9 @@
 @extends('admin.layouts.app', ['title' => @$title])
+@push('style-lib')
+    @once <link rel="stylesheet" href="{{ assetv('assets/admin/css/erp-crud.css') }}"> @endonce
+@endpush
 @section('panel')
+    <div class="erp-crud erp-style-{{ config('crud.style', 'a') }}">
     <div id="app">
         <div class="row">
 
@@ -205,6 +209,7 @@
                 </div>
             </div>
         </div>
+    </div>
     </div>
 @endsection
 

@@ -147,7 +147,7 @@ class ExpenseController extends Controller
             'date'         => ['required', 'date', new \App\Rules\OpenFinancialYear],
             'total_amount' => 'required|numeric|gt:0',
             'order_id'     => 'nullable|exists:orders,id',
-        ] + $this->scopeRules() + $this->paymentRules($request), [], \App\Lib\Funds::names() + ['cash_advance_id' => 'advance account', 'cost_center_id' => 'department']);
+        ] + $this->scopeRules() + $this->paymentRules($request) + $this->itemRules(), [], \App\Lib\Funds::names() + ['cash_advance_id' => 'advance account', 'cost_center_id' => 'department'] + $this->itemNames());
         $warnings = $this->budgetCheck($request);
 
         DB::transaction(function () use ($request) {
@@ -351,7 +351,7 @@ class ExpenseController extends Controller
             'date'         => ['required', 'date', new \App\Rules\OpenFinancialYear],
             'total_amount' => 'required|numeric|gt:0',
             'order_id'     => 'nullable|exists:orders,id',
-        ] + $this->scopeRules(), [], ['cost_center_id' => 'department']);
+        ] + $this->scopeRules() + $this->itemRules(), [], ['cost_center_id' => 'department'] + $this->itemNames());
         $warnings = $this->budgetCheck($request, $expense);
 
         DB::transaction(function () use ($request, $expense) {
@@ -473,6 +473,28 @@ class ExpenseController extends Controller
     }
 
     /** Item lines, when given, are what the expense adds up to. */
+    /** The item lines (name[], qty[], amount[]) and the voucher number, checked before anything is saved. */
+    private function itemRules(): array
+    {
+        return [
+            'voucher_no' => 'nullable|string|max:100',
+            'name'       => 'nullable|array',
+            'name.*'     => 'nullable|string|max:255',
+            'qty'        => 'nullable|array',
+            'qty.*'      => 'nullable|numeric|gt:0',
+            'amount'     => 'nullable|array',
+            'amount.*'   => 'nullable|numeric|min:0',
+            'expense_by' => 'nullable|string|max:255',
+            'note'       => 'nullable|string|max:1000',
+        ];
+    }
+
+    /** "quantity on line 2" in the message, not "qty.1". */
+    private function itemNames(): array
+    {
+        return ['name.*' => 'item name', 'qty.*' => 'quantity', 'amount.*' => 'amount', 'voucher_no' => 'voucher no.'];
+    }
+
     private function useItemTotal(Request $request): void
     {
         $total = collect($request->input('name', []))

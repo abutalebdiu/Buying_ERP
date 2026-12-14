@@ -1,6 +1,10 @@
 @extends('admin.layouts.app', ['title' => 'Edit Withdrawal'])
+@push('style-lib')
+    @once <link rel="stylesheet" href="{{ assetv('assets/admin/css/erp-crud.css') }}"> @endonce
+@endpush
 
 @section('panel')
+    <div class="erp-crud erp-style-{{ config('crud.style', 'a') }}">
     {{-- `date` is a real column but the old edit form had no field for it. --}}
     <x-form-card title="Edit Withdrawal"
                  :action="route('admin.withdrawal.update', $withdrawal->id)"
@@ -36,4 +40,5 @@
             </span>
         </x-slot:footerActions>
     </x-form-card>
+    </div>
 @endsection

@@ -1,4 +1,7 @@
 @extends('admin.layouts.app', ['title' => 'Cheque'])
+@push('style-lib')
+    @once <link rel="stylesheet" href="{{ assetv('assets/admin/css/erp-crud.css') }}"> @endonce
+@endpush
 
 @push('breadcrumb-plugins')
     <a href="{{ route('admin.cheque.index') }}" class="btn btn-sm btn-outline-secondary">
@@ -7,19 +10,20 @@
 @endpush
 
 @section('panel')
+    <div class="erp-crud erp-style-{{ config('crud.style', 'a') }}">
     @php $money = fn ($v) => number_format((float) $v, 2); @endphp
 
     <div class="row g-3 justify-content-center">
         <div class="col-12 col-xl-9">
             <div class="card">
-                <div class="card-header d-flex flex-wrap gap-2 align-items-center">
-                    <h6 class="mb-0 me-auto">
-                        <i class="bi bi-cash-stack"></i> {{ $cheque->cheque_no }}
-                        <span class="badge bg-{{ $cheque->statusTone() }}">{{ __($cheque->status) }}</span>
+                <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
+                    <div class="d-flex align-items-center gap-3"><span class="erp-icon"><i class="bi bi-cash-stack"></i></span><div><h5 class="erp-title">{{ $cheque->cheque_no }}</h5></div></div>
+                <div class="d-flex flex-wrap gap-2">
+                    <span class="badge bg-{{ $cheque->statusTone() }}">{{ __($cheque->status) }}</span>
                         <span class="badge bg-{{ $cheque->direction === 'out' ? 'secondary' : 'primary' }}">
                             {{ $cheque->direction === 'out' ? __('Issued by us') : __('Received') }}
                         </span>
-                    </h6>
+                </div>
                 </div>
 
                 <div class="card-body">
@@ -122,5 +126,6 @@
                 @endif
             </div>
         </div>
+    </div>
     </div>
 @endsection

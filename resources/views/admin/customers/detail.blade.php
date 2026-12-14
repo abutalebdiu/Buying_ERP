@@ -1,4 +1,7 @@
 @extends('admin.layouts.app', ['title' => 'Customer Detail - ' . ($user->company_name ?: $user->name)])
+@push('style-lib')
+    @once <link rel="stylesheet" href="{{ assetv('assets/admin/css/erp-crud.css') }}"> @endonce
+@endpush
 
 @php
     $sym   = gs('cur_sym');
@@ -18,6 +21,7 @@
 @endphp
 
 @section('panel')
+    <div class="erp-crud erp-style-{{ config('crud.style', 'a') }}">
     {{-- ------------------------------------------------------ the customer --}}
     <div class="panel mb-3">
         <div class="panel__head">
@@ -355,6 +359,7 @@
     </div>
 
     <x-confirmation-modal />
+    </div>
 @endsection
 
 @push('breadcrumb-plugins')

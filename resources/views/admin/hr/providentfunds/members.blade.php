@@ -1,6 +1,10 @@
 @extends('admin.layouts.app', ['title' => 'Provident Fund Members'])
+@push('style-lib')
+    @once <link rel="stylesheet" href="{{ assetv('assets/admin/css/erp-crud.css') }}"> @endonce
+@endpush
 
 @section('panel')
+    <div class="erp-crud erp-style-{{ config('crud.style', 'a') }}">
     <div class="row g-3 mb-3">
         <div class="col-12 col-md-4">
             <x-stat-card label="Fund Balance" :value="$fundTotal" money
@@ -18,8 +22,8 @@
     </div>
 
     <div class="card">
-        <div class="card-header">
-            <h6 class="mb-0">@lang('Provident Fund Members')</h6>
+        <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
+            <div class="d-flex align-items-center gap-3"><span class="erp-icon"><i class="bi bi-grid"></i></span><div><h5 class="erp-title">@lang('Provident Fund Members')</h5></div></div>
 
             <a href="{{ route('admin.providentfund.opening') }}" class="btn btn-outline-primary btn-sm">
                 <i class="bi bi-box-arrow-in-down"></i> @lang('Opening Balance')
@@ -137,5 +141,6 @@
                 @lang('“Qualifying” means the employee is enrolled but has not yet completed the required service — see Rules.')
             </div>
         </div>
+    </div>
     </div>
 @endsection

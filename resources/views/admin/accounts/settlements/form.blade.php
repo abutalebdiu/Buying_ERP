@@ -1,5 +1,9 @@
 @extends('admin.layouts.app', ['title' => ($settlement->exists ? 'Edit ' : 'New ') . $label . ' Settlement'])
+@push('style-lib')
+    @once <link rel="stylesheet" href="{{ assetv('assets/admin/css/erp-crud.css') }}"> @endonce
+@endpush
 @section('panel')
+    <div class="erp-crud erp-style-{{ config('crud.style', 'a') }}">
     <x-form-card :title="($settlement->exists ? 'Edit ' : 'New ') . $label . ' Settlement'"
                  :action="$settlement->exists ? route($prefix . '.update', $settlement->id) : route($prefix . '.store')"
                  :method="$settlement->exists ? 'PUT' : 'POST'"
@@ -44,6 +48,7 @@
             <textarea name="note" class="form-control" rows="3" maxlength="1000">{{ old('note', $settlement->note) }}</textarea>
         </x-form-field>
     </x-form-card>
+    </div>
 @endsection
 
 @include('components.select2')

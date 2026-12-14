@@ -1,18 +1,10 @@
 @extends('admin.layouts.app', ['title' => 'Service Invoice List'])
+@push('style-lib')
+    @once <link rel="stylesheet" href="{{ assetv('assets/admin/css/erp-crud.css') }}"> @endonce
+@endpush
 @section('panel')
+    <div class="erp-crud erp-style-{{ config('crud.style', 'a') }}">
     <!--breadcrumb-->
-    <div class="page-breadcrumb d-flex align-items-center mb-2 border-bottom pb-2">
-        <div>
-            <h6 class="m-0">Service Invoice List</h6>
-        </div>
-        <div class="ms-auto">
-            <a href="{{ route('admin.serviceinvoice.create') }}" type="button" class="btn btn-primary btn-sm"> <i
-                    class="bi bi-plus-circle"></i> Make Invoice </a>
-
-            <a href="{{ route('admin.serviceinvoice.create') }}?type=onecall" type="button" class="btn btn-info btn-sm"> <i
-                    class="bi bi-plus-circle"></i> Make One Call Invoice </a>
-        </div>
-    </div>
     <!--breadcrumb-->
 
     @if ($waiting)
@@ -40,7 +32,17 @@
     </div>
 
     <div class="card">
-        <div class="card-body">
+        <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
+                <div class="d-flex align-items-center gap-3"><span class="erp-icon"><i class="bi bi-table"></i></span><div><h5 class="erp-title">Service Invoice List</h5></div></div>
+                <div class="d-flex flex-wrap gap-2">
+                    <a href="{{ route('admin.serviceinvoice.create') }}" type="button" class="btn btn-primary btn-sm"> <i
+                    class="bi bi-plus-circle"></i> Make Invoice </a>
+
+            <a href="{{ route('admin.serviceinvoice.create') }}?type=onecall" type="button" class="btn btn-info btn-sm"> <i
+                    class="bi bi-plus-circle"></i> Make One Call Invoice </a>
+                </div>
+            </div>
+            <div class="card-body">
             <x-ajax-table :url="route('admin.serviceinvoice.index')" id="serviceInvoiceTable" exports date-range
                           placeholder="Invoice no, customer or note">
                 <div class="col">
@@ -58,4 +60,5 @@
     </div>
 
     <x-destroy-confirmation-modal />
+    </div>
 @endsection

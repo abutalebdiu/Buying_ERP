@@ -1,6 +1,10 @@
 @extends('admin.layouts.app', ['title' => 'Edit Supplier Payment'])
+@push('style-lib')
+    @once <link rel="stylesheet" href="{{ assetv('assets/admin/css/erp-crud.css') }}"> @endonce
+@endpush
 
 @section('panel')
+    <div class="erp-crud erp-style-{{ config('crud.style', 'a') }}">
     <x-form-card title="Edit Supplier Payment"
                  :action="route('admin.ordersupplierpayment.update', $ordersupplierpayment->id)"
                  method="PUT"
@@ -62,5 +66,6 @@
             </span>
         </x-slot:footerActions>
     </x-form-card>
+    </div>
 @endsection
 

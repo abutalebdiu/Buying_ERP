@@ -1,16 +1,21 @@
 @extends('admin.layouts.app', ['title' => 'Conveyance Allowance Detail'])
+@push('style-lib')
+    @once <link rel="stylesheet" href="{{ assetv('assets/admin/css/erp-crud.css') }}"> @endonce
+@endpush
 @section('panel')
+    <div class="erp-crud erp-style-{{ config('crud.style', 'a') }}">
     <div class="card">
-        <div class="card-header">
-            <h6 class="mb-0">Conveyance Allowance Detail
-                <a href="{{ route('admin.conveyanceallowance.create') }}" class="btn btn-outline-primary btn-sm float-end"> <i
+        <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
+            <div class="d-flex align-items-center gap-3"><span class="erp-icon"><i class="bi bi-file-earmark-text"></i></span><div><h5 class="erp-title">Conveyance Allowance Detail</h5></div></div>
+                <div class="d-flex flex-wrap gap-2">
+                    <a href="{{ route('admin.conveyanceallowance.create') }}" class="btn btn-outline-primary btn-sm "> <i
                         class="bi bi-plus"></i> Add New Conveyance Allowance</a>
                 <a href="{{ route('admin.conveyanceallowance.index') }}"
-                    class="btn btn-outline-primary btn-sm float-end me-2"> <i class="bi bi-list"></i> Conveyance Allowance
+                    class="btn btn-outline-primary btn-sm  me-2"> <i class="bi bi-list"></i> Conveyance Allowance
                     List</a>
 
 
-                <a href="#" class="btn btn-sm btn-outline-success float-end me-2" data-bs-toggle="modal"
+                <a href="#" class="btn btn-sm btn-outline-success  me-2" data-bs-toggle="modal"
                     data-bs-target="#CAPayment">
                     <i class="fa fa-money-bill"></i> @lang('Make Payment')
                 </a>
@@ -85,7 +90,7 @@
                                 <div class="modal-footer">
                                     <button type="button" class="btn btn-secondary"
                                         data-bs-dismiss="modal">@lang('Close')</button>
-                                    <input type="submit" class="btn btn-primary float-end"
+                                    <input type="submit" class="btn btn-primary "
                                         value="@lang('Submit')">
                                 </div>
                             </div>
@@ -109,9 +114,7 @@
                         @endpush
                     </div>
                 </div>
-
-
-            </h6>
+                </div>
         </div>
         <div class="card-body">
             <table class="table table-bordered table-hover">
@@ -200,4 +203,5 @@
     </div>
 
     <x-destroy-confirmation-modal />
+    </div>
 @endsection

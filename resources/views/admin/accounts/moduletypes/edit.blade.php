@@ -1,6 +1,10 @@
 @extends('admin.layouts.app', ['title' => 'Edit Module Type'])
+@push('style-lib')
+    @once <link rel="stylesheet" href="{{ assetv('assets/admin/css/erp-crud.css') }}"> @endonce
+@endpush
 
 @section('panel')
+    <div class="erp-crud erp-style-{{ config('crud.style', 'a') }}">
     <x-form-card title="Edit Module Type"
                  :action="route('admin.moduletype.update', $moduletype->id)"
                  method="PUT"
@@ -19,4 +23,5 @@
                    value="{{ old('short_code', $moduletype->short_code) }}" required>
         </x-form-field>
     </x-form-card>
+    </div>
 @endsection

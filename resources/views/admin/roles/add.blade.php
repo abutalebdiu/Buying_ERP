@@ -1,5 +1,9 @@
 @extends('admin.layouts.app')
+@push('style-lib')
+    @once <link rel="stylesheet" href="{{ assetv('assets/admin/css/erp-crud.css') }}"> @endonce
+@endpush
 @section('panel')
+    <div class="erp-crud erp-style-{{ config('crud.style', 'a') }}">
     @php
         $isSuperAdmin = auth()->guard('admin')->id() == \App\Http\Controllers\Admin\Auth\StaffController::SUPER_ADMIN;
     @endphp
@@ -20,8 +24,8 @@
 
             <div class="col-12">
                 <div class="card">
-                    <div class="card-header">
-                        <h5 class="card-title">@lang('Set Permissions')</h5>
+                    <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
+                        <div class="d-flex align-items-center gap-3"><span class="erp-icon"><i class="bi bi-plus-square"></i></span><div><h5 class="erp-title">@lang('Set Permissions')</h5></div></div>
                     </div>
                     <div class="card-body">
                         <div class="row gy-4">
@@ -73,6 +77,7 @@
 
         </div>
     </form>
+    </div>
 @endsection
 
 

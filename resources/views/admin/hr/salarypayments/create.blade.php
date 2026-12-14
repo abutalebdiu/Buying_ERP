@@ -1,6 +1,10 @@
 @extends('admin.layouts.app', ['title' => 'Add New Salary Payment'])
+@push('style-lib')
+    @once <link rel="stylesheet" href="{{ assetv('assets/admin/css/erp-crud.css') }}"> @endonce
+@endpush
 
 @section('panel')
+    <div class="erp-crud erp-style-{{ config('crud.style', 'a') }}">
     <x-form-card title="Add New Salary Payment"
                  :action="route('admin.salarypaymenthistory.store')"
                  :back="route('admin.salarypaymenthistory.index')"
@@ -24,6 +28,7 @@
                    value="{{ old('date', date('Y-m-d')) }}" required>
         </x-form-field>
     </x-form-card>
+    </div>
 @endsection
 
 @include('components.select2')

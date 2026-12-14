@@ -1,12 +1,16 @@
 @extends('admin.layouts.app', ['title' => 'Enter Overtime'])
+@push('style-lib')
+    @once <link rel="stylesheet" href="{{ assetv('assets/admin/css/erp-crud.css') }}"> @endonce
+@endpush
 
 @section('panel')
+    <div class="erp-crud erp-style-{{ config('crud.style', 'a') }}">
     {{-- Choosing the department is a separate GET, because the sheet below is
          built from it. Without one the sheet stays empty rather than listing
          every employee in the company on a payment form. --}}
     <div class="card mb-3">
-        <div class="card-header">
-            <h6 class="mb-0">@lang('Choose a Department')</h6>
+        <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
+            <div class="d-flex align-items-center gap-3"><span class="erp-icon"><i class="bi bi-plus-square"></i></span><div><h5 class="erp-title">@lang('Choose a Department')</h5></div></div>
 
             <a href="{{ route('admin.overtimeallowance.index') }}" class="btn btn-outline-primary btn-sm">
                 <i class="bi bi-list-ul"></i> @lang('Overtime List')
@@ -129,4 +133,5 @@
             </div>
         </form>
     @endif
+    </div>
 @endsection

@@ -1,5 +1,9 @@
 @extends('admin.layouts.app',['title'=> 'GDPR Cookie'])
+@push('style-lib')
+    @once <link rel="stylesheet" href="{{ assetv('assets/admin/css/erp-crud.css') }}"> @endonce
+@endpush
 @section('panel')
+    <div class="erp-crud erp-style-{{ config('crud.style', 'a') }}">
 <div class="row mb-none-30">
     <div class="col-lg-12">
         <div class="card">
@@ -33,4 +37,5 @@
         </div>
     </div>
 </div>
+    </div>
 @endsection

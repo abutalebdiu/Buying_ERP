@@ -1,5 +1,9 @@
 @extends('admin.layouts.app', ['title' => __('Manage Pages')])
+@push('style-lib')
+    @once <link rel="stylesheet" href="{{ assetv('assets/admin/css/erp-crud.css') }}"> @endonce
+@endpush
 @section('panel')
+    <div class="erp-crud erp-style-{{ config('crud.style', 'a') }}">
     <div class="row">
         <div class="col-lg-12">
             <div class="card">
@@ -84,6 +88,7 @@
     </div>
 
     <x-confirmation-modal />
+    </div>
 @endsection
 
 @push('breadcrumb-plugins')

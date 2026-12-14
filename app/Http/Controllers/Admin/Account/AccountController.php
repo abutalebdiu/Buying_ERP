@@ -114,12 +114,12 @@ class AccountController extends Controller
     public function store(Request $request)
     {
         $request->validate([
-            'payment_method_id' => 'required',
+            'payment_method_id' => 'required|exists:payment_methods,id',
             'title' => 'required',
-            'account_name' => 'required',
-            'account_number' => 'required',
+            'account_name' => 'required|string|max:255',
+            'account_number' => 'required|string|max:255',
             'opening_balance' => 'required|numeric|min:0',
-            'status' => 'required',
+            'status' => 'required|in:Pending,Active,Inactive',
             'ledger_account_id' => 'nullable|exists:ledger_accounts,id',
         ]);
 
@@ -157,13 +157,13 @@ class AccountController extends Controller
     public function update(Request $request, Account $account)
     {
         $request->validate([
-            'payment_method_id' => 'required',
+            'payment_method_id' => 'required|exists:payment_methods,id',
             'title' => 'required',
-            'account_name' => 'required',
-            'account_number' => 'required',
+            'account_name' => 'required|string|max:255',
+            'account_number' => 'required|string|max:255',
             // The edit form offers it, and an account's opening balance has to be a sum of money, not a word or a minus.
             'opening_balance' => 'sometimes|required|numeric|min:0',
-            'status' => 'required',
+            'status' => 'required|in:Pending,Active,Inactive',
             'ledger_account_id' => 'nullable|exists:ledger_accounts,id',
         ]);
 

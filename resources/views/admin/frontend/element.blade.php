@@ -1,6 +1,10 @@
 @extends('admin.layouts.app')
+@push('style-lib')
+    @once <link rel="stylesheet" href="{{ assetv('assets/admin/css/erp-crud.css') }}"> @endonce
+@endpush
 
 @section('panel')
+    <div class="erp-crud erp-style-{{ config('crud.style', 'a') }}">
     <div class="cms-element-hero mb-4">
         <div>
             <span>@lang('Website CMS')</span>
@@ -199,6 +203,7 @@
                 </div>
             </div>
         </div>
+    </div>
     </div>
 @endsection
 

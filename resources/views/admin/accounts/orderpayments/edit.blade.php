@@ -1,6 +1,10 @@
 @extends('admin.layouts.app', ['title' => 'Edit Order Payment'])
+@push('style-lib')
+    @once <link rel="stylesheet" href="{{ assetv('assets/admin/css/erp-crud.css') }}"> @endonce
+@endpush
 
 @section('panel')
+    <div class="erp-crud erp-style-{{ config('crud.style', 'a') }}">
     {{--
         The old edit form asked for a "buyer" and a "buyer account", posting
         buyer_id and buyer_account_id — order_payments has **neither column**;
@@ -87,5 +91,6 @@
             </span>
         </x-slot:footerActions>
     </x-form-card>
+    </div>
 @endsection
 

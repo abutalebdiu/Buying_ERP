@@ -1,6 +1,10 @@
 @extends('admin.layouts.app', ['title' => 'Account Transfer'])
+@push('style-lib')
+    @once <link rel="stylesheet" href="{{ assetv('assets/admin/css/erp-crud.css') }}"> @endonce
+@endpush
 
 @section('panel')
+    <div class="erp-crud erp-style-{{ config('crud.style', 'a') }}">
     {{--
         This file was a copy of the account statement: it read $account and
         listed that account's whole ledger, but the controller passes an
@@ -11,8 +15,8 @@
         another — plus the ledger rows that transfer produced.
     --}}
     <div class="card">
-        <div class="card-header">
-            <h6 class="mb-0">@lang('Account Transfer')</h6>
+        <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
+            <div class="d-flex align-items-center gap-3"><span class="erp-icon"><i class="bi bi-file-earmark-text"></i></span><div><h5 class="erp-title">@lang('Account Transfer')</h5></div></div>
 
             <span class="badge bg-{{ statusButton($accounttransfer->status) }}">{{ $accounttransfer->status }}</span>
 
@@ -70,5 +74,6 @@
                 <dd class="col-6 col-md-4">{{ $accounttransfer->note ?: '—' }}</dd>
             </dl>
         </div>
+    </div>
     </div>
 @endsection

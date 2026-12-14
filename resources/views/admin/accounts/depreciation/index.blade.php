@@ -1,5 +1,9 @@
 @extends('admin.layouts.app', ['title' => 'Depreciation'])
+@push('style-lib')
+    @once <link rel="stylesheet" href="{{ assetv('assets/admin/css/erp-crud.css') }}"> @endonce
+@endpush
 @section('panel')
+    <div class="erp-crud erp-style-{{ config('crud.style', 'a') }}">
     @php $money = fn ($v) => number_format((float) $v, 2); @endphp
 
     @include('admin.orders.documents.errors')
@@ -23,8 +27,8 @@
     </div>
 
     <div class="card">
-        <div class="card-header d-flex flex-wrap gap-2 align-items-center">
-            <h6 class="mb-0 me-auto"><i class="bi bi-buildings"></i> @lang('Fixed Assets &amp; Depreciation')</h6>
+        <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
+            <div class="d-flex align-items-center gap-3"><span class="erp-icon"><i class="bi bi-buildings"></i></span><div><h5 class="erp-title">@lang('Fixed Assets &amp; Depreciation')</h5></div></div>
             <form method="GET" class="d-flex gap-2 align-items-center">
                 <label class="small text-muted mb-0" for="up_to">@lang('Up to')</label>
                 <input type="date" name="up_to" id="up_to" class="form-control form-control-sm" value="{{ $upTo }}">
@@ -245,6 +249,7 @@
                 </div>
             </form>
         </div>
+    </div>
     </div>
 @endsection
 

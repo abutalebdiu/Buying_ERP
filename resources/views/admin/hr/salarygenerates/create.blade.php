@@ -1,12 +1,18 @@
-@extends('admin.layouts.app',['title'=>'Add New Salary Proccess'])
+@extends('admin.layouts.app',['title'=>'Add New Salary Process'])
+@push('style-lib')
+    @once <link rel="stylesheet" href="{{ assetv('assets/admin/css/erp-crud.css') }}"> @endonce
+@endpush
 @section('panel')
+    <div class="erp-crud erp-style-{{ config('crud.style', 'a') }}">
     <form action="{{ route('admin.salarygenerate.store') }}" method="POST" enctype="multipart/form-data">
         @csrf
         <div class="card">
-            <div class="card-header">
-                <h6 class="mb-0">Add New Salary Proccess <a href="{{ route('admin.salarydeduction.index') }}"
-                        class="btn btn-outline-primary btn-sm float-end"> <i class="bi bi-list"></i> Salary Proccess List</a>
-                </h6>
+            <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
+                <div class="d-flex align-items-center gap-3"><span class="erp-icon"><i class="bi bi-plus-square"></i></span><div><h5 class="erp-title">Add New Salary Process</h5></div></div>
+                <div class="d-flex flex-wrap gap-2">
+                    <a href="{{ route('admin.salarygenerate.index') }}"
+                        class="btn btn-outline-primary btn-sm "> <i class="bi bi-list"></i> Salary Process List</a>
+                </div>
             </div>
             <div class="card-body">
                 <div class="row">
@@ -48,8 +54,7 @@
                     </div>
                     <div class="col-12 col-md-12">
                         <div class="form-group py-2">
-                            <label class="form-label text-capitalize" for="note">@lang('Note') <span
-                                    class="text-danger">*</span></label>
+                            <label class="form-label text-capitalize" for="note">@lang('Note')</label>
                             <textarea name="note" id="note" class="form-control"></textarea>
                         </div>
                     </div>
@@ -61,4 +66,5 @@
             </div>
         </div>
     </form>
+    </div>
 @endsection

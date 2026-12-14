@@ -1,6 +1,10 @@
 @extends('admin.layouts.app', ['title' => 'Add New Order Return Payment'])
+@push('style-lib')
+    @once <link rel="stylesheet" href="{{ assetv('assets/admin/css/erp-crud.css') }}"> @endonce
+@endpush
 
 @section('panel')
+    <div class="erp-crud erp-style-{{ config('crud.style', 'a') }}">
     {{--
         This file used to be a copy of the SUPPLIER payment form: it asked for a
         supplier, read $suppliers and posted supplier_id. But
@@ -48,6 +52,7 @@
                    value="{{ old('date', date('Y-m-d')) }}" required>
         </x-form-field>
     </x-form-card>
+    </div>
 @endsection
 
 @include('components.select2')

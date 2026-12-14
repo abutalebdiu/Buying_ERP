@@ -1,6 +1,10 @@
 @extends('admin.layouts.app', ['title' => 'Edit Overtime'])
+@push('style-lib')
+    @once <link rel="stylesheet" href="{{ assetv('assets/admin/css/erp-crud.css') }}"> @endonce
+@endpush
 
 @section('panel')
+    <div class="erp-crud erp-style-{{ config('crud.style', 'a') }}">
     <x-form-card title="Edit Over Time Allowance" method="PUT"
                  :action="route('admin.overtimeallowance.update', $overtime->id)"
                  :back="route('admin.overtimeallowance.index')" submit="Update" size="col-xl-9">
@@ -42,4 +46,5 @@
         </x-form-field>
 
     </x-form-card>
+    </div>
 @endsection

@@ -1,5 +1,9 @@
 @extends('admin.layouts.app',['title'=> 'Global Template for Notification'])
+@push('style-lib')
+    @once <link rel="stylesheet" href="{{ assetv('assets/admin/css/erp-crud.css') }}"> @endonce
+@endpush
 @section('panel')
+    <div class="erp-crud erp-style-{{ config('crud.style', 'a') }}">
 <div class="row">
 	<div class="col-md-12">
         <div class="overflow-hidden card">
@@ -97,4 +101,5 @@
     </div>
 
 </div>
+    </div>
 @endsection

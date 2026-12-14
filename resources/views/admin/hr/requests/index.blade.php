@@ -1,5 +1,9 @@
 @extends('admin.layouts.app', ['title' => 'Employee Requests'])
+@push('style-lib')
+    @once <link rel="stylesheet" href="{{ assetv('assets/admin/css/erp-crud.css') }}"> @endonce
+@endpush
 @section('panel')
+    <div class="erp-crud erp-style-{{ config('crud.style', 'a') }}">
     <div class="card">
         <div class="card-body py-3">
             <div class="d-flex flex-wrap gap-2">
@@ -20,7 +24,7 @@
     </div>
 
     <div class="card">
-        <div class="card-header"><h6 class="mb-0">@lang('Waiting for a decision')</h6></div>
+        <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2"><div class="d-flex align-items-center gap-3"><span class="erp-icon"><i class="bi bi-table"></i></span><div><h5 class="erp-title">@lang('Waiting for a decision')</h5></div></div></div>
         <div class="card-body">
             <div class="table-responsive">
                 <table class="table table-hover align-middle">
@@ -93,5 +97,6 @@
             </div>
             <div class="mt-3">{{ $rows->links() }}</div>
         </div>
+    </div>
     </div>
 @endsection

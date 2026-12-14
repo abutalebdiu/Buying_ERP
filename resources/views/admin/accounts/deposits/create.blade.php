@@ -1,6 +1,10 @@
 @extends('admin.layouts.app', ['title' => 'Add New Deposit'])
+@push('style-lib')
+    @once <link rel="stylesheet" href="{{ assetv('assets/admin/css/erp-crud.css') }}"> @endonce
+@endpush
 
 @section('panel')
+    <div class="erp-crud erp-style-{{ config('crud.style', 'a') }}">
     <x-form-card title="Add New Deposit"
                  :action="route('admin.deposit.store')"
                  :back="route('admin.deposit.index')"
@@ -23,4 +27,5 @@
             <textarea name="note" id="note" class="form-control" rows="3">{{ old('note') }}</textarea>
         </x-form-field>
     </x-form-card>
+    </div>
 @endsection

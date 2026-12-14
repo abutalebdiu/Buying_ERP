@@ -1,5 +1,9 @@
 @extends('admin.layouts.app', ['title' => $requisition->exists ? 'Edit Requisition' : 'Add New Requisition'])
+@push('style-lib')
+    @once <link rel="stylesheet" href="{{ assetv('assets/admin/css/erp-crud.css') }}"> @endonce
+@endpush
 @section('panel')
+    <div class="erp-crud erp-style-{{ config('crud.style', 'a') }}">
     @php
         $employeeId = old('employee_id', $requisition->employee_id);
         $employee = $employeeId ? \App\Models\HR\Employee::find($employeeId) : null;
@@ -15,8 +19,8 @@
         @include('admin.orders.documents.errors')
 
         <div class="card">
-            <div class="card-header d-flex justify-content-between align-items-center">
-                <h6 class="mb-0">{{ $requisition->exists ? __('Edit Requisition') . ' ' . $requisition->ruid : __('Add New Requisition') }}</h6>
+            <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
+                <div class="d-flex align-items-center gap-3"><span class="erp-icon"><i class="bi bi-grid"></i></span><div><h5 class="erp-title">{{ $requisition->exists ? __('Edit Requisition') . ' ' . $requisition->ruid : __('Add New Requisition') }}</h5></div></div>
                 <a href="{{ route('admin.requisition.index') }}" class="btn btn-outline-primary btn-sm">
                     <i class="fa fa-list"></i> @lang('Requisition List')
                 </a>
@@ -55,6 +59,7 @@
 
         @include('admin.orders.documents.actions', ['back' => route('admin.requisition.index')])
     </form>
+    </div>
 @endsection
 
 @include('admin.orders.documents.assets', [

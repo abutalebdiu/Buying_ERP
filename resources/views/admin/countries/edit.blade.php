@@ -1,5 +1,9 @@
 @extends('admin.layouts.app', ['title' => 'Edit Country'])
+@push('style-lib')
+    @once <link rel="stylesheet" href="{{ assetv('assets/admin/css/erp-crud.css') }}"> @endonce
+@endpush
 @section('panel')
+    <div class="erp-crud erp-style-{{ config('crud.style', 'a') }}">
     <div class="row">
         <div class="col-12">
             <form action="{{ route('admin.country.update', $country->id) }}" method="POST"
@@ -7,11 +11,12 @@
                 @csrf
                 @method('PUT')
                 <div class="card">
-                    <div class="card-header">
-                        <h5 class="mb-0">Edit Country
-                            <a href="{{ route('admin.country.index') }}" class="btn btn-primary btn-sm float-end"> <i
+                    <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
+                        <div class="d-flex align-items-center gap-3"><span class="erp-icon"><i class="bi bi-pencil-square"></i></span><div><h5 class="erp-title">Edit Country</h5></div></div>
+                <div class="d-flex flex-wrap gap-2">
+                    <a href="{{ route('admin.country.index') }}" class="btn btn-primary btn-sm "> <i
                                     class="fa fa-arrow-left"></i> Back Country List</a>
-                        </h5>
+                </div>
                     </div>
                     <div class="card-body">
                         <div class="row">
@@ -35,5 +40,6 @@
                 </div>
             </form>
         </div>
+    </div>
     </div>
 @endsection

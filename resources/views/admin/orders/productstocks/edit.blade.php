@@ -1,6 +1,10 @@
 @extends('admin.layouts.app', ['title' => 'Edit Product Stock'])
+@push('style-lib')
+    @once <link rel="stylesheet" href="{{ assetv('assets/admin/css/erp-crud.css') }}"> @endonce
+@endpush
 
 @section('panel')
+    <div class="erp-crud erp-style-{{ config('crud.style', 'a') }}">
     {{--
         This was a copy of the SALE ORDER edit form — 404 lines posting to
         admin.order.update with $order, while ProductStockController passes
@@ -48,6 +52,7 @@
                    placeholder="Blank = {{ gs('stock_valuation_basis') === 'purchase_price' ? 'purchase price' : 'FIFO cost' }}">
         </x-form-field>
     </x-form-card>
+    </div>
 @endsection
 
 @include('components.select2')

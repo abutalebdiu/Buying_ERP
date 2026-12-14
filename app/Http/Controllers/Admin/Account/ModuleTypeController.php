@@ -57,8 +57,8 @@ class ModuleTypeController extends Controller
     public function store(Request $request)
     {
         $request->validate([
-            'name' => 'required',
-            'short_code' => 'required',
+            'name' => ['required', 'string', 'max:255', \Illuminate\Validation\Rule::unique('module_types', 'name')->where(fn ($q) => $q->where('status', '!=', 'Deleted'))],
+            'short_code' => 'required|string|max:10',
         ]);
 
         ModuleType::create(array_merge($this->safeInput($request), [
@@ -83,8 +83,8 @@ class ModuleTypeController extends Controller
     public function update(Request $request, ModuleType $moduletype)
     {
         $request->validate([
-            'name' => 'required',
-            'short_code' => 'required',
+            'name' => ['required', 'string', 'max:255', \Illuminate\Validation\Rule::unique('module_types', 'name')->ignore($moduletype->id)->where(fn ($q) => $q->where('status', '!=', 'Deleted'))],
+            'short_code' => 'required|string|max:10',
         ]);
 
         $moduletype->update(array_merge($this->safeInput($request), [

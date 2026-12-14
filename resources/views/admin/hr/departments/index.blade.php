@@ -1,11 +1,15 @@
 @extends('admin.layouts.app', ['title' => 'Departments'])
+@push('style-lib')
+    @once <link rel="stylesheet" href="{{ assetv('assets/admin/css/erp-crud.css') }}"> @endonce
+@endpush
 @section('panel')
+    <div class="erp-crud erp-style-{{ config('crud.style', 'a') }}">
     @include('admin.orders.documents.errors')
 
     <div class="row g-3">
         <div class="col-lg-4">
             <div class="card">
-                <div class="card-header"><h6 class="mb-0"><i class="bi bi-plus-circle"></i> @lang('Add Department')</h6></div>
+                <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2"><div class="d-flex align-items-center gap-3"><span class="erp-icon"><i class="bi bi-plus-circle"></i></span><div><h5 class="erp-title">@lang('Add Department')</h5></div></div></div>
                 <div class="card-body">
                     <form action="{{ route('admin.department.store') }}" method="POST" class="row g-2">
                         @csrf
@@ -75,4 +79,5 @@
     </div>
 
     <x-destroy-confirmation-modal />
+    </div>
 @endsection

@@ -66,9 +66,9 @@ class ReturnCashAdvanceController extends Controller
     public function store(Request $request)
     {
          $request->validate([
-            'payment_method_id' => 'required',
+            'payment_method_id' => 'required|exists:payment_methods,id',
             'account_id'        => 'required|exists:accounts,id',
-            'cash_advance_id'   => 'required',
+            'cash_advance_id'   => 'required|exists:cash_advances,id',
             'amount'            => 'required|numeric|min:0',
         ]);
 
@@ -125,7 +125,7 @@ class ReturnCashAdvanceController extends Controller
         // These are the fields store() validates and the form posts.
         $request->validate([
             'amount'            => 'required|numeric|min:0',
-            'payment_method_id' => 'required',
+            'payment_method_id' => 'required|exists:payment_methods,id',
             'account_id'        => 'required|exists:accounts,id',
         ]);
 

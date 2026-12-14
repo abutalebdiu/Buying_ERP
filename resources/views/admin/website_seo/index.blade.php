@@ -1,13 +1,17 @@
 @extends('admin.layouts.app', ['title' => 'SEO & Tracking'])
+@push('style-lib')
+    @once <link rel="stylesheet" href="{{ assetv('assets/admin/css/erp-crud.css') }}"> @endonce
+@endpush
 
 @section('panel')
+    <div class="erp-crud erp-style-{{ config('crud.style', 'a') }}">
     @php $canSave = adminCan('admin.websiteseo.update'); @endphp
 
     <form action="{{ route('admin.websiteseo.update') }}" method="POST" enctype="multipart/form-data">
         @csrf
         <fieldset @disabled(!$canSave)>
             <div class="card">
-                <div class="card-header"><h6 class="mb-0">@lang('Google & Facebook codes')</h6></div>
+                <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2"><div class="d-flex align-items-center gap-3"><span class="erp-icon"><i class="bi bi-table"></i></span><div><h5 class="erp-title">@lang('Google & Facebook codes')</h5></div></div></div>
                 <div class="card-body">
                     <p class="text-muted small">@lang('Leave a box empty to switch that service off. Visits by signed-in staff are not counted.')</p>
                     <div class="row g-3">
@@ -84,6 +88,7 @@
             </div>
         </fieldset>
     </form>
+    </div>
 @endsection
 
 @push('breadcrumb-plugins')

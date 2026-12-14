@@ -1,4 +1,7 @@
 @extends('admin.layouts.app', ['title' => 'Reconcile a Statement'])
+@push('style-lib')
+    @once <link rel="stylesheet" href="{{ assetv('assets/admin/css/erp-crud.css') }}"> @endonce
+@endpush
 
 @push('breadcrumb-plugins')
     <a href="{{ route('admin.reconciliation.index') }}" class="btn btn-sm btn-outline-secondary">
@@ -7,6 +10,7 @@
 @endpush
 
 @section('panel')
+    <div class="erp-crud erp-style-{{ config('crud.style', 'a') }}">
     @include('admin.orders.documents.errors')
 
     <div class="row justify-content-center">
@@ -14,8 +18,8 @@
             <form action="{{ route('admin.reconciliation.store') }}" method="POST">
                 @csrf
                 <div class="card">
-                    <div class="card-header">
-                        <h6 class="mb-0"><i class="bi bi-list-check"></i> @lang('Reconcile a Statement')</h6>
+                    <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
+                        <div class="d-flex align-items-center gap-3"><span class="erp-icon"><i class="bi bi-list-check"></i></span><div><h5 class="erp-title">@lang('Reconcile a Statement')</h5></div></div>
                     </div>
                     <div class="card-body">
                         <p class="text-muted">
@@ -69,5 +73,6 @@
                 </div>
             </form>
         </div>
+    </div>
     </div>
 @endsection
