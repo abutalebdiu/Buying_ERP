@@ -312,6 +312,9 @@
                 </div>
             </div>
 
+            {{-- ------------------------------------------------ sourcing & production (design 7.6) --}}
+            @include('admin.sourcing.partials.order-sourcing', ['order' => $order, 'here' => $here])
+
             {{-- ------------------------------------------------ commission shares --}}
             @if ($agency)
                 <div class="col-12">

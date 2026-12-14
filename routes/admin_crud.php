@@ -86,3 +86,19 @@ Route::controller(\App\Http\Controllers\Admin\Merchandising\OrderMerchandisingCo
     Route::get('orderrevision/{revision}', 'revision')->name('ordermerch.revision');
     Route::post('orderrevision/{revision}/approve', 'approveRevision')->name('ordermerch.approverevision');
 });
+Route::resource('factoryevaluation', \App\Http\Controllers\Admin\Sourcing\FactoryEvaluationController::class);
+Route::resource('complianceaudit', \App\Http\Controllers\Admin\Sourcing\ComplianceAuditController::class);
+Route::resource('rfq', \App\Http\Controllers\Admin\Sourcing\RfqController::class);
+Route::resource('rfqquote', \App\Http\Controllers\Admin\Sourcing\RfqQuoteController::class);
+Route::resource('comparativestatement', \App\Http\Controllers\Admin\Sourcing\ComparativeStatementController::class);
+Route::resource('nomination', \App\Http\Controllers\Admin\Sourcing\NominationController::class);
+Route::resource('factorypo', \App\Http\Controllers\Admin\Sourcing\FactoryPoController::class);
+Route::resource('factorypoline', \App\Http\Controllers\Admin\Sourcing\FactoryPoLineController::class);
+Route::resource('materialbooking', \App\Http\Controllers\Admin\Sourcing\MaterialBookingController::class);
+Route::resource('productionupdate', \App\Http\Controllers\Admin\Sourcing\ProductionUpdateController::class);
+// Sourcing steps that are not a plain form (design 7.6).
+Route::controller(\App\Http\Controllers\Admin\Sourcing\SourcingFlowController::class)->group(function () {
+    Route::post('comparativestatement/{statement}/approve', 'approveStatement')->name('sourcing.approvestatement');
+    Route::post('comparativestatement/{statement}/make-po', 'makePo')->name('sourcing.makepo');
+    Route::post('factorypo/{po}/stage', 'moveStage')->name('sourcing.postage');
+});

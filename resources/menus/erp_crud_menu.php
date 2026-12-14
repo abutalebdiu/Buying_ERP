@@ -270,4 +270,60 @@ return [
             ],
         ],
     ],
+    'Sourcing' => [
+        'label' => 'Sourcing & Production',
+        'icon' => 'bi bi-truck',
+        'items' => [
+            [
+                'route' => 'admin.rfq.index',
+                'label' => 'RFQs',
+                'icon' => 'bi bi-envelope-paper',
+            ],
+            [
+                'route' => 'admin.comparativestatement.index',
+                'label' => 'Comparative Statements',
+                'icon' => 'bi bi-bar-chart-steps',
+            ],
+            [
+                'route' => 'admin.factorypo.index',
+                'label' => 'Factory POs',
+                'icon' => 'bi bi-file-earmark-text',
+            ],
+            [
+                'route' => 'admin.productionupdate.index',
+                'label' => 'Production Updates',
+                'icon' => 'bi bi-activity',
+            ],
+            [
+                'route' => 'admin.nomination.index',
+                'label' => 'Nominations',
+                'icon' => 'bi bi-pin-angle',
+            ],
+            [
+                'route' => 'admin.materialbooking.index',
+                'label' => 'Material Bookings',
+                'icon' => 'bi bi-boxes',
+            ],
+            [
+                'route' => 'admin.factoryevaluation.index',
+                'label' => 'Factory Evaluations',
+                'icon' => 'bi bi-clipboard-check',
+            ],
+            [
+                'route' => 'admin.complianceaudit.index',
+                'label' => 'Compliance Audits',
+                'icon' => 'bi bi-shield-check',
+            ],
+            [
+                'route' => 'admin.rfqquote.index',
+                'label' => 'RFQ Quotes',
+                'icon' => 'bi bi-circle',
+            ],
+            [
+                'route' => 'admin.factorypoline.index',
+                'label' => 'Factory PO Lines',
+                'icon' => 'bi bi-circle',
+            ],
+        ],
+    ],
 ];
