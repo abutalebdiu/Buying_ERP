@@ -6,9 +6,9 @@
             <th style="width:60px">@lang('SL')</th>
             <th>@lang('Name')</th>
             <th>@lang('Inspection Level')</th>
-            <th class="text-end">@lang('AQL Critical')</th>
-            <th class="text-end">@lang('AQL Major')</th>
-            <th class="text-end">@lang('AQL Minor')</th>
+            <th>@lang('Critical AQL')</th>
+            <th>@lang('Major AQL')</th>
+            <th>@lang('Minor AQL')</th>
             <th>@lang('Entry By')</th>
             <th>@lang('Status')</th>
             <th class="text-end" style="width:80px">@lang('Action')</th>
@@ -20,9 +20,9 @@
                 <td>{{ $aqlplans->firstItem() + $loop->index }}</td>
                 <td>{{ $item->name }}</td>
                 <td>{{ ['I' => 'General I', 'II' => 'General II', 'III' => 'General III', 'S-1' => 'Special S-1', 'S-2' => 'Special S-2', 'S-3' => 'Special S-3', 'S-4' => 'Special S-4'][$item->inspection_level] ?? $item->inspection_level }}</td>
-                <td class="text-end">{{ \App\Lib\ErpFormat::number($item->aql_critical, 4, 2) }}</td>
-                <td class="text-end">{{ \App\Lib\ErpFormat::number($item->aql_major, 4, 2) }}</td>
-                <td class="text-end">{{ \App\Lib\ErpFormat::number($item->aql_minor, 4, 2) }}</td>
+                <td>{{ \App\Support\Qc::aqlLabel($item->aql_critical) }}</td>
+                <td>{{ \App\Support\Qc::aqlLabel($item->aql_major) }}</td>
+                <td>{{ \App\Support\Qc::aqlLabel($item->aql_minor) }}</td>
                 <td>{{ optional($item->entryuser)->name }}</td>
                 <td><span class="btn btn-{{ statusButton($item->status) }} btn-sm">{{ $item->status }}</span></td>
                 <td class="text-end">

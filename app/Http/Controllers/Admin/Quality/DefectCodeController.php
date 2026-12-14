@@ -65,12 +65,14 @@ class DefectCodeController extends Controller
 
         $notify[] = ['success', 'Defect Code successfully added'];
 
-        return to_route('admin.defectcode.index')->withNotify($notify);
+        return $this->backTo('admin.defectcode.index')->withNotify($notify);
     }
 
     public function show(DefectCode $defectcode)
     {
-        return view('admin.quality.defectcodes.show', compact('defectcode'));
+        $related = [];
+
+        return view('admin.quality.defectcodes.show', compact('defectcode', 'related'));
     }
 
     public function edit(DefectCode $defectcode)
@@ -84,7 +86,7 @@ class DefectCodeController extends Controller
 
         $notify[] = ['success', 'Defect Code successfully updated'];
 
-        return to_route('admin.defectcode.index')->withNotify($notify);
+        return $this->backTo('admin.defectcode.index')->withNotify($notify);
     }
 
     public function destroy(DefectCode $defectcode)
@@ -100,7 +102,7 @@ class DefectCodeController extends Controller
 
         $notify[] = ['success', 'Defect Code deleted successfully'];
 
-        return to_route('admin.defectcode.index')->withNotify($notify);
+        return $this->backTo('admin.defectcode.index')->withNotify($notify);
     }
 
     /** Dropdown options for the form. */
@@ -109,5 +111,17 @@ class DefectCodeController extends Controller
         return [
 
         ];
+    }
+
+    /** After saving, go back to the page the form was opened from, if it is a page of this admin panel. */
+    protected function backTo(string $route)
+    {
+        $to = (string) request('return_to');
+
+        if (str_starts_with($to, '/admin/') && ! str_contains($to, '//')) {
+            return redirect($to);
+        }
+
+        return to_route($route);
     }
 }

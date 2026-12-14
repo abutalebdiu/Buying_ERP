@@ -22,10 +22,10 @@ class AqlPlanRequest extends FormRequest
 
         return [
             'name' => ['required', 'string', 'max:191'],
-            'inspection_level' => ['nullable', Rule::in(array_keys(['I' => 'General I', 'II' => 'General II', 'III' => 'General III', 'S-1' => 'Special S-1', 'S-2' => 'Special S-2', 'S-3' => 'Special S-3', 'S-4' => 'Special S-4']))],
-            'aql_critical' => ['required', 'numeric', 'min:0'],
-            'aql_major' => ['required', 'numeric', 'min:0'],
-            'aql_minor' => ['required', 'numeric', 'min:0'],
+            'inspection_level' => ['required', Rule::in(array_keys(['I' => 'General I', 'II' => 'General II', 'III' => 'General III', 'S-1' => 'Special S-1', 'S-2' => 'Special S-2', 'S-3' => 'Special S-3', 'S-4' => 'Special S-4']))],
+            'aql_critical' => ['required', 'numeric', 'min:0', new \App\Rules\AqlValue, 'lte:aql_major'],
+            'aql_major' => ['required', 'numeric', 'min:0', new \App\Rules\AqlValue, 'lte:aql_minor'],
+            'aql_minor' => ['required', 'numeric', 'min:0', new \App\Rules\AqlValue, 'gt:0'],
             'status' => ['sometimes', 'required', Rule::in(['Active', 'Inactive'])],
         ];
     }
@@ -36,9 +36,9 @@ class AqlPlanRequest extends FormRequest
         return [
             'name' => 'Name',
             'inspection_level' => 'Inspection Level',
-            'aql_critical' => 'AQL Critical',
-            'aql_major' => 'AQL Major',
-            'aql_minor' => 'AQL Minor',
+            'aql_critical' => 'Critical AQL',
+            'aql_major' => 'Major AQL',
+            'aql_minor' => 'Minor AQL',
         ];
     }
 }

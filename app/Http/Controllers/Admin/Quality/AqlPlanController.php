@@ -24,9 +24,9 @@ class AqlPlanController extends Controller
             'SL' => null,
             'Name' => 'name',
             'Inspection Level' => 'inspection_level',
-            'AQL Critical' => 'aql_critical',
-            'AQL Major' => 'aql_major',
-            'AQL Minor' => 'aql_minor',
+            'Critical AQL' => 'aql_critical',
+            'Major AQL' => 'aql_major',
+            'Minor AQL' => 'aql_minor',
             'Entry User' => 'entryuser.name',
             'Status' => 'status',
         ];
@@ -66,12 +66,14 @@ class AqlPlanController extends Controller
 
         $notify[] = ['success', 'AQL Plan successfully added'];
 
-        return to_route('admin.aqlplan.index')->withNotify($notify);
+        return $this->backTo('admin.aqlplan.index')->withNotify($notify);
     }
 
     public function show(AqlPlan $aqlplan)
     {
-        return view('admin.quality.aqlplans.show', compact('aqlplan'));
+        $related = [];
+
+        return view('admin.quality.aqlplans.show', compact('aqlplan', 'related'));
     }
 
     public function edit(AqlPlan $aqlplan)
@@ -85,7 +87,7 @@ class AqlPlanController extends Controller
 
         $notify[] = ['success', 'AQL Plan successfully updated'];
 
-        return to_route('admin.aqlplan.index')->withNotify($notify);
+        return $this->backTo('admin.aqlplan.index')->withNotify($notify);
     }
 
     public function destroy(AqlPlan $aqlplan)
@@ -101,7 +103,7 @@ class AqlPlanController extends Controller
 
         $notify[] = ['success', 'AQL Plan deleted successfully'];
 
-        return to_route('admin.aqlplan.index')->withNotify($notify);
+        return $this->backTo('admin.aqlplan.index')->withNotify($notify);
     }
 
     /** Dropdown options for the form. */
@@ -110,5 +112,17 @@ class AqlPlanController extends Controller
         return [
 
         ];
+    }
+
+    /** After saving, go back to the page the form was opened from, if it is a page of this admin panel. */
+    protected function backTo(string $route)
+    {
+        $to = (string) request('return_to');
+
+        if (str_starts_with($to, '/admin/') && ! str_contains($to, '//')) {
+            return redirect($to);
+        }
+
+        return to_route($route);
     }
 }

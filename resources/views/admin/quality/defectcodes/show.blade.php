@@ -15,10 +15,10 @@
                 </div>
                 <div class="d-flex gap-2">
                     <a href="{{ route('admin.defectcode.index') }}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-list-ul"></i> @lang('Defect Codes')</a>
-                    @if (adminCan('admin.defectcode.edit'))
+                    @if (adminCan('admin.defectcode.edit') && ! $defectcode->record_locked)
                         <a href="{{ route('admin.defectcode.edit', $defectcode->id) }}" class="btn btn-primary btn-sm"><i class="bi bi-pencil"></i> @lang('Edit')</a>
                     @endif
-                    @if (adminCan('admin.defectcode.destroy'))
+                    @if (adminCan('admin.defectcode.destroy') && ! $defectcode->record_locked)
                         <a href="javascript:;" class="btn btn-outline-danger btn-sm"
                            onclick="return confirmDelete('{{ route('admin.defectcode.destroy', $defectcode->id) }}')"><i class="bi bi-trash"></i> @lang('Delete')</a>
                     @endif
@@ -57,5 +57,6 @@
                     @if (method_exists($defectcode, 'edituser') && $defectcode->edit_id) @lang('by') {{ optional($defectcode->edituser)->name }} @endif</span>
             </div>
         </div>
+
     </div>
 @endsection

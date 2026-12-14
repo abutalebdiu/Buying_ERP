@@ -24,7 +24,7 @@ class DefectCodeRequest extends FormRequest
             'code' => ['required', 'string', 'max:30', Rule::unique('defect_codes', 'code')->ignore($id)],
             'name' => ['required', 'string', 'max:191'],
             'name_bn' => ['nullable', 'string', 'max:191'],
-            'severity' => ['nullable', Rule::in(array_keys(['critical' => 'Critical', 'major' => 'Major', 'minor' => 'Minor']))],
+            'severity' => ['required', Rule::in(array_keys(['critical' => 'Critical', 'major' => 'Major', 'minor' => 'Minor']))],
             'status' => ['sometimes', 'required', Rule::in(['Active', 'Inactive'])],
         ];
     }

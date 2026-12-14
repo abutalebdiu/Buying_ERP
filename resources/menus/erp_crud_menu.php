@@ -171,13 +171,28 @@ return [
         'icon' => 'bi bi-patch-check',
         'items' => [
             [
-                'route' => 'admin.defectcode.index',
-                'label' => 'Defect Codes',
+                'route' => 'admin.inspection.index',
+                'label' => 'Inspections',
+                'icon' => 'bi bi-circle',
+            ],
+            [
+                'route' => 'admin.capa.index',
+                'label' => 'CAPAs',
+                'icon' => 'bi bi-circle',
+            ],
+            [
+                'route' => 'admin.labtest.index',
+                'label' => 'Lab Tests',
                 'icon' => 'bi bi-circle',
             ],
             [
                 'route' => 'admin.aqlplan.index',
                 'label' => 'AQL Plans',
+                'icon' => 'bi bi-circle',
+            ],
+            [
+                'route' => 'admin.defectcode.index',
+                'label' => 'Defect Codes',
                 'icon' => 'bi bi-circle',
             ],
         ],

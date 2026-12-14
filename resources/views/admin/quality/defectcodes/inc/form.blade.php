@@ -5,12 +5,15 @@
 --}}
 @php
     $invalid = fn (string $field) => $errors->has($field) ? 'is-invalid' : '';
+    // Opened from another page (a party's page, a visit's page): go back there after saving.
+    $returnTo = (string) old('return_to', request('return_to'));
+    $returnTo = str_starts_with($returnTo, '/admin/') && ! str_contains($returnTo, '//') ? $returnTo : null;
 @endphp
 
 <x-form-card :title="$item ? __('Edit Defect Code') : __('Add New Defect Code')"
              :action="$item ? route('admin.defectcode.update', $item->id) : route('admin.defectcode.store')"
              :method="$item ? 'PUT' : 'POST'"
-             :back="route('admin.defectcode.index')"
+             :back="$returnTo ?: route('admin.defectcode.index')"
              back-label="Defect Codes"
              :submit="$item ? 'Update' : 'Save'">
 
@@ -25,6 +28,10 @@
     <div class="col-12">
         <small class="text-muted">@lang('Fields marked') <span class="text-danger">*</span> @lang('are required.')</small>
     </div>
+
+    @if ($returnTo)
+        <input type="hidden" name="return_to" value="{{ $returnTo }}">
+    @endif
 
     <x-form-field label="Code" name="code" width="col-12 col-md-4" required>
         <input type="text" id="code" name="code" class="form-control {{ $invalid('code') }}"
@@ -44,8 +51,8 @@
     </x-form-field>
 
 
-    <x-form-field label="Severity" name="severity" width="col-12 col-md-4">
-        <select id="severity" name="severity" class="form-select {{ $invalid('severity') }}">
+    <x-form-field label="Severity" name="severity" width="col-12 col-md-4" required>
+        <select id="severity" name="severity" class="form-select {{ $invalid('severity') }}" required>
             <option value="">@lang('Select Severity')</option>
             @foreach (['critical' => 'Critical', 'major' => 'Major', 'minor' => 'Minor'] as $option => $optionLabel)
                 <option value="{{ $option }}" @selected((string) old('severity', $item?->severity ?? null) === (string) $option)>@lang($optionLabel)</option>

@@ -315,6 +315,9 @@
             {{-- ------------------------------------------------ sourcing & production (design 7.6) --}}
             @include('admin.sourcing.partials.order-sourcing', ['order' => $order, 'here' => $here])
 
+            {{-- ------------------------------------------------ QC & lab tests (design 7.7) --}}
+            @include('admin.quality.partials.order-qc', ['order' => $order, 'here' => $here])
+
             {{-- ------------------------------------------------ commission shares --}}
             @if ($agency)
                 <div class="col-12">

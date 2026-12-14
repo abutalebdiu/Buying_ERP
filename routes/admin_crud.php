@@ -102,3 +102,9 @@ Route::controller(\App\Http\Controllers\Admin\Sourcing\SourcingFlowController::c
     Route::post('comparativestatement/{statement}/make-po', 'makePo')->name('sourcing.makepo');
     Route::post('factorypo/{po}/stage', 'moveStage')->name('sourcing.postage');
 });
+Route::resource('inspection', \App\Http\Controllers\Admin\Quality\InspectionController::class);
+Route::resource('labtest', \App\Http\Controllers\Admin\Quality\LabTestController::class);
+Route::resource('capa', \App\Http\Controllers\Admin\Quality\CapaController::class);
+Route::resource('inspectiondefect', \App\Http\Controllers\Admin\Quality\InspectionDefectController::class);
+// QC step that is not a plain form (design 7.7): finish an inspection and work out pass or fail.
+Route::post('inspection/{inspection}/finish', [\App\Http\Controllers\Admin\Quality\QcFlowController::class, 'finish'])->name('quality.finishinspection');

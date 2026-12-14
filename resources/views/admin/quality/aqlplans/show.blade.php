@@ -15,10 +15,10 @@
                 </div>
                 <div class="d-flex gap-2">
                     <a href="{{ route('admin.aqlplan.index') }}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-list-ul"></i> @lang('AQL Plans')</a>
-                    @if (adminCan('admin.aqlplan.edit'))
+                    @if (adminCan('admin.aqlplan.edit') && ! $aqlplan->record_locked)
                         <a href="{{ route('admin.aqlplan.edit', $aqlplan->id) }}" class="btn btn-primary btn-sm"><i class="bi bi-pencil"></i> @lang('Edit')</a>
                     @endif
-                    @if (adminCan('admin.aqlplan.destroy'))
+                    @if (adminCan('admin.aqlplan.destroy') && ! $aqlplan->record_locked)
                         <a href="javascript:;" class="btn btn-outline-danger btn-sm"
                            onclick="return confirmDelete('{{ route('admin.aqlplan.destroy', $aqlplan->id) }}')"><i class="bi bi-trash"></i> @lang('Delete')</a>
                     @endif
@@ -35,16 +35,16 @@
                         <dd>{{ ['I' => 'General I', 'II' => 'General II', 'III' => 'General III', 'S-1' => 'Special S-1', 'S-2' => 'Special S-2', 'S-3' => 'Special S-3', 'S-4' => 'Special S-4'][$aqlplan->inspection_level] ?? $aqlplan->inspection_level }}</dd>
                     </div>
                     <div class="col-12 col-md-4">
-                        <dt>@lang('AQL Critical')</dt>
-                        <dd>{{ \App\Lib\ErpFormat::number($aqlplan->aql_critical, 4, 2) }}</dd>
+                        <dt>@lang('Critical AQL')</dt>
+                        <dd>{{ \App\Support\Qc::aqlLabel($aqlplan->aql_critical) }}</dd>
                     </div>
                     <div class="col-12 col-md-4">
-                        <dt>@lang('AQL Major')</dt>
-                        <dd>{{ \App\Lib\ErpFormat::number($aqlplan->aql_major, 4, 2) }}</dd>
+                        <dt>@lang('Major AQL')</dt>
+                        <dd>{{ \App\Support\Qc::aqlLabel($aqlplan->aql_major) }}</dd>
                     </div>
                     <div class="col-12 col-md-4">
-                        <dt>@lang('AQL Minor')</dt>
-                        <dd>{{ \App\Lib\ErpFormat::number($aqlplan->aql_minor, 4, 2) }}</dd>
+                        <dt>@lang('Minor AQL')</dt>
+                        <dd>{{ \App\Support\Qc::aqlLabel($aqlplan->aql_minor) }}</dd>
                     </div>
                     @isset($aqlplan->status)
                         <div class="col-12 col-md-4">
@@ -61,5 +61,7 @@
                     @if (method_exists($aqlplan, 'edituser') && $aqlplan->edit_id) @lang('by') {{ optional($aqlplan->edituser)->name }} @endif</span>
             </div>
         </div>
+
+        @include('admin.quality.partials.aql-preview', ['item' => $aqlplan])
     </div>
 @endsection
