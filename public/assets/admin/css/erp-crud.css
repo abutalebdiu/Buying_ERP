@@ -50,7 +50,8 @@
 .erp-thumb { width: 48px; height: 48px; object-fit: cover; padding: 2px; }
 .erp-thumb-lg { max-width: 220px; max-height: 160px; object-fit: contain; }
 
-/* Long names (a buyer's full company name) wrap inside their cell instead of pushing the table wider than the screen. */
+/* The second column is the record's code or number, kept on one line. Long names (a buyer's full company name) wrap inside their cell instead of pushing the table wider than the screen. */
 .erp-crud .table tbody td { white-space: normal; }
 .erp-crud .table tbody td:first-child,
+.erp-crud .table tbody td:nth-child(2),
 .erp-crud .table tbody td.text-end { white-space: nowrap; }

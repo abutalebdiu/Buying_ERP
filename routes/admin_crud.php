@@ -57,3 +57,11 @@ Route::resource('sample', \App\Http\Controllers\Admin\Sample\SampleController::c
 Route::resource('samplecomment', \App\Http\Controllers\Admin\Sample\SampleCommentController::class);
 Route::resource('labdip', \App\Http\Controllers\Admin\Sample\LabDipController::class);
 Route::resource('trimsapproval', \App\Http\Controllers\Admin\Sample\TrimsApprovalController::class);
+Route::resource('commissionrule', \App\Http\Controllers\Admin\Costing\CommissionRuleController::class);
+Route::resource('commissionagreement', \App\Http\Controllers\Admin\Costing\CommissionAgreementController::class);
+Route::resource('inquiryitem', \App\Http\Controllers\Admin\Costing\InquiryItemController::class);
+Route::resource('inquiry', \App\Http\Controllers\Admin\Costing\InquiryController::class);
+Route::resource('costsheetitem', \App\Http\Controllers\Admin\Costing\CostSheetItemController::class);
+Route::resource('costsheet', \App\Http\Controllers\Admin\Costing\CostSheetController::class);
+Route::post('costsheet/{costsheet}/revise', [\App\Http\Controllers\Admin\Costing\CostSheetRevisionController::class, 'store'])->name('costsheet.revise');
+Route::get('costsheet/revision/{revision}', [\App\Http\Controllers\Admin\Costing\CostSheetRevisionController::class, 'show'])->name('costsheetrevision.show');

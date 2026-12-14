@@ -115,9 +115,24 @@ return [
         ],
     ],
     'Costing' => [
-        'label' => 'Costing',
+        'label' => 'Costing & Commission',
         'icon' => 'bi bi-calculator',
         'items' => [
+            [
+                'route' => 'admin.costsheet.index',
+                'label' => 'Cost Sheets',
+                'icon' => 'bi bi-circle',
+            ],
+            [
+                'route' => 'admin.inquiry.index',
+                'label' => 'Inquiries',
+                'icon' => 'bi bi-circle',
+            ],
+            [
+                'route' => 'admin.commissionagreement.index',
+                'label' => 'Commission Agreements',
+                'icon' => 'bi bi-circle',
+            ],
             [
                 'route' => 'admin.costhead.index',
                 'label' => 'Cost Heads',
