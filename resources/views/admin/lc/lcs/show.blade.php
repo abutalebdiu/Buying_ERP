@@ -145,6 +145,7 @@
             'rows' => $related['lc_orders'] ?? collect(),
             'addQuery' => ['lc_id' => $lc->id],
             'locked' => (bool) (method_exists($lc, 'childLocked') ? $lc->childLocked('lc_orders') : $lc->children_locked),
+            'addable' => ! method_exists($lc, 'childAddable') || $lc->childAddable('lc_orders'),
             'columns' => [
                 'Order' => fn ($r) => $r->order ? ($r->order->oid ?: __('Order #') . $r->order_id) : '',
                 'Value on LC' => fn ($r) => \App\Lib\ErpFormat::number($r->value, 4, 2),
@@ -156,6 +157,7 @@
             'rows' => $related['lc_amendments'] ?? collect(),
             'addQuery' => ['lc_id' => $lc->id],
             'locked' => (bool) (method_exists($lc, 'childLocked') ? $lc->childLocked('lc_amendments') : $lc->children_locked),
+            'addable' => ! method_exists($lc, 'childAddable') || $lc->childAddable('lc_amendments'),
             'columns' => [
                 'Amendment No.' => fn ($r) => $r->amend_no,
                 'Amendment Date' => fn ($r) => optional($r->amended_on)->format('d M Y'),
@@ -171,6 +173,7 @@
             'rows' => $related['btb_lcs'] ?? collect(),
             'addQuery' => ['master_lc_id' => $lc->id],
             'locked' => (bool) (method_exists($lc, 'childLocked') ? $lc->childLocked('btb_lcs') : $lc->children_locked),
+            'addable' => ! method_exists($lc, 'childAddable') || $lc->childAddable('btb_lcs'),
             'columns' => [
                 'BTB LC No.' => fn ($r) => $r->btb_no,
                 'Sales Contract' => fn ($r) => optional($r->salesContract)->code,
@@ -189,6 +192,7 @@
             'rows' => $related['commercial_invoices'] ?? collect(),
             'addQuery' => ['lc_id' => $lc->id],
             'locked' => (bool) (method_exists($lc, 'childLocked') ? $lc->childLocked('commercial_invoices') : $lc->children_locked),
+            'addable' => ! method_exists($lc, 'childAddable') || $lc->childAddable('commercial_invoices'),
             'columns' => [
                 'Invoice No.' => fn ($r) => $r->code,
                 'Shipment' => fn ($r) => $r->shipment?->code,
@@ -206,6 +210,7 @@
             'rows' => $related['lc_document_submissions'] ?? collect(),
             'addQuery' => ['lc_id' => $lc->id],
             'locked' => (bool) (method_exists($lc, 'childLocked') ? $lc->childLocked('lc_document_submissions') : $lc->children_locked),
+            'addable' => ! method_exists($lc, 'childAddable') || $lc->childAddable('lc_document_submissions'),
             'columns' => [
                 'Ref.' => fn ($r) => $r->code,
                 'Commercial Invoice' => fn ($r) => $r->commercialInvoice?->code,
@@ -223,6 +228,7 @@
             'rows' => $related['export_loans'] ?? collect(),
             'addQuery' => ['lc_id' => $lc->id],
             'locked' => (bool) (method_exists($lc, 'childLocked') ? $lc->childLocked('export_loans') : $lc->children_locked),
+            'addable' => ! method_exists($lc, 'childAddable') || $lc->childAddable('export_loans'),
             'columns' => [
                 'Loan Ref.' => fn ($r) => $r->code,
                 'Bank Limit' => fn ($r) => collect([$r->bankFacility?->bank_name, strtoupper((string) $r->bankFacility?->facility_type)])->filter()->implode(' - '),

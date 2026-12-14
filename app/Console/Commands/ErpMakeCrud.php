@@ -517,6 +517,8 @@ class ErpMakeCrud extends GeneratorCommand
                 . "            'addQuery' => ['{$fk}' => {$var}->id],\n"
                 // A parent may lock each child list on its own (childLocked), or all of them (children_locked).
                 . "            'locked' => (bool) (method_exists({$var}, 'childLocked') ? {$var}->childLocked('{$child}') : {$var}->children_locked),\n"
+                // A parent may also stop new rows in one list while keeping the saved ones editable (childAddable).
+                . "            'addable' => ! method_exists({$var}, 'childAddable') || {$var}->childAddable('{$child}'),\n"
                 . "            'columns' => [\n" . implode("\n", $cols) . "\n            ],\n"
                 . '        ])';
         }

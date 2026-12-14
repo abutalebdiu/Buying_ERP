@@ -81,6 +81,7 @@
             'rows' => $related['export_loans'] ?? collect(),
             'addQuery' => ['bank_facility_id' => $bankfacility->id],
             'locked' => (bool) (method_exists($bankfacility, 'childLocked') ? $bankfacility->childLocked('export_loans') : $bankfacility->children_locked),
+            'addable' => ! method_exists($bankfacility, 'childAddable') || $bankfacility->childAddable('export_loans'),
             'columns' => [
                 'Loan Ref.' => fn ($r) => $r->code,
                 'Export LC' => fn ($r) => $r->lc?->lc_no,

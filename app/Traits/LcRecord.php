@@ -164,4 +164,17 @@ trait LcRecord
     {
         return Lc::state((object) $this->getAttributes());
     }
+
+    /**
+     * On our own LC, new back-to-back LCs and packing credit need the bonded exporter setting (Bangladesh Bank,
+     * D08). While it is off the lists take no new rows; the saved ones stay editable.
+     */
+    public function childAddable(string $table): bool
+    {
+        if ($this->getTable() === 'lcs' && in_array($table, ['btb_lcs', 'export_loans'], true)) {
+            return ! $this->is_own || \App\Support\Lc::bondedExporter();
+        }
+
+        return true;
+    }
 }

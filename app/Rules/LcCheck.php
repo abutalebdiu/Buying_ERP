@@ -62,6 +62,28 @@ class LcCheck implements ValidationRule
         return [null, null, null];
     }
 
+    /**
+     * True when this is an edit of a saved row whose given columns are unchanged. Turning the bonded exporter
+     * setting off stops new BTB LCs and loans; the ones already recorded stay editable (remarks, dates, bills).
+     */
+    private function sameRow(string $table, array $cols): bool
+    {
+        if (! $this->id) {
+            return false;
+        }
+        $row = DB::table($table)->where('id', $this->id)->first();
+        if (! $row) {
+            return false;
+        }
+        foreach ($cols as $c) {
+            if (array_key_exists($c, $this->in) && (string) ($row->{$c} ?? '') !== (string) ($this->in[$c] ?? '')) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
     public function validate(string $attribute, mixed $value, Closure $fail): void
     {
         $method = 'check' . str_replace('_', '', ucwords($this->check, '_'));
@@ -202,6 +224,9 @@ class LcCheck implements ValidationRule
     private function checkBtbBase($value, Closure $fail): void
     {
         [$lc, $own] = $this->base();
+        if ($this->sameRow('btb_lcs', ['master_lc_id', 'sales_contract_id'])) {
+            return; // an existing BTB LC on the same LC or contract keeps its place; the setting governs new ones
+        }
         if ($own === true && ! Lc::bondedExporter()) {
             $fail(__('The company is not set up as a bonded exporter, so it cannot open a back-to-back LC on its own LC or contract. Record the factory\'s BTB LC against the factory\'s LC instead, or turn on "Bonded exporter" in LC Desk settings once the licence and bank limit are in place.'));
         } elseif ($lc && Lc::state($lc)[0] === 'expired') {
@@ -352,7 +377,7 @@ class LcCheck implements ValidationRule
         if (! $f) {
             return;
         }
-        if (! Lc::bondedExporter()) {
+        if (! Lc::bondedExporter() && ! $this->sameRow('export_loans', ['bank_facility_id', 'lc_id', 'sales_contract_id'])) {
             $fail(__('The company is not set up as a bonded exporter, so packing credit and EDF loans are not taken in its books. Turn on "Bonded exporter" in LC Desk settings once the bank has sanctioned the limit.'));
         } elseif (! in_array($f->facility_type, Lc::LOAN_FACILITIES, true)) {
             $fail(__('Pick a packing credit or EDF limit; this one is :t.', ['t' => Lc::label(Lc::FACILITY_TYPES, $f->facility_type)]));

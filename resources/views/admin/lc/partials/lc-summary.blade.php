@@ -19,6 +19,8 @@
     $loans = Lc::loansOnLc($item->id);
     [$state, $stateLabel, $stateDetail] = Lc::state($item);
     $own = (bool) $item->is_own;
+    $bonded = Lc::bondedExporter();
+    $btbPct = rtrim(rtrim(number_format(Lc::btbMaxPct(), 2), '0'), '.');
     $d = fn ($v) => $v ? Carbon::parse($v)->format('d M Y') : '-';
     $pct = fn ($a, $b) => $b > 0 ? min(100, round($a / $b * 100)) : 0;
     $open = ! in_array($state, ['expired', 'drawn'], true);
@@ -26,7 +28,9 @@
         ['LC Amount', $code . ' ' . Export::money($t['amount']), $t['amend_no'] ? __('After amendment :n', ['n' => $t['amend_no']]) : __('Up to :l with :p% tolerance', ['l' => Export::money($limit), 'p' => rtrim(rtrim(number_format((float) $item->tolerance_pct, 2), '0'), '.')]), 'bi-bank', 'primary'],
         ['Orders on LC', $code . ' ' . Export::money($orders), __(':p% of the limit', ['p' => $pct($orders, $limit)]), 'bi-bag-check', $orders > $limit ? 'danger' : 'info'],
         ['Drawn (to Bank)', $code . ' ' . Export::money($drawn), __(':v left to draw', ['v' => Export::money(max(0, $limit - $drawn))]), 'bi-send-check', $drawn > 0 ? 'success' : 'secondary'],
-        ['BTB LCs', 'BDT ' . Export::money($btbUsed), __('of BDT :m allowed (:p% of net FOB)', ['m' => Export::money($btbMax), 'p' => rtrim(rtrim(number_format(Lc::btbMaxPct(), 2), '0'), '.')]), 'bi-arrow-left-right', $btbUsed > $btbMax ? 'danger' : 'warning'],
+        ($own && ! $bonded)
+            ? ['BTB LCs', 'BDT ' . Export::money($btbUsed), __('Bonded exporter is off: no new BTB LC on this LC. When on, BDT :m (:p% of net FOB).', ['m' => Export::money($btbMax), 'p' => $btbPct]), 'bi-arrow-left-right', 'secondary']
+            : ['BTB LCs', 'BDT ' . Export::money($btbUsed), __('of BDT :m allowed (:p% of net FOB)', ['m' => Export::money($btbMax), 'p' => $btbPct]), 'bi-arrow-left-right', $btbUsed > $btbMax ? 'danger' : 'warning'],
     ];
 @endphp
 
@@ -87,11 +91,18 @@
                 <div class="col-6 col-md">
                     <div class="text-muted">@lang('Packing Credit')</div>
                     <div class="fw-semibold">BDT {{ Export::money($loans) }}</div>
-                    <div class="text-muted">{{ Lc::bondedExporter() ? __('Against this LC') : __('Off: not a bonded exporter') }}</div>
+                    <div class="text-muted">{{ $bonded ? __('Against this LC') : __('Off: not a bonded exporter') }}</div>
                 </div>
             @endif
         </div>
         @include('admin.commercial.partials.cards')
+        @if ($own && ! $bonded)
+            <div class="alert alert-light border small mt-3 mb-0"><i class="bi bi-info-circle"></i>
+                @lang('Bonded exporter is off in LC Desk, so no new BTB LC or packing credit is taken on this LC. Ones already recorded stay. Turn it on in LC Desk > Banking Rules if the company has a bonded warehouse licence.')
+                <div class="text-muted mt-1">বন্ডেড এক্সপোর্টার সেটিং বন্ধ: এই LC-তে নতুন BTB LC বা প্যাকিং ক্রেডিট নেওয়া যাবে না। বন্ডেড ওয়্যারহাউস লাইসেন্স থাকলে LC Desk-এর Banking Rules থেকে চালু করুন।</div>
+                @if (adminCan('admin.lc.desk'))<a href="{{ route('admin.lc.desk') }}#banking-rules" class="d-inline-block mt-1">@lang('Open Banking Rules')</a>@endif
+            </div>
+        @endif
         @unless ($own)
             <div class="alert alert-light border small mt-3 mb-0"><i class="bi bi-info-circle"></i>
                 @lang('This LC is the factory\'s. It is kept here to follow shipments, documents and the factory\'s BTB LCs; nothing on it goes to our books.')</div>

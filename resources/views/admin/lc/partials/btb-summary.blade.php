@@ -30,7 +30,11 @@
             <span class="erp-icon erp-icon-sm"><i class="bi bi-arrow-left-right"></i></span>
             <h6 class="erp-title mb-0">@lang('BTB Position')</h6>
             @if ($own)
-                <span class="badge bg-primary">@lang('Ours · bonded exporter')</span>
+                @if (Lc::bondedExporter())
+                    <span class="badge bg-primary">@lang('Ours · bonded exporter')</span>
+                @else
+                    <span class="badge bg-secondary">@lang('Ours · bonded exporter now off: no new BTB')</span>
+                @endif
             @else
                 <span class="badge bg-light text-dark border">@lang('Factory\'s BTB · tracking only')</span>
             @endif

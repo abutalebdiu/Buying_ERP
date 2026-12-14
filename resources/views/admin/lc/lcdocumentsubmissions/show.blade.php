@@ -85,6 +85,7 @@
             'rows' => $related['discrepancies'] ?? collect(),
             'addQuery' => ['lc_document_submission_id' => $lcdocumentsubmission->id],
             'locked' => (bool) (method_exists($lcdocumentsubmission, 'childLocked') ? $lcdocumentsubmission->childLocked('discrepancies') : $lcdocumentsubmission->children_locked),
+            'addable' => ! method_exists($lcdocumentsubmission, 'childAddable') || $lcdocumentsubmission->childAddable('discrepancies'),
             'columns' => [
                 'Discrepancy' => fn ($r) => __(\App\Support\Lc::DISCREPANCY_KINDS[$r->kind] ?? (string) $r->kind),
                 'Found by System' => fn ($r) => $r->is_auto ? __('Yes') : __('No'),

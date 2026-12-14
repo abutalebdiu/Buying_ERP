@@ -4,12 +4,14 @@
     Expects: title, route (resource name), rows, columns [label => fn ($row) => value],
     addQuery (fields to preselect on the add form), optional icon, optional rowActions (fn ($row) => html
     built by our own code, never from user input) for extra buttons such as Verify,
-    optional locked (true: the parent is fixed, e.g. an issued factory PO, so no Add / Edit / Delete).
+    optional locked (true: the parent is fixed, e.g. an issued factory PO, so no Add / Edit / Delete),
+    optional addable (false: no Add, while saved rows keep Edit / Delete).
 --}}
 @php
     $here = '/' . ltrim(request()->path(), '/');
     $back = ['return_to' => $here];
     $locked = (bool) ($locked ?? false);
+    $addable = (bool) ($addable ?? true);
 @endphp
 <div class="card mt-3">
     <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
@@ -17,7 +19,7 @@
             <span class="erp-icon erp-icon-sm"><i class="{{ $icon ?? 'bi bi-collection' }}"></i></span>
             <h6 class="erp-title mb-0">@lang($title) <span class="badge bg-light text-dark ms-1">{{ $rows->count() }}</span></h6>
         </div>
-        @if (! $locked && Route::has("admin.$route.create") && adminCan("admin.$route.create"))
+        @if (! $locked && $addable && Route::has("admin.$route.create") && adminCan("admin.$route.create"))
             <a href="{{ route("admin.$route.create", array_merge($addQuery ?? [], $back)) }}" class="btn btn-primary btn-sm">
                 <i class="bi bi-plus-lg"></i> @lang('Add')
             </a>

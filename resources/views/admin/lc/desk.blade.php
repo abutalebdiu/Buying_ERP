@@ -144,6 +144,7 @@
                         <div>
                             <h5 class="erp-title">@lang('Bank Limits & Packing Credit')</h5>
                             <div class="erp-sub">{{ __('Packing credit outstanding BDT :a', ['a' => Export::money($totals->pc)]) }}@if ($totals->pc_late) · <span class="text-danger">{{ __(':n past due', ['n' => $totals->pc_late]) }}</span>@endif</div>
+                            @unless ($settings['lc.bonded_exporter'])<div class="erp-sub text-muted">@lang('Bonded exporter is off: no new packing credit or EDF.')</div>@endunless
                         </div>
                     </div>
                     <div class="card-body">
@@ -163,11 +164,13 @@
                     </div>
                 </div>
 
-                <div class="card mt-3">
+                <div class="card mt-3" id="banking-rules">
                     <div class="card-header d-flex align-items-center gap-3">
                         <span class="erp-icon"><i class="bi bi-sliders"></i></span>
                         <div>
-                            <h5 class="erp-title">@lang('Banking Rules')</h5>
+                            <h5 class="erp-title">@lang('Banking Rules')
+                                @if ($settings['lc.bonded_exporter'])<span class="badge bg-success ms-1">@lang('Bonded exporter: On')</span>@else<span class="badge bg-secondary ms-1">@lang('Bonded exporter: Off')</span>@endif
+                            </h5>
                             <div class="erp-sub">@lang('What the LC forms check. Agree the BTB limit with your bank.')</div>
                         </div>
                     </div>
@@ -182,7 +185,8 @@
                                             <input type="hidden" name="{{ $field }}" value="0">
                                             <input class="form-check-input" type="checkbox" role="switch" id="{{ $field }}" name="{{ $field }}" value="1" @checked(old($field, $settings[$key]))>
                                             <label class="form-check-label" for="{{ $field }}">{{ __($label) }}</label>
-                                            <div class="form-text">@lang('Bangladesh Bank allows back-to-back LCs only for bonded export-oriented units. Off: the factory\'s BTB LCs are tracked only (D08).')</div>
+                                            <div class="form-text">@lang('On: the company has a bonded warehouse licence, so BTB LCs and packing credit/EDF can be taken on our own LCs and contracts, within the limits below. Off: only the factory\'s BTB LCs are tracked (D08); records already made stay.')</div>
+                                            <div class="form-text">চালু: কোম্পানির বন্ডেড ওয়্যারহাউস লাইসেন্স আছে, নিজের LC বা কন্ট্রাক্টে BTB LC আর প্যাকিং ক্রেডিট/EDF নেওয়া যাবে। বন্ধ: শুধু ফ্যাক্টরির BTB LC ট্র্যাক হবে; আগের রেকর্ড থাকবে।</div>
                                         </div>
                                     @else
                                         <div class="mb-2">

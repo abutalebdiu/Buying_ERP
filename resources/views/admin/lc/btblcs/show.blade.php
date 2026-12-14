@@ -101,6 +101,7 @@
             'rows' => $related['btb_acceptances'] ?? collect(),
             'addQuery' => ['btb_lc_id' => $btblc->id],
             'locked' => (bool) (method_exists($btblc, 'childLocked') ? $btblc->childLocked('btb_acceptances') : $btblc->children_locked),
+            'addable' => ! method_exists($btblc, 'childAddable') || $btblc->childAddable('btb_acceptances'),
             'columns' => [
                 'Supplier Bill No.' => fn ($r) => $r->bill_no,
                 'Documents Received' => fn ($r) => optional($r->docs_received_on)->format('d M Y'),
