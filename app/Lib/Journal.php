@@ -187,6 +187,13 @@ class Journal
             'party_type' => $line->party_type,
             'party_id'   => $line->party_id,
             'note'       => $line->note,
+            // A foreign-currency line reverses in its own currency too, so revaluation still adds up.
+            'currency_id'   => $line->currency_id,
+            'fc_debit'      => (float) $line->fc_credit,
+            'fc_credit'     => (float) $line->fc_debit,
+            'exchange_rate' => $line->exchange_rate,
+            'order_id'      => $line->order_id,
+            'cost_center_id' => $line->cost_center_id,
         ])->all();
 
         $reversal = self::write(new JournalEntry(), [
@@ -290,7 +297,7 @@ class Journal
                 'party_id'          => $line['party_id'],
                 'note'              => $line['note'],
                 'sort'              => $sort,
-            ]);
+            ] + self::extras($line));
         }
 
         return $entry->load('lines');
@@ -322,7 +329,11 @@ class Journal
                 || abs((float) $was->debit - $line['debit']) > self::TOLERANCE
                 || abs((float) $was->credit - $line['credit']) > self::TOLERANCE
                 || (string) $was->party_type !== (string) $line['party_type']
-                || (int) $was->party_id !== (int) $line['party_id']) {
+                || (int) $was->party_id !== (int) $line['party_id']
+                || (int) $was->currency_id !== (int) ($line['currency_id'] ?? 0)
+                || abs((float) $was->fc_debit - (float) ($line['fc_debit'] ?? 0)) > self::TOLERANCE
+                || abs((float) $was->fc_credit - (float) ($line['fc_credit'] ?? 0)) > self::TOLERANCE
+                || (int) $was->order_id !== (int) ($line['order_id'] ?? 0)) {
                 return false;
             }
         }
@@ -382,10 +393,36 @@ class Journal
                 'party_type' => $line['party_type'] ?? ($party[0] ?? null),
                 'party_id'   => $line['party_id'] ?? ($party[1] ?? null),
                 'note'       => $line['note'] ?? null,
-            ];
+            ] + self::extras($line);
         }
 
         return array_values($out);
+    }
+
+    /**
+     * The optional parts of a line: its foreign currency (design 7.13, D06), the order and the cost centre.
+     * Only what was given is written, so older callers post exactly as before. A line whose sides were swapped
+     * above (a negative amount) swaps its foreign amounts the same way.
+     */
+    private static function extras(array $line): array
+    {
+        $out = [];
+        if (! empty($line['currency_id'])) {
+            $fcDebit = round((float) ($line['fc_debit'] ?? 0), 4);
+            $fcCredit = round((float) ($line['fc_credit'] ?? 0), 4);
+            if ($fcDebit < 0 || $fcCredit < 0) {
+                [$fcDebit, $fcCredit] = [abs($fcCredit), abs($fcDebit)];
+            }
+            $out += ['currency_id' => (int) $line['currency_id'], 'fc_debit' => $fcDebit, 'fc_credit' => $fcCredit,
+                'exchange_rate' => (float) ($line['exchange_rate'] ?? 1) ?: 1];
+        }
+        foreach (['order_id', 'cost_center_id'] as $key) {
+            if (! empty($line[$key])) {
+                $out[$key] = (int) $line[$key];
+            }
+        }
+
+        return $out;
     }
 
     /**

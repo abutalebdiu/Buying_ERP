@@ -287,7 +287,7 @@ class ChartOfAccounts
             }
 
             // Its own leaf under Cash & Bank, carrying its opening balance.
-            $code = (string) (((int) LedgerAccount::where('parent_id', $parent)->max('code') ?: (int) self::BANK_PARENT) + 1);
+            $code = self::nextBankCode($parent);
 
             $leaf = LedgerAccount::create([
                 'code'            => $code,
@@ -306,6 +306,27 @@ class ChartOfAccounts
         }
 
         return $linked;
+    }
+
+    /**
+     * The next free code under Cash & Bank. Codes 1111 to 1119 come first; the tenth bank account would take 1120,
+     * which is Accounts Receivable, so from then on six-digit codes 111001, 111002 ... are used.
+     */
+    private static function nextBankCode(int $parent): string
+    {
+        $base = (int) self::BANK_PARENT;
+        $short = LedgerAccount::where('parent_id', $parent)->whereRaw('char_length(code) = ?', [strlen((string) $base)])->max('code');
+        $next = ((int) $short ?: $base) + 1;
+        if ($next < $base + 10 && ! LedgerAccount::where('code', (string) $next)->exists()) {
+            return (string) $next;
+        }
+        $long = LedgerAccount::where('code', 'like', $base.'%')->whereRaw('char_length(code) = ?', [strlen((string) $base) + 2])->max('code');
+        $next = ((int) $long ?: $base * 100) + 1;
+        while (LedgerAccount::where('code', (string) $next)->exists()) {
+            $next++;
+        }
+
+        return (string) $next;
     }
 
     /** The id behind a code, for the journal engine. */

@@ -202,7 +202,9 @@ class DocumentJournal
      */
     public static function orderInvoice(Order $order): array
     {
-        if (self::isDeleted($order)) {
+        // Finance setting finance.order_sales: export orders earn through commercial invoices and commission
+        // (App\Support\Posting), so by default an order itself posts no sales (design 7.13, D04).
+        if (self::isDeleted($order) || ! \App\Support\Finance::ordersPostSales()) {
             return self::nothing();
         }
 
@@ -225,7 +227,7 @@ class DocumentJournal
     /** The goods leaving stock, at the cost fixed when the sale was made. */
     public static function orderCost(Order $order): array
     {
-        if (self::isDeleted($order)) {
+        if (self::isDeleted($order) || ! \App\Support\Finance::ordersPostSales()) {
             return self::nothing();
         }
 

@@ -62,7 +62,8 @@ class ProfitLoss
         $dated   = fn ($query, string $column = 'date') => $query->whereDate($column, '>=', $from)->whereDate($column, '<=', $to);
         $live    = fn ($query, string $table) => $query->where(fn ($q) => $q->whereNull("$table.status")->orWhere("$table.status", '!=', 'Deleted'));
 
-        $orders = $live($dated(Order::query()), 'orders')->with('orderdetail.product.category', 'orderdetail.product.brand')->get();
+        // Same rule as DocumentJournal::orderInvoice(): with finance.order_sales on "export" an order posts no sales.
+        $orders = $live($dated(Order::query()), 'orders')->when(! \App\Support\Finance::ordersPostSales(), fn ($q) => $q->whereRaw('1 = 0'))->with('orderdetail.product.category', 'orderdetail.product.brand')->get();
         $returns = OrderReturn::query()->whereBetween('created_at', $created)
             ->with('orderreturndetail.product.category', 'orderreturndetail.product.brand')->get();
 
@@ -209,6 +210,15 @@ class ProfitLoss
             'Stock Valuation Variance'        => -$variance,
             'Interest on Borrowed Money'      => $interest(CustomerLoan::query()) + $interest(OfficialLoan::query()),
         ];
+        // Export, commission, claims, freight and exchange differences post through App\Support\Posting; they come
+        // from the journal itself (sources "erp.*"), so this report and the ledger can never read them differently.
+        foreach (\App\Support\Finance::exportProfitLines($from, $to) as [$kind, $label, $amount]) {
+            if ($kind === 'income') {
+                $income[$label] = self::money(($income[$label] ?? 0) + $amount);
+            } else {
+                $expenses[$label] = ($expenses[$label] ?? 0) + $amount;
+            }
+        }
         $expenses = self::lines($expenses);
 
         $incomeTotal  = self::money(array_sum($income));

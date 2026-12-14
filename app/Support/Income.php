@@ -43,6 +43,7 @@ class Income
         'margin' => 'BTB margin',
         'factory' => 'Paid to the factory',
         'commission' => 'Our commission',
+        'ait' => 'AIT deducted at source',
         'fx' => 'Exchange difference',
         'own' => 'Our account (balance)',
     ];

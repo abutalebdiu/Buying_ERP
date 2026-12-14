@@ -113,7 +113,10 @@ class ErpMakeCrud extends GeneratorCommand
 
         foreach (Schema::getIndexes($this->table) as $index) {
             if ($index['unique'] && ! $index['primary']) {
-                $this->uniqueIndexes[] = $index['columns'];
+                // A table whose model clears a deleted duplicate before saving (crud.unique_clears_deleted) lets a
+                // deleted row be made again, so its index is checked against live rows only.
+                $this->uniqueIndexes[] = in_array($this->table, config('crud.unique_clears_deleted', []), true)
+                    ? $index['columns'] + ['soft' => true] : $index['columns'];
             }
         }
         // Keys the table has no index for but the business still treats as one (BOM version within a style).

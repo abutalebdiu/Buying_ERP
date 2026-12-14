@@ -58,7 +58,7 @@ return [
         'Sample' => 'Product & Sample',
         'Costing' => 'Costing & Commission',
         'Quality' => 'QC & Compliance',
-        'Finance' => 'Finance Setup',
+        'Finance' => 'Finance & Accounting',
     ],
 
     // Icon per module in the sidebar (Bootstrap Icons). Used by erp:make-crud.
@@ -88,6 +88,13 @@ return [
     | the form even when the table allows null.
     */
     'required_columns' => [
+        // Finance & accounting (design 7.13).
+        'posting_rules.event', 'posting_rules.business_model', 'posting_rules.money_path',
+        'period_locks.financial_year_id', 'period_locks.month',
+        'fx_revaluations.revalued_on', 'fx_revaluations.currency_id', 'fx_revaluations.ledger_account_id', 'fx_revaluations.rate',
+        'tax_rates.tax_type', 'tax_rates.effective_from',
+        'post_costings.order_id', 'post_costings.cost_head_id', 'post_costings.planned', 'post_costings.currency_id', 'post_costings.exchange_rate',
+        'bank_statement_lines.bank_reconciliation_id', 'bank_statement_lines.line_on', 'bank_statement_lines.description',
         // Commission income, export money & claims (design 7.12).
         'commission_invoices.payer_id', 'commission_invoices.order_id', 'commission_invoices.shipment_id', 'commission_invoices.invoice_on',
         'commission_receipts.payer_id', 'commission_receipts.account_id', 'commission_receipts.received_on', 'commission_receipts.currency_id',
@@ -194,6 +201,10 @@ return [
         'buyer_claims.agreed_amount', 'buyer_claims.factory_share', 'buyer_claims.own_share'],
 
     'form_exclude' => [
+        // Finance: who locked a month and when, a revaluation's balances and result, and BDT values come from the system.
+        'period_locks.locked_at', 'period_locks.locked_by', 'fx_revaluations.gain_loss', 'fx_revaluations.journal_entry_id',
+        'fx_revaluations.fc_balance', 'fx_revaluations.book_balance', 'fx_revaluations.revalued_balance', 'post_costings.base_amount',
+        'bank_statement_lines.journal_line_id',
         // Commission income, export money & claims: numbers, currencies and rates of the order or invoice, totals,
         // BDT values, links and what is received come from the system (App\Traits\IncomeRecord).
         'commission_invoices.code', 'commission_invoices.commission_agreement_id', 'commission_invoices.currency_id', 'commission_invoices.exchange_rate',
@@ -303,6 +314,10 @@ return [
     | A dropdown label built with SQL from more than one table: table => expression.
     */
     'label_sql' => [
+        // Finance: a ledger by its code and name; a reconciliation by its account and statement date.
+        'ledger_accounts' => "concat(code, ' ', name)",
+        'bank_reconciliations' => "concat(ifnull((select title from accounts where accounts.id = bank_reconciliations.account_id), ''), ' - ', date_format(statement_date, '%d %b %Y'))",
+        'journal_lines' => "concat((select entry_no from journal_entries where journal_entries.id = journal_lines.journal_entry_id), ' ', if(debit > 0, concat('Dr ', debit), concat('Cr ', credit)))",
         // Commission income, export money & claims: each record by its number and party or invoice.
         'commission_invoices' => "concat(code, ifnull(concat(' - ', (select code from users where users.id = commission_invoices.payer_id)), ''))",
         'commission_receipts' => "concat(code, ifnull(concat(' - ', (select code from users where users.id = commission_receipts.payer_id)), ''))",
@@ -357,6 +372,10 @@ return [
     | "any" applies to every table. Parties live in users, told apart by type.
     */
     'fk_filters' => [
+        // Finance: only ledgers that take postings; a revaluation only on an asset or liability.
+        'posting_rules' => ['debit_ledger_id' => ['is_group' => [0]], 'credit_ledger_id' => ['is_group' => [0]]],
+        'fx_revaluations' => ['ledger_account_id' => ['is_group' => [0], 'type' => ['Asset', 'Liability']]],
+        'tax_rates' => ['ledger_account_id' => ['is_group' => [0]]],
         // Commission is paid by a buyer or a factory; notes go to them too.
         'commission_invoices' => ['payer_id' => ['type' => ['buyer', 'customer', 'factory']]],
         'commission_receipts' => ['payer_id' => ['type' => ['buyer', 'customer', 'factory']]],
@@ -414,6 +433,12 @@ return [
     | The columns a list (and a child table on a show page) shows, in order, for tables too wide to show whole.
     */
     'list_columns' => [
+        'posting_rules' => ['event', 'business_model', 'money_path', 'debit_ledger_id', 'credit_ledger_id', 'is_active'],
+        'period_locks' => ['financial_year_id', 'month', 'locked_at', 'locked_by', 'remarks'],
+        'fx_revaluations' => ['revalued_on', 'currency_id', 'ledger_account_id', 'rate', 'fc_balance', 'book_balance', 'revalued_balance', 'gain_loss'],
+        'tax_rates' => ['tax_type', 'name', 'rate', 'effective_from', 'effective_to', 'ledger_account_id'],
+        'post_costings' => ['order_id', 'cost_head_id', 'currency_id', 'planned', 'actual', 'base_amount'],
+        'bank_statement_lines' => ['bank_reconciliation_id', 'line_on', 'description', 'debit', 'credit', 'journal_line_id'],
         'commission_invoices' => ['code', 'payer_id', 'order_id', 'shipment_id', 'invoice_on', 'currency_id', 'amount', 'received_amount', 'due_on'],
         'commission_receipts' => ['code', 'payer_id', 'received_on', 'currency_id', 'amount', 'bank_charges', 'account_id', 'bank_ref'],
         'commission_receipt_allocations' => ['commission_receipt_id', 'commission_invoice_id', 'amount'],
@@ -493,7 +518,14 @@ return [
     /*
     | Unique checks with no database index: table => [[columns, the one the user types last at the end]].
     */
+    // Tables whose model (App\\Traits\\FinanceRecord) clears a deleted row with the same key before saving, so a
+    // deleted rule, month lock or cost head can be made again: their unique index is checked against live rows.
+    'unique_clears_deleted' => ['posting_rules', 'period_locks', 'post_costings'],
+
     'unique_rules' => [
+        'posting_rules' => [['event', 'business_model', 'money_path']],
+        'period_locks' => [['financial_year_id', 'month']],
+        'post_costings' => [['order_id', 'cost_head_id']],
         'commission_receipt_allocations' => [['commission_receipt_id', 'commission_invoice_id']],
         'bill_submissions' => [['commercial_invoice_id']],
         'realizations' => [['prc_no']],
@@ -526,6 +558,35 @@ return [
     | Rules a column type cannot say: table => [column => [rule ...]]. "php:" writes the rule as code.
     */
     'extra_rules' => [
+        // Finance & accounting (design 7.13): rules, month locks, revaluation (IAS 21), tax rates, post costing, statements.
+        'posting_rules' => [
+            'debit_ledger_id' => ['php:new \\App\\Rules\\FinanceCheck("rule_debit", $this->all(), $id)'],
+            'credit_ledger_id' => ['php:new \\App\\Rules\\FinanceCheck("rule_credit", $this->all(), $id)'],
+            'money_path' => ['php:new \\App\\Rules\\FinanceCheck("rule_path", $this->all(), $id)'],
+        ],
+        'period_locks' => [
+            'financial_year_id' => ['php:new \\App\\Rules\\FinanceCheck("lock_year", $this->all(), $id)'],
+            'month' => ['php:new \\App\\Rules\\FinanceCheck("lock_month", $this->all(), $id)'],
+            'remarks' => ['min:5'],
+        ],
+        'fx_revaluations' => [
+            'revalued_on' => ['before_or_equal:today', 'php:new \\App\\Rules\\FinanceCheck("fxr_date", $this->all(), $id)'],
+            'currency_id' => ['php:new \\App\\Rules\\FinanceCheck("fxr_currency", $this->all(), $id)'],
+            'ledger_account_id' => ['php:new \\App\\Rules\\FinanceCheck("fxr_ledger", $this->all(), $id)'],
+        ],
+        'tax_rates' => [
+            'ledger_account_id' => ['php:new \\App\\Rules\\FinanceCheck("tax_ledger", $this->all(), $id)'],
+            'effective_from' => ['php:new \\App\\Rules\\FinanceCheck("tax_period", $this->all(), $id)'],
+        ],
+        'post_costings' => [
+            'order_id' => ['php:new \\App\\Rules\\FinanceCheck("pc_order", $this->all(), $id)'],
+            'exchange_rate' => ['php:new \\App\\Rules\\BaseCurrencyRate($this->input("currency_id"))'],
+        ],
+        'bank_statement_lines' => [
+            'bank_reconciliation_id' => ['php:new \\App\\Rules\\FinanceCheck("stmt_reconciliation", $this->all(), $id)'],
+            'line_on' => ['php:new \\App\\Rules\\FinanceCheck("stmt_date", $this->all(), $id)'],
+            'debit' => ['php:new \\App\\Rules\\FinanceCheck("stmt_amount", $this->all(), $id)'],
+        ],
         // Commission income, export money & claims (design 7.12, D03 to D05).
         'commission_invoices' => [
             'order_id' => ['php:new \\App\\Rules\\IncomeCheck("ci_order", $this->all(), $id)'],
@@ -574,6 +635,8 @@ return [
             'amount' => ['php:new \\App\\Rules\\IncomeCheck("fp_amount", $this->all(), $id)'],
             'paid_amount' => ['php:new \\App\\Rules\\IncomeCheck("fp_paid", $this->all(), $id)'],
             'paid_on' => ['php:\\Illuminate\\Validation\\Rule::requiredIf(fn () => (float) $this->input("paid_amount") > 0)', 'before_or_equal:today'],
+            // Paid outside export money: the bank account it left (design 7.13).
+            'account_id' => ['php:\\Illuminate\\Validation\\Rule::requiredIf(fn () => (float) $this->input("paid_amount") > 0)', 'php:new \\App\\Rules\\FinanceCheck("pay_account", $this->all(), $id)'],
         ],
         'buyer_claims' => [
             'order_id' => ['php:new \\App\\Rules\\IncomeCheck("cl_order", $this->all(), $id)'],
@@ -593,6 +656,7 @@ return [
             'factory_id' => ['php:new \\App\\Rules\\IncomeCheck("rec_factory", $this->all(), $id)'],
             'amount' => ['php:new \\App\\Rules\\IncomeCheck("rec_amount", $this->all(), $id)'],
             'recovered_on' => ['before_or_equal:today', 'php:new \\App\\Rules\\IncomeCheck("rec_date", $this->all(), $id)'],
+            'account_id' => ['php:\\Illuminate\\Validation\\Rule::requiredIf(fn () => $this->input("method") === "cash")', 'php:new \\App\\Rules\\FinanceCheck("pay_account", $this->all(), $id)'],
         ],
         'credit_debit_notes' => [
             'party_id' => ['php:new \\App\\Rules\\IncomeCheck("note_party", $this->all(), $id)'],
@@ -711,6 +775,8 @@ return [
             'bill_on' => ['before_or_equal:today'],
             'exchange_rate' => ['php:new \App\Rules\BaseCurrencyRate($this->input("currency_id"))'],
             'paid_amount' => ['lte:amount'],
+            'paid_on' => ['php:\\Illuminate\\Validation\\Rule::requiredIf(fn () => (float) $this->input("paid_amount") > 0)', 'before_or_equal:today', 'after_or_equal:bill_on'],
+            'account_id' => ['php:\\Illuminate\\Validation\\Rule::requiredIf(fn () => (float) $this->input("paid_amount") > 0)', 'php:new \\App\\Rules\\FinanceCheck("pay_account", $this->all(), $id)'],
         ],
         // Export (design 7.9, D07): a shipment carries no more than its orders allow, its papers stay inside
         // what it carries, an EXP carries the whole final invoice, and nothing changes once the goods have left.
@@ -935,6 +1001,26 @@ return [
     | Field names where the column name reads badly: table => [column => title].
     */
     'titles' => [
+        'posting_rules' => [
+            'event' => 'Event', 'business_model' => 'Business Model', 'money_path' => 'Money Path',
+            'debit_ledger_id' => 'Debit Ledger (blank: from the record)', 'credit_ledger_id' => 'Credit Ledger (blank: from the record)',
+            'description' => 'Description', 'is_active' => 'Rule Is On',
+        ],
+        'period_locks' => ['financial_year_id' => 'Financial Year', 'month' => 'Month', 'locked_at' => 'Locked At', 'locked_by' => 'Locked By', 'remarks' => 'Why Locked'],
+        'fx_revaluations' => [
+            'revalued_on' => 'Revalue On (month end)', 'currency_id' => 'Currency', 'ledger_account_id' => 'Ledger', 'rate' => 'Closing Rate to BDT',
+            'fc_balance' => 'Foreign Balance', 'book_balance' => 'Book Value (BDT)', 'revalued_balance' => 'At Closing Rate (BDT)',
+            'gain_loss' => 'Gain (+) / Loss (-)', 'journal_entry_id' => 'Journal Entry', 'remarks' => 'Remarks',
+        ],
+        'post_costings' => [
+            'order_id' => 'Order', 'cost_head_id' => 'Cost Head', 'planned' => 'Planned (cost sheet)', 'actual' => 'Actual', 'currency_id' => 'Currency',
+            'exchange_rate' => 'Rate to BDT', 'base_amount' => 'Actual in BDT', 'remarks' => 'Remarks',
+        ],
+        'bank_statement_lines' => [
+            'bank_reconciliation_id' => 'Reconciliation', 'line_on' => 'Date', 'description' => 'Narration', 'debit' => 'Money Out',
+            'credit' => 'Money In', 'journal_line_id' => 'Matched Ledger Line',
+        ],
+        'tax_rates' => ['tax_type' => 'Tax', 'rate' => 'Rate (%)', 'effective_from' => 'In Force From', 'effective_to' => 'In Force To', 'ledger_account_id' => 'Ledger'],
         // Commission income, export money & claims (design 7.12).
         'commission_invoices' => [
             'code' => 'Invoice No.', 'payer_id' => 'Bill To (Payer)', 'order_id' => 'Order', 'shipment_id' => 'Shipment', 'invoice_on' => 'Invoice Date',
@@ -961,7 +1047,7 @@ return [
         ],
         'factory_payables' => [
             'code' => 'Ref.', 'factory_id' => 'Factory', 'order_id' => 'Order', 'realization_id' => 'From Export Money', 'amount' => 'Owed to Factory',
-            'due_on' => 'Due Date', 'paid_amount' => 'Paid Direct', 'paid_on' => 'Paid On',
+            'due_on' => 'Due Date', 'paid_amount' => 'Paid Direct', 'paid_on' => 'Paid On', 'account_id' => 'Paid From Account',
         ],
         'buyer_claims' => [
             'code' => 'Claim No.', 'buyer_id' => 'Buyer', 'order_id' => 'Order', 'shipment_id' => 'Shipment', 'claim_type' => 'Claim For', 'claimed_on' => 'Claim Date',
@@ -974,7 +1060,7 @@ return [
             'buyer_claim_id' => 'Buyer Claim', 'commission_invoice_id' => 'Commission Invoice', 'factory_payable_id' => 'Factory Payable',
             'currency_id' => 'Currency (blank: from the record)', 'exchange_rate' => 'Rate to BDT', 'amount' => 'Amount', 'reason' => 'Reason',
         ],
-        'factory_recoveries' => ['buyer_claim_id' => 'Claim', 'factory_id' => 'Factory', 'amount' => 'Recovered', 'method' => 'How', 'recovered_on' => 'Recovered On'],
+        'factory_recoveries' => ['buyer_claim_id' => 'Claim', 'factory_id' => 'Factory', 'amount' => 'Recovered', 'method' => 'How', 'recovered_on' => 'Recovered On', 'account_id' => 'Paid Into (if paid by bank)'],
         'lcs' => [
             'lc_no' => 'LC No.', 'kind' => 'LC Kind', 'is_own' => 'Own LC (in our books)', 'buyer_id' => 'Buyer (Applicant)', 'beneficiary_id' => 'Beneficiary Factory',
             'issuing_bank' => 'Issuing Bank', 'account_id' => 'Our Bank Account (Lien)', 'lc_type' => 'Payment', 'exchange_rate' => 'Rate to BDT',
@@ -1023,7 +1109,7 @@ return [
         'shipment_events' => ['event' => 'Event', 'happened_at' => 'Date & Time', 'location' => 'Place', 'note' => 'Note'],
         'freight_bills' => [
             'vendor_id' => 'Billed By', 'cost_head_id' => 'Charge', 'bill_no' => 'Bill No.', 'bill_on' => 'Bill Date', 'due_on' => 'Due On',
-            'amount' => 'Bill Amount', 'paid_amount' => 'Paid', 'base_amount' => 'In BDT',
+            'amount' => 'Bill Amount', 'paid_amount' => 'Paid', 'base_amount' => 'In BDT', 'paid_on' => 'Paid On', 'account_id' => 'Paid From Account',
         ],
         'sales_contracts' => ['code' => 'Contract No.', 'contract_on' => 'Contract Date', 'value' => 'Contract Value', 'tolerance_pct' => 'Tolerance (%)', 'expires_on' => 'Expires On', 'base_amount' => 'Value in BDT'],
         'sales_contract_orders' => ['sales_contract_id' => 'Sales Contract', 'value' => 'Value on Contract'],
@@ -1094,6 +1180,22 @@ return [
     | How a column reads in lists and show pages where its raw value means nothing: table => [column => expression].
     */
     'display' => [
+        // Finance: a blank side of a rule shows where it comes from.
+        'posting_rules' => [
+            'event' => "__(\\App\\Support\\Finance::eventLabel({var}->event))",
+            'business_model' => "__(\\App\\Support\\Finance::MODELS[{var}->business_model] ?? {var}->business_model)",
+            'money_path' => "__(\\App\\Support\\Finance::PATHS[{var}->money_path] ?? {var}->money_path)",
+            'debit_ledger_id' => "{var}->debitLedger ? {var}->debitLedger->code.' '.{var}->debitLedger->name : __(\\App\\Support\\Finance::FROM_LABELS[\\App\\Support\\Finance::blankSide({var}->event, 'debit')] ?? 'Not set')",
+            'credit_ledger_id' => "{var}->creditLedger ? {var}->creditLedger->code.' '.{var}->creditLedger->name : __(\\App\\Support\\Finance::FROM_LABELS[\\App\\Support\\Finance::blankSide({var}->event, 'credit')] ?? 'Not set')",
+        ],
+        'period_locks' => ['month' => "date('F', mktime(0, 0, 0, (int) {var}->month, 1))", 'locked_by' => '{var}->lockedBy?->name', 'financial_year_id' => '{var}->financialYear?->name'],
+        'fx_revaluations' => [
+            'currency_id' => '{var}->currency?->code', 'ledger_account_id' => "{var}->ledgerAccount ? {var}->ledgerAccount->code.' '.{var}->ledgerAccount->name : ''",
+            'journal_entry_id' => '{var}->journalEntry?->entry_no',
+        ],
+        'tax_rates' => ['ledger_account_id' => "{var}->ledgerAccount ? {var}->ledgerAccount->code.' '.{var}->ledgerAccount->name : ''"],
+        'post_costings' => ['order_id' => '{var}->order?->oid', 'currency_id' => '{var}->currency?->code', 'cost_head_id' => '{var}->costHead?->name'],
+        'bank_statement_lines' => ['journal_line_id' => "{var}->journalLine ? ({var}->journalLine->journalEntry?->entry_no.' · '.\\Carbon\\Carbon::parse({var}->journalLine->journalEntry?->date)->format('d M Y')) : __('Not matched')"],
         // Commission income, export money & claims.
         'commission_invoices' => [
             'currency_id' => '{var}->currency?->code', 'order_id' => '{var}->order?->oid', 'shipment_id' => '{var}->shipment?->code',
@@ -1244,6 +1346,11 @@ return [
     | Number limits beyond "not below zero": table => [column => value].
     */
     'min_values' => [
+        'fx_revaluations' => ['rate' => 0.000001],
+        'post_costings' => ['planned' => 0, 'actual' => 0, 'exchange_rate' => 0.000001],
+        'bank_statement_lines' => ['debit' => 0, 'credit' => 0],
+        'tax_rates' => ['rate' => 0],
+        'period_locks' => ['month' => 1],
         'commission_receipts' => ['amount' => 0.01, 'exchange_rate' => 0.000001],
         'commission_receipt_allocations' => ['amount' => 0.01],
         'bill_submissions' => ['amount' => 0.01, 'tenor_days' => 1],
@@ -1298,6 +1405,8 @@ return [
         'factory_evaluations' => ['capacity_pcs_month' => 1, 'lines' => 1],
     ],
     'max_values' => [
+        'tax_rates' => ['rate' => 100],
+        'period_locks' => ['month' => 12],
         'bill_submissions' => ['tenor_days' => 360],
         'lcs' => ['tolerance_pct' => 10, 'presentation_days' => 60, 'usance_days' => 360],
         'btb_lcs' => ['margin_pct' => 100],
@@ -1349,6 +1458,11 @@ return [
     | Extra traits for a generated model.
     */
     'model_traits' => [
+        'posting_rules' => ['App\\Traits\\FinanceRecord'],
+        'period_locks' => ['App\\Traits\\FinanceRecord'],
+        'fx_revaluations' => ['App\\Traits\\FinanceRecord'],
+        'post_costings' => ['App\\Traits\\FinanceRecord'],
+        'bank_statement_lines' => ['App\\Traits\\FinanceRecord'],
         'commission_invoices' => ['App\\Traits\\IncomeRecord'],
         'commission_receipts' => ['App\\Traits\\IncomeRecord'],
         'commission_receipt_allocations' => ['App\\Traits\\IncomeRecord'],
@@ -1495,6 +1609,13 @@ return [
     | The form shows a dropdown and the request accepts only these values.
     */
     'column_options' => [
+        'posting_rules' => [
+            'event' => array_map(fn ($e) => $e[0], \App\Support\Finance::EVENTS),
+            'business_model' => \App\Support\Finance::MODELS,
+            'money_path' => \App\Support\Finance::PATHS,
+        ],
+        'period_locks' => ['month' => [1 => 'January', 2 => 'February', 3 => 'March', 4 => 'April', 5 => 'May', 6 => 'June', 7 => 'July',
+            8 => 'August', 9 => 'September', 10 => 'October', 11 => 'November', 12 => 'December']],
         // Commission income, export money & claims.
         'bill_submissions' => ['payment_mode' => \App\Support\Income::PAYMENT_MODES],
         'realization_distributions' => ['head' => \App\Support\Income::DIST_HEADS],
@@ -1609,6 +1730,8 @@ return [
     | Words shown differently in titles, labels and menus.
     */
     'words' => [
+        'Fx Revaluations' => 'FX Revaluations', 'Fx Revaluation' => 'FX Revaluation', 'Period Locks' => 'Month Locks', 'Period Lock' => 'Month Lock',
+        'Post Costings' => 'Post Costing', 'Post Costing' => 'Post Costing',
         'Commission Receipt Allocations' => 'Invoices Paid', 'Commission Receipt Allocation' => 'Invoice Paid',
         'Realization Distributions' => 'Money Shared Out', 'Realization Distribution' => 'Money Share',
         'Realizations' => 'Export Money Received', 'Realization' => 'Export Money',

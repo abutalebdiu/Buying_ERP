@@ -196,6 +196,12 @@ class FinancialYears
                 .'Use a date in an open year, or reopen the year first.';
         }
 
+        // A month closed on the Finance Desk (design 7.13, period_locks) takes no entries either.
+        if (\App\Support\Finance::monthLocked($year->id, $date)) {
+            return date('F Y', strtotime($date)).' is locked, so nothing can be posted into it. '
+                .'Use a date in an open month, or unlock the month on the Finance Desk first.';
+        }
+
         return null;
     }
 

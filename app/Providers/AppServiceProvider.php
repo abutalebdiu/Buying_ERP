@@ -35,6 +35,9 @@ class AppServiceProvider extends ServiceProvider
                 fn (string $name, array $payload) => \App\Lib\Audit::observe($event, $payload[0]));
         }
 
+        // The export side posts to the journal by rules (design 7.13): see App\Support\Posting.
+        \App\Support\Posting::boot();
+
         // Who signed in, who failed to, and who left.
         foreach ([
             \Illuminate\Auth\Events\Login::class  => 'login',
