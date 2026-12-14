@@ -132,6 +132,7 @@ class ExpenseController extends Controller
         $data['employees']         = Employee::active()->orderBy('name')->get();
         $data['expensecategories'] = ExpenseCategory::active()->orderBy('name')->get();
         $data['cashadvances']      = CashAdvance::where('status', 'Active')->orderBy('name')->get();
+        $data += $this->scopeLists();
 
         return view('admin.expenses.expenses.create', $data);
     }
@@ -146,7 +147,8 @@ class ExpenseController extends Controller
             'date'         => ['required', 'date', new \App\Rules\OpenFinancialYear],
             'total_amount' => 'required|numeric|gt:0',
             'order_id'     => 'nullable|exists:orders,id',
-        ] + $this->paymentRules($request), [], \App\Lib\Funds::names() + ['cash_advance_id' => 'advance account']);
+        ] + $this->scopeRules() + $this->paymentRules($request), [], \App\Lib\Funds::names() + ['cash_advance_id' => 'advance account', 'cost_center_id' => 'department']);
+        $warnings = $this->budgetCheck($request);
 
         DB::transaction(function () use ($request) {
             $expense = Expense::create([
@@ -154,6 +156,8 @@ class ExpenseController extends Controller
                 'category_id'  => $request->category_id,
                 'expense_by'   => $request->expense_by,
                 'order_id'     => $request->order_id,
+                'branch_id'    => $request->branch_id ?: null,
+                'cost_center_id' => $request->cost_center_id ?: null,
                 'date'         => $request->date,
                 'total_amount' => round((float) $request->total_amount, 2),
                 'note'         => $request->note ?? '',
@@ -172,7 +176,7 @@ class ExpenseController extends Controller
             $this->settle($expense, $request);
         });
 
-        return to_route('admin.expense.index')->withNotify([['success', 'Expense successfully Added']]);
+        return to_route('admin.expense.index')->withNotify(array_merge([['success', 'Expense successfully Added']], $warnings));
     }
 
     /** Paying an employee's claim after it has been approved. */
@@ -333,6 +337,7 @@ class ExpenseController extends Controller
         $data['payment'] = ExpensePaymentHistory::with(['paymentmethod:id,name', 'account:id,title'])
             ->where('expense_id', $expense->id)
             ->first();
+        $data += $this->scopeLists($expense);
 
         return view('admin.expenses.expenses.edit', $data);
     }
@@ -346,7 +351,8 @@ class ExpenseController extends Controller
             'date'         => ['required', 'date', new \App\Rules\OpenFinancialYear],
             'total_amount' => 'required|numeric|gt:0',
             'order_id'     => 'nullable|exists:orders,id',
-        ]);
+        ] + $this->scopeRules(), [], ['cost_center_id' => 'department']);
+        $warnings = $this->budgetCheck($request, $expense);
 
         DB::transaction(function () use ($request, $expense) {
             $newTotal = round((float) $request->total_amount, 2);
@@ -364,6 +370,8 @@ class ExpenseController extends Controller
                 'category_id'  => $request->category_id,
                 'expense_by'   => $request->expense_by,
                 'order_id'     => $request->order_id ?: null,
+                'branch_id'    => $request->branch_id ?: null,
+                'cost_center_id' => $request->cost_center_id ?: null,
                 'date'         => $request->date,
                 'total_amount' => $newTotal,
                 'note'         => $request->note ?? $expense->note,
@@ -385,7 +393,7 @@ class ExpenseController extends Controller
             }
         });
 
-        return to_route('admin.expense.index')->withNotify([['success', 'Expense successfully Updated']]);
+        return to_route('admin.expense.index')->withNotify(array_merge([['success', 'Expense successfully Updated']], $warnings));
     }
 
 
@@ -399,6 +407,69 @@ class ExpenseController extends Controller
         });
 
         return back()->withNotify([['success', 'Expense deleted successfully']]);
+    }
+
+    // ------------------------------------------------------------------ branch, department and budget (design 7.14)
+
+    /** Branches and departments for the expense form; a stopped one stays listed on the expense that already uses it. */
+    private function scopeLists(?Expense $expense = null): array
+    {
+        $live = fn ($table, $keep) => DB::table($table)->whereNull('deleted_at')
+            ->where(fn ($q) => $q->where('status', 'Active')->when($keep, fn ($q) => $q->orWhere('id', $keep)))
+            ->orderBy('code')->get(['id', 'code', 'name'] + ($table === 'cost_centers' ? [3 => 'branch_id'] : []));
+
+        return ['branches' => $live('branches', $expense?->branch_id), 'costCenters' => $live('cost_centers', $expense?->cost_center_id)];
+    }
+
+    private function scopeRules(): array
+    {
+        return [
+            'branch_id'      => ['nullable', 'integer', \Illuminate\Validation\Rule::exists('branches', 'id')->whereNull('deleted_at')],
+            'cost_center_id' => ['nullable', 'integer', \Illuminate\Validation\Rule::exists('cost_centers', 'id')->whereNull('deleted_at')],
+        ];
+    }
+
+    /**
+     * The department must belong to the branch, and is needed when the category's ledger asks for one. Then the
+     * expense is held against approved budgets as the budget.control setting says: block refuses it, warn returns
+     * the warnings to show after saving. On an edit, the expense's own posting is left out of what is spent.
+     */
+    private function budgetCheck(Request $request, ?Expense $expense = null): array
+    {
+        $branch = $request->branch_id ? (int) $request->branch_id : null;
+        $cc     = $request->cost_center_id ? DB::table('cost_centers')->where('id', $request->cost_center_id)->first() : null;
+
+        if ($cc && $branch && $cc->branch_id && (int) $cc->branch_id !== $branch) {
+            throw \Illuminate\Validation\ValidationException::withMessages(['cost_center_id' => __('This department belongs to another branch.')]);
+        }
+        if ($cc && $cc->branch_id && ! $branch) {
+            $branch = (int) $cc->branch_id;
+            $request->merge(['branch_id' => $branch]);
+        }
+
+        $category = ExpenseCategory::find($request->category_id);
+        $ledgerId = $category?->ledger_account_id ? (int) $category->ledger_account_id
+            : \App\Lib\Journal::accountId(\App\Lib\ChartOfAccounts::OTHER_EXPENSE);
+        $ledger = $ledgerId ? DB::table('ledger_accounts')->where('id', $ledgerId)->first(['name', 'cost_center_required']) : null;
+        if ($ledger && $ledger->cost_center_required && ! $cc) {
+            throw \Illuminate\Validation\ValidationException::withMessages(['cost_center_id' => __('The ledger :l needs a department on every cost.', ['l' => $ledger->name])]);
+        }
+
+        $control = \App\Support\Budget::setting('budget.control');
+        if (! $ledgerId || $control === 'off') {
+            return [];
+        }
+        $own = $expense ? \App\Lib\Journal::liveFor('expense', $expense->id)?->id : null;
+        $over = \App\Support\Budget::overspend((string) $request->date, $ledgerId, $branch, $cc ? (int) $cc->id : null,
+            round((float) $request->total_amount, 2), $own);
+        if (! $over) {
+            return [];
+        }
+        if ($control === 'block') {
+            throw \Illuminate\Validation\ValidationException::withMessages(['total_amount' => array_map(fn ($m) => __('Over budget: ').$m, $over)]);
+        }
+
+        return array_map(fn ($m) => ['warning', __('Over budget: ').$m], $over);
     }
 
     /** Item lines, when given, are what the expense adds up to. */

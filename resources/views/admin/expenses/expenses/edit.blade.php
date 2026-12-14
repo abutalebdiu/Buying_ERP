@@ -71,6 +71,8 @@
                     </div>
                 </div>
 
+                @include('admin.budget.fields.expense-scope')
+
                 <div class="row mt-4">
                     <div class="col-12">
                         <h6>@lang('Item Detail')</h6>

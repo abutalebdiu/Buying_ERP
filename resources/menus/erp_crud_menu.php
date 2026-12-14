@@ -652,4 +652,30 @@ return [
             ],
         ],
     ],
+    'Budget' => [
+        'label' => 'Budget & Treasury',
+        'icon' => 'bi bi-pie-chart',
+        'items' => [
+            [
+                'route' => 'admin.treasury.desk',
+                'label' => 'Treasury Desk',
+                'icon' => 'bi bi-circle',
+            ],
+            [
+                'route' => 'admin.budgetdesk.report',
+                'label' => 'Budget vs Actual',
+                'icon' => 'bi bi-circle',
+            ],
+            [
+                'route' => 'admin.budget.index',
+                'label' => 'Budgets',
+                'icon' => 'bi bi-circle',
+            ],
+            [
+                'route' => 'admin.cashforecast.index',
+                'label' => 'Cash Forecasts',
+                'icon' => 'bi bi-circle',
+            ],
+        ],
+    ],
 ];

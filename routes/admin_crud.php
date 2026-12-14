@@ -196,3 +196,15 @@ Route::controller(\App\Http\Controllers\Admin\Finance\StatementMatchController::
     Route::post('reconciliation/{reconciliation}/statement/match', 'match')->whereNumber('reconciliation')->name('finance.statement.match');
     Route::post('statement-line/{line}/unmatch', 'unmatch')->whereNumber('line')->name('finance.statement.unmatch');
 });
+Route::resource('budget', \App\Http\Controllers\Admin\Budget\BudgetController::class);
+Route::resource('cashforecast', \App\Http\Controllers\Admin\Budget\CashForecastController::class);
+// Budget & treasury (design 7.14): a budget's lines, approval and copies, budget against actual, the Treasury Desk.
+Route::controller(\App\Http\Controllers\Admin\Budget\BudgetDeskController::class)->group(function () {
+    Route::post('budget/{budget}/lines', 'lines')->whereNumber('budget')->name('budgetdesk.lines');
+    Route::post('budget/{budget}/fill', 'fill')->whereNumber('budget')->name('budgetdesk.fill');
+    Route::post('budget/{budget}/approve', 'approve')->whereNumber('budget')->name('budgetdesk.approve');
+    Route::post('budget/{budget}/copy', 'copy')->whereNumber('budget')->name('budgetdesk.copy');
+    Route::get('budget-report', 'report')->name('budgetdesk.report');
+    Route::get('treasury-desk', 'treasury')->name('treasury.desk');
+    Route::post('treasury-desk/settings', 'settings')->name('treasury.settings');
+});
