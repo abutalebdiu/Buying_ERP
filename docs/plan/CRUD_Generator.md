@@ -26,6 +26,24 @@ Stubs live in `resources/stubs/crud/`; settings in `config/crud.php`; styles in 
 
 Two looks, switched for all generated screens at once without regenerating: `ERP_CRUD_STYLE=a` (light, default) or `ERP_CRUD_STYLE=b` (blue header band) in `.env`.
 
-## Samples
+## Business rules (config/crud.php)
 
-`currencies` and `exchange_rates` (module Setting, menu "ERP Setup").
+- `required_columns`: columns required on every form (name, title) even where the table allows null.
+- `column_options`: fixed choices for code columns (port type, payment term type, defect severity, AQL level, tax type, holiday type, depreciation method, cost head group). The form shows a dropdown and only these values are accepted.
+- `date_ranges`: an end date may not be before its start (ends_on / starts_on, effective_to / effective_from, ...).
+- A row cannot be its own parent (parent_id, base_uom_id).
+- `words`: how short words read in titles and messages (UOM, HS, AQL, Name (Bangla)).
+
+Change a rule, then run the command again with `--force` for that table.
+
+## Screens made so far (look A)
+
+| Menu | Tables |
+|---|---|
+| ERP Setup | currencies, exchange_rates, branches, cost_centers, uoms, incoterms, payment_terms, ports, hs_codes, seasons |
+| Product & Sample | colors, sizes, sample_types |
+| Costing | cost_heads |
+| Merchandising | delay_reasons |
+| QC & Compliance | defect_codes, aql_plans |
+| Finance Setup | tax_rates, asset_categories |
+| HR Setup | designations, holidays, vehicles |
