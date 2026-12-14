@@ -132,6 +132,10 @@ class ErpMakeCrud extends GeneratorCommand
             if (in_array($name, $required) || in_array("{$this->table}.{$name}", $required)) {
                 $m['nullable'] = false;
             }
+            // Not null in the table but filled by the model when the form leaves it blank (a cost taken from the purchase).
+            if (in_array("{$this->table}.{$name}", config('crud.optional_columns', []))) {
+                $m['nullable'] = true;
+            }
             if (in_array("{$this->table}.{$name}", config('crud.form_exclude', []))) {
                 $m['hidden'] = true;
             }

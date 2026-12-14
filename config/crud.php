@@ -46,6 +46,7 @@ return [
 
     // Sidebar heading per module. Used by erp:make-crud.
     'module_labels' => [
+        'Inventory' => 'Inventory & Warehouse',
         'Setting' => 'ERP Setup',
         'Lc' => 'LC & Banking',
         'HR' => 'HR Setup',
@@ -83,6 +84,13 @@ return [
     | the form even when the table allows null.
     */
     'required_columns' => [
+        // Inventory & warehouse.
+        'bins.warehouse_id', 'bins.code', 'lots.product_id', 'lots.code', 'lots.received_on',
+        'grns.warehouse_id', 'grns.supplier_id', 'grns.received_on', 'grn_lines.product_id', 'grn_lines.qty',
+        'invoice_matches.purchase_id', 'invoice_matches.grn_id', 'invoice_matches.bill_no', 'invoice_matches.bill_on', 'invoice_matches.bill_amount',
+        'stock_transfers.from_warehouse_id', 'stock_transfers.to_warehouse_id', 'stock_transfers.transfer_on', 'stock_transfer_lines.product_id', 'stock_transfer_lines.qty',
+        'stocktakes.warehouse_id', 'stocktakes.counted_on', 'stocktake_lines.product_id',
+        'reservations.product_id', 'reservations.warehouse_id', 'reservations.order_id', 'reservations.qty',
         // QC & compliance.
         'aql_plans.inspection_level', 'aql_plans.aql_critical', 'aql_plans.aql_major', 'aql_plans.aql_minor', 'defect_codes.severity',
         'inspections.order_id', 'inspections.factory_id', 'inspections.type', 'inspections.inspected_on', 'inspections.inspector_id', 'inspections.aql_plan_id', 'inspections.lot_qty',
@@ -136,7 +144,17 @@ return [
     /*
     | Columns left off the form (filled by the system or by a later step).
     */
+    // Not null in the table, but the form may leave them blank: the model fills them in.
+    'optional_columns' => ['grn_lines.unit_cost', 'grn_lines.uom_id'],
+
     'form_exclude' => [
+        // Inventory: numbers, stage and posting come from the system; a count line's system qty and difference too.
+        'grns.code', 'grns.stage', 'grns.posted_by', 'grns.posted_at', 'grns.cancel_reason',
+        'stock_transfers.code', 'stock_transfers.stage', 'stock_transfers.posted_by', 'stock_transfers.posted_at',
+        'stocktakes.code', 'stocktakes.stage', 'stocktakes.posted_by', 'stocktakes.posted_at',
+        'stocktake_lines.system_qty', 'stocktake_lines.difference',
+        'invoice_matches.grn_value', 'invoice_matches.difference', 'invoice_matches.matched_by',
+        'reservations.released_at', 'reservations.released_by',
         // QC: an inspection's number, sample size, counts and result come from the system (App\Traits\InspectionWorkflow).
         'inspections.code', 'inspections.sample_qty', 'inspections.critical', 'inspections.major', 'inspections.minor',
         'inspections.result', 'inspections.finished_by', 'inspections.finished_at',
@@ -165,6 +183,11 @@ return [
     | How a row of a related table is named in dropdowns, where the default (code, name ...) is not right.
     */
     'label_columns' => [
+        'grns' => ['code'],
+        'stock_transfers' => ['code'],
+        'stocktakes' => ['code'],
+        'material_bookings' => ['code'],
+        'warehouses' => ['code', 'name'],
         'inspections' => ['code'],
         'aql_plans' => ['name'],
         'users' => ['code', 'company_name'],
@@ -189,6 +212,11 @@ return [
     | A dropdown label built with SQL from more than one table: table => expression.
     */
     'label_sql' => [
+        // Inventory: a bin by its warehouse, a lot by its product, a purchase by its number and supplier.
+        'bins' => "concat(ifnull((select ifnull(code, name) from warehouses where warehouses.id = bins.warehouse_id), ''), ' / ', code, ifnull(concat(' - ', name), ''))",
+        'lots' => "concat(ifnull((select ifnull(code, name) from products where products.id = lots.product_id), ''), ' / ', code)",
+        'purchses' => "concat(ifnull(pid, concat('Purchase #', id)), ifnull(concat(' - ', (select code from users where users.id = purchses.supplier_id)), ''))",
+        'purchase_details' => "concat((select ifnull(pid, concat('Purchase #', purchses.id)) from purchses where purchses.id = purchase_details.purchase_id), ' - ', ifnull((select name from products where products.id = purchase_details.product_id), ''), ' (', trim(trailing '.' from trim(trailing '0' from qty)), ')')",
         // A delivery reads by its order, its number and its qty.
         'order_deliveries' => "concat((select ifnull(oid, concat('Order #', orders.id)) from orders where orders.id = order_deliveries.order_id), ' - Delivery ', delivery_no, ' (', trim(trailing '.' from trim(trailing '0' from qty)), ' pcs)')",
         'inspections' => "concat(code, ' - ', ifnull((select ifnull(oid, concat('Order #', orders.id)) from orders where orders.id = inspections.order_id), ''))",
@@ -239,6 +267,13 @@ return [
     | A dropdown row must belong to another field on the same form: table => [column => [their column => form field]].
     */
     'fk_match' => [
+        // Inventory: a GRN's purchase or booking is from its supplier; a lot is a lot of the chosen product;
+        // a bill is matched to a GRN of the same purchase.
+        'grns' => ['purchase_id' => ['supplier_id' => 'supplier_id'], 'material_booking_id' => ['supplier_id' => 'supplier_id']],
+        'grn_lines' => ['lot_id' => ['product_id' => 'product_id']],
+        'stock_transfer_lines' => ['lot_id' => ['product_id' => 'product_id']],
+        'stocktake_lines' => ['lot_id' => ['product_id' => 'product_id']],
+        'invoice_matches' => ['grn_id' => ['purchase_id' => 'purchase_id']],
         // An inspection's delivery must be a delivery of the same order.
         'inspections' => ['order_delivery_id' => ['order_id' => 'order_id']],
         'styles' => ['buyer_brand_id' => ['buyer_id' => 'buyer_id']],
@@ -254,6 +289,15 @@ return [
     | The columns a list (and a child table on a show page) shows, in order, for tables too wide to show whole.
     */
     'list_columns' => [
+        'grns' => ['code', 'received_on', 'warehouse_id', 'supplier_id', 'purchase_id', 'challan_no', 'stage'],
+        'grn_lines' => ['product_id', 'color_id', 'lot_id', 'bin_id', 'qty', 'uom_id', 'unit_cost'],
+        'invoice_matches' => ['grn_id', 'bill_no', 'bill_on', 'bill_amount', 'grn_value', 'difference'],
+        'stock_transfers' => ['code', 'transfer_on', 'from_warehouse_id', 'to_warehouse_id', 'stage'],
+        'stock_transfer_lines' => ['product_id', 'lot_id', 'bin_id', 'to_bin_id', 'qty'],
+        'stocktakes' => ['code', 'counted_on', 'warehouse_id', 'stage'],
+        'stocktake_lines' => ['product_id', 'lot_id', 'bin_id', 'system_qty', 'counted_qty', 'difference'],
+        'reservations' => ['product_id', 'warehouse_id', 'order_id', 'qty', 'released_at'],
+        'lots' => ['product_id', 'code', 'received_on', 'expires_on'],
         'inspections' => ['code', 'inspected_on', 'order_id', 'type', 'factory_id', 'lot_qty', 'result'],
         'inspection_defects' => ['defect_code_id', 'severity', 'qty', 'remark'],
         'capas' => ['inspection_id', 'action', 'owner_id', 'due_on', 'closed_on'],
@@ -286,6 +330,9 @@ return [
     | Unique checks with no database index: table => [[columns, the one the user types last at the end]].
     */
     'unique_rules' => [
+        'invoice_matches' => [['grn_id'], ['purchase_id', 'bill_no']],
+        'stocktake_lines' => [['stocktake_id', 'lot_id', 'bin_id', 'product_id']],
+        'stock_transfer_lines' => [['stock_transfer_id', 'lot_id', 'bin_id', 'to_bin_id', 'product_id']],
         'inspection_defects' => [['inspection_id', 'defect_code_id']],
         'boms' => [['style_id', 'version']],
         'lab_dips' => [['style_id', 'color_id', 'submit_no']],
@@ -301,6 +348,49 @@ return [
     | Rules a column type cannot say: table => [column => [rule ...]]. "php:" writes the rule as code.
     */
     'extra_rules' => [
+        // Inventory (design 7.8): receive no more than bought or booked, move or hold no more than is there,
+        // and change a GRN, transfer or count only while it is a draft.
+        'lots' => ['received_on' => ['before_or_equal:today']],
+        'grns' => [
+            'warehouse_id' => ["php:new \\App\\Rules\\FixedOnceLines('grns', \$this->route('grn'), 'grn_lines', 'grn_id')"],
+            'purchase_id' => ["php:new \\App\\Rules\\FixedOnceLines('grns', \$this->route('grn'), 'grn_lines', 'grn_id')"],
+            'material_booking_id' => ['prohibits:purchase_id', "php:new \\App\\Rules\\FixedOnceLines('grns', \$this->route('grn'), 'grn_lines', 'grn_id')"],
+            'received_on' => ['before_or_equal:today'],
+        ],
+        'grn_lines' => [
+            'grn_id' => ["php:new \\App\\Rules\\DraftDocument('grns')"],
+            'purchase_detail_id' => ["php:new \\App\\Rules\\GrnLineSource(\$this->input('grn_id'))"],
+            'product_id' => ["php:new \\App\\Rules\\GrnLineProduct(\$this->input('grn_id'), \$this->input('purchase_detail_id'))"],
+            'qty' => ["php:new \\App\\Rules\\GrnLineQty(\$this->input('grn_id'), \$this->input('purchase_detail_id'), \$this->route('grnline'))"],
+            'bin_id' => ["php:new \\App\\Rules\\BinInWarehouse(\\Illuminate\\Support\\Facades\\DB::table('grns')->where('id', \$this->input('grn_id'))->value('warehouse_id'))"],
+        ],
+        'invoice_matches' => [
+            'grn_id' => ["php:function (\$attribute, \$value, \$fail) { if (\\Illuminate\\Support\\Facades\\DB::table('grns')->where('id', \$value)->value('stage') !== 'posted') { \$fail(__('Only a posted GRN is matched to a bill.')); } }"],
+            'bill_on' => ['before_or_equal:today'],
+        ],
+        'stock_transfers' => [
+            'from_warehouse_id' => ["php:new \\App\\Rules\\FixedOnceLines('stock_transfers', \$this->route('stocktransfer'), 'stock_transfer_lines', 'stock_transfer_id')"],
+            'to_warehouse_id' => ['different:from_warehouse_id', "php:new \\App\\Rules\\FixedOnceLines('stock_transfers', \$this->route('stocktransfer'), 'stock_transfer_lines', 'stock_transfer_id')"],
+            'transfer_on' => ['before_or_equal:today'],
+        ],
+        'stock_transfer_lines' => [
+            'stock_transfer_id' => ["php:new \\App\\Rules\\DraftDocument('stock_transfers')"],
+            'bin_id' => ["php:new \\App\\Rules\\BinInWarehouse(\\Illuminate\\Support\\Facades\\DB::table('stock_transfers')->where('id', \$this->input('stock_transfer_id'))->value('from_warehouse_id'))"],
+            'to_bin_id' => ["php:new \\App\\Rules\\BinInWarehouse(\\Illuminate\\Support\\Facades\\DB::table('stock_transfers')->where('id', \$this->input('stock_transfer_id'))->value('to_warehouse_id'))"],
+            'qty' => ["php:new \\App\\Rules\\StockAvailable('transfer', \$this->input('product_id'), \\Illuminate\\Support\\Facades\\DB::table('stock_transfers')->where('id', \$this->input('stock_transfer_id'))->value('from_warehouse_id'), \$this->input('lot_id'), \$this->input('bin_id'), \$this->input('stock_transfer_id'), \$this->route('stocktransferline'))"],
+        ],
+        'stocktakes' => [
+            'warehouse_id' => ["php:new \\App\\Rules\\FixedOnceLines('stocktakes', \$this->route('stocktake'), 'stocktake_lines', 'stocktake_id')"],
+            'counted_on' => ['before_or_equal:today'],
+        ],
+        'stocktake_lines' => [
+            'stocktake_id' => ["php:new \\App\\Rules\\DraftDocument('stocktakes')"],
+            'bin_id' => ["php:new \\App\\Rules\\BinInWarehouse(\\Illuminate\\Support\\Facades\\DB::table('stocktakes')->where('id', \$this->input('stocktake_id'))->value('warehouse_id'))"],
+        ],
+        'reservations' => [
+            'order_id' => ['php:new \\App\\Rules\\OrderReadyForStock'],
+            'qty' => ["php:new \\App\\Rules\\StockAvailable('reservation', \$this->input('product_id'), \$this->input('warehouse_id'), null, null, null, \$this->route('reservation'))"],
+        ],
         // QC (design 7.7): inspections on a confirmed order, by a factory holding its PO, a lot no bigger than
         // the order or delivery, one final inspection at a time; defects while open, CAPAs once finished.
         'aql_plans' => [
@@ -409,6 +499,16 @@ return [
     | Field names where the column name reads badly: table => [column => title].
     */
     'titles' => [
+        'bins' => ['code' => 'Bin Code', 'name' => 'Bin Name'],
+        'lots' => ['code' => 'Lot No.', 'received_on' => 'Received On', 'expires_on' => 'Expires On'],
+        'grns' => ['code' => 'GRN No.', 'received_on' => 'Received On', 'challan_no' => 'Supplier Challan No.', 'purchase_id' => 'Purchase', 'material_booking_id' => 'Material Booking', 'remarks' => 'Remarks'],
+        'grn_lines' => ['grn_id' => 'GRN', 'purchase_detail_id' => 'Purchase Line', 'color_id' => 'Colour', 'lot_id' => 'Lot', 'bin_id' => 'Bin', 'uom_id' => 'Unit', 'unit_cost' => 'Unit Cost (BDT)'],
+        'invoice_matches' => ['grn_id' => 'GRN', 'bill_no' => 'Supplier Bill No.', 'bill_on' => 'Bill Date', 'bill_amount' => 'Bill Amount (BDT)', 'grn_value' => 'GRN Value (BDT)', 'difference' => 'Difference (BDT)'],
+        'stock_transfers' => ['code' => 'Transfer No.', 'from_warehouse_id' => 'From Warehouse', 'to_warehouse_id' => 'To Warehouse', 'transfer_on' => 'Transfer Date'],
+        'stock_transfer_lines' => ['stock_transfer_id' => 'Transfer', 'lot_id' => 'Lot', 'bin_id' => 'From Bin', 'to_bin_id' => 'To Bin'],
+        'stocktakes' => ['code' => 'Count No.', 'counted_on' => 'Counted On'],
+        'stocktake_lines' => ['stocktake_id' => 'Stock Count', 'lot_id' => 'Lot', 'bin_id' => 'Bin', 'system_qty' => 'System Qty', 'counted_qty' => 'Counted Qty'],
+        'reservations' => ['order_id' => 'For Order', 'released_at' => 'Released'],
         'aql_plans' => ['aql_critical' => 'Critical AQL', 'aql_major' => 'Major AQL', 'aql_minor' => 'Minor AQL'],
         'inspections' => [
             'code' => 'Inspection No.', 'order_delivery_id' => 'Delivery', 'inspected_on' => 'Inspected On', 'inspector_id' => 'Inspector',
@@ -443,6 +543,14 @@ return [
     | How a column reads in lists and show pages where its raw value means nothing: table => [column => expression].
     */
     'display' => [
+        'grns' => ['stage' => '{var}->stage_label', 'purchase_id' => '{var}->purchase?->pid', 'material_booking_id' => '{var}->materialBooking?->code'],
+        'grn_lines' => ['purchase_detail_id' => '\\App\\Support\\Inventory::purchaseLineLabel({var}->purchase_detail_id)', 'lot_id' => '{var}->lot?->code', 'bin_id' => '{var}->bin?->code'],
+        'invoice_matches' => ['grn_id' => '{var}->grn?->code', 'purchase_id' => '{var}->purchase?->pid'],
+        'stock_transfers' => ['stage' => '{var}->stage_label'],
+        'stock_transfer_lines' => ['lot_id' => '{var}->lot?->code', 'bin_id' => '{var}->bin?->code', 'to_bin_id' => '{var}->toBin?->code'],
+        'stocktakes' => ['stage' => '{var}->stage_label'],
+        'stocktake_lines' => ['lot_id' => '{var}->lot?->code', 'bin_id' => '{var}->bin?->code', 'counted_qty' => "({var}->counted_qty === null ? __('Not counted') : \\App\\Support\\Inventory::qty({var}->counted_qty))"],
+        'reservations' => ['order_id' => '{var}->order?->oid', 'released_at' => '{var}->released_label'],
         'aql_plans' => ['aql_critical' => '\\App\\Support\\Qc::aqlLabel({var}->aql_critical)', 'aql_major' => '\\App\\Support\\Qc::aqlLabel({var}->aql_major)', 'aql_minor' => '\\App\\Support\\Qc::aqlLabel({var}->aql_minor)'],
         'inspections' => ['order_id' => '{var}->order?->oid', 'order_delivery_id' => '\\App\\Support\\Qc::deliveryLabel({var}->order_delivery_id)', 'type' => '{var}->type_label', 'result' => '{var}->result_label'],
         'lab_tests' => ['order_id' => '{var}->order?->oid'],
@@ -477,6 +585,10 @@ return [
     | Extra panels on a show page, above the related lists: table => [partial ...].
     */
     'show_partials' => [
+        'grns' => ['admin.inventory.partials.grn-summary'],
+        'stock_transfers' => ['admin.inventory.partials.transfer-summary'],
+        'stocktakes' => ['admin.inventory.partials.stocktake-summary'],
+        'reservations' => ['admin.inventory.partials.reservation-summary'],
         'inspections' => ['admin.quality.partials.inspection-summary'],
         'aql_plans' => ['admin.quality.partials.aql-preview'],
         'cost_sheets' => ['admin.costing.partials.cost-sheet-summary'],
@@ -489,6 +601,10 @@ return [
     | Number limits beyond "not below zero": table => [column => value].
     */
     'min_values' => [
+        'grn_lines' => ['qty' => 0.001],
+        'stock_transfer_lines' => ['qty' => 0.001],
+        'reservations' => ['qty' => 0.001],
+        'invoice_matches' => ['bill_amount' => 0.01],
         'inspections' => ['lot_qty' => 1],
         'inspection_defects' => ['qty' => 1],
         'cost_sheets' => ['exchange_rate' => 0.000001, 'qty' => 1, 'final_price' => 0.0001],
@@ -541,6 +657,16 @@ return [
     | Extra traits for a generated model.
     */
     'model_traits' => [
+        'grns' => ['App\\Traits\\InventoryDocument'],
+        'stock_transfers' => ['App\\Traits\\InventoryDocument'],
+        'stocktakes' => ['App\\Traits\\InventoryDocument'],
+        'grn_lines' => ['App\\Traits\\InventoryDocumentLine'],
+        'stock_transfer_lines' => ['App\\Traits\\InventoryDocumentLine'],
+        'stocktake_lines' => ['App\\Traits\\InventoryDocumentLine'],
+        'reservations' => ['App\\Traits\\ReservationWorkflow'],
+        'invoice_matches' => ['App\\Traits\\InvoiceMatchCalc'],
+        'bins' => ['App\\Traits\\GuardsStockPlace'],
+        'lots' => ['App\\Traits\\GuardsStockPlace'],
         'inspections' => ['App\\Traits\\InspectionWorkflow'],
         'inspection_defects' => ['App\\Traits\\InspectionDefectCounts'],
         'party_bank_accounts' => ['App\Traits\ResetsBankVerification'],
@@ -558,6 +684,9 @@ return [
     | Child lists shown on a record's page: table => [child table => foreign key].
     */
     'children' => [
+        'grns' => ['grn_lines' => 'grn_id', 'invoice_matches' => 'grn_id'],
+        'stock_transfers' => ['stock_transfer_lines' => 'stock_transfer_id'],
+        'stocktakes' => ['stocktake_lines' => 'stocktake_id'],
         'inspections' => ['inspection_defects' => 'inspection_id', 'capas' => 'inspection_id'],
         'buyer_visits' => ['buyer_visit_members' => 'buyer_visit_id', 'buyer_visit_expenses' => 'buyer_visit_id'],
         'size_sets' => ['size_set_items' => 'size_set_id'],
@@ -579,6 +708,7 @@ return [
     | Date pairs: the second may not be before the first.
     */
     'date_ranges' => [
+        ['received_on', 'expires_on'],
         ['sent_on', 'result_on'],
         ['starts_on', 'ends_on'],
         ['effective_from', 'effective_to'],
@@ -601,6 +731,8 @@ return [
     | The form shows a dropdown and the request accepts only these values.
     */
     'column_options' => [
+        // Inventory & warehouse.
+        'warehouses' => ['type' => \App\Support\Inventory::WAREHOUSE_TYPES],
         // QC & compliance.
         'inspections' => ['type' => ['inline' => 'Inline', 'pre_final' => 'Pre-final', 'final' => 'Final']],
         'inspection_defects' => ['severity' => ['critical' => 'Critical', 'major' => 'Major', 'minor' => 'Minor']],
@@ -697,5 +829,6 @@ return [
         'Pct' => '%', 'Lc' => 'LC', 'Btb' => 'BTB', 'Exp' => 'EXP', 'Grn' => 'GRN', 'Grns' => 'GRNs', 'Bom' => 'BOM',
         'Boms' => 'BOMs', 'Rfq' => 'RFQ', 'Rfqs' => 'RFQs', 'Capa' => 'CAPA', 'Capas' => 'CAPAs', 'Coo' => 'COO',
         'Ta' => 'T&A', 'Fx' => 'FX', 'Po' => 'PO', 'Pos' => 'POs', 'Ci' => 'CI', 'Sod' => 'SoD', 'Reg No' => 'Reg. No.', 'Holiday On' => 'Date', 'Swift' => 'SWIFT', 'User' => 'Party', 'Account No' => 'Account No.', 'Related' => 'Party', 'Holder' => 'Party',
+        'Stocktakes' => 'Stock Counts', 'Stocktake' => 'Stock Count', 'Invoice Matches' => 'Bill Matches', 'Invoice Match' => 'Bill Match',
     ],
 ];
