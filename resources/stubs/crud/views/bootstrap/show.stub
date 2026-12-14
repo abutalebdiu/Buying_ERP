@@ -42,5 +42,6 @@
                     @if (method_exists(${{varSingular}}, 'edituser') && ${{varSingular}}->edit_id) @lang('by') {{ optional(${{varSingular}}->edituser)->name }} @endif</span>
             </div>
         </div>
+{{relatedSections}}
     </div>
 @endsection

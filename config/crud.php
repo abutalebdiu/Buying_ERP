@@ -49,6 +49,7 @@ return [
         'Setting' => 'ERP Setup',
         'Lc' => 'LC & Banking',
         'HR' => 'HR Setup',
+        'Crm' => 'Party & CRM',
         'Sample' => 'Product & Sample',
         'Quality' => 'QC & Compliance',
         'Finance' => 'Finance Setup',
@@ -57,6 +58,7 @@ return [
     // Icon per module in the sidebar (Bootstrap Icons). Used by erp:make-crud.
     'module_icons' => [
         'Setting' => 'bi bi-gear',
+        'Crm' => 'bi bi-person-lines-fill',
         'Sample' => 'bi bi-palette',
         'Costing' => 'bi bi-calculator',
         'Merchandising' => 'bi bi-bag',
@@ -79,7 +81,83 @@ return [
     | Business rules on top of the table. Columns named here are required on
     | the form even when the table allows null.
     */
-    'required_columns' => ['name', 'title'],
+    'required_columns' => [
+        'name', 'title',
+        // Party & CRM: a contact, address or bank account always belongs to a party.
+        'party_contacts.user_id', 'party_addresses.user_id', 'party_addresses.type', 'party_addresses.address',
+        'party_bank_accounts.user_id', 'party_bank_accounts.bank_name', 'party_bank_accounts.account_name', 'party_bank_accounts.account_no',
+        'certificates.holder_type', 'certificates.holder_id', 'certificates.type', 'certificates.number',
+        'buyer_brands.buyer_id', 'communications.related_type', 'communications.related_id', 'communications.type',
+        'communications.subject', 'communications.happened_at', 'buyer_visits.buyer_id', 'buyer_visits.arrive_on',
+        'buyer_visit_expenses.spent_on', 'buyer_visit_expenses.currency_id', 'opportunities.currency_id',
+    ],
+
+    /*
+    | Columns left off the form (filled by the system or by a later step).
+    */
+    'form_exclude' => ['party_bank_accounts.verified_by', 'buyer_visit_expenses.expense_id'],
+
+    /*
+    | Columns worked out on save: column => [a, b] means a x b (BDT value = amount x rate).
+    */
+    'computed' => [
+        'opportunities' => ['base_amount' => ['expected_value', 'exchange_rate']],
+        'buyer_visit_expenses' => ['base_amount' => ['amount', 'exchange_rate']],
+    ],
+
+    /*
+    | How a row of a related table is named in dropdowns, where the default (code, name ...) is not right.
+    */
+    'label_columns' => ['users' => ['code', 'company_name']],
+
+    /*
+    | The "active" value of a status column that is not 'Active' (users keep 1 / 0).
+    */
+    'active_values' => ['users' => 1],
+
+    /*
+    | Which rows a column may point at: table => column => [column => allowed values].
+    | "any" applies to every table. Parties live in users, told apart by type.
+    */
+    'fk_filters' => [
+        'any' => [
+            'buyer_id' => ['type' => ['buyer', 'customer']],
+            'factory_id' => ['type' => ['factory']],
+            'supplier_id' => ['type' => ['supplier', 'factory']],
+            'vendor_id' => ['type' => ['supplier', 'hotel', 'transport', 'forwarder', 'cnf', 'agent']],
+            'forwarder_id' => ['type' => ['forwarder']],
+            'cnf_agent_id' => ['type' => ['cnf']],
+            'lab_id' => ['type' => ['lab']],
+        ],
+    ],
+
+    /*
+    | A polymorphic id that for now points at one table only: table => [column => table].
+    */
+    'fk_overrides' => [
+        'certificates' => ['holder_id' => 'users'],
+        'communications' => ['related_id' => 'users'],
+    ],
+
+    /*
+    | Format checks: table => [column => regular expression].
+    */
+    'patterns' => [
+        'party_contacts' => ['phone' => '/^\+?[0-9][0-9\s\-()]{6,19}$/'],
+        'party_bank_accounts' => ['swift' => '/^[A-Z]{6}[A-Z0-9]{2}([A-Z0-9]{3})?$/'],
+    ],
+
+    /*
+    | Extra traits for a generated model.
+    */
+    'model_traits' => ['party_bank_accounts' => ['App\Traits\ResetsBankVerification']],
+
+    /*
+    | Child lists shown on a record's page: table => [child table => foreign key].
+    */
+    'children' => [
+        'buyer_visits' => ['buyer_visit_members' => 'buyer_visit_id', 'buyer_visit_expenses' => 'buyer_visit_id'],
+    ],
 
     /*
     | Date pairs: the second may not be before the first.
@@ -90,6 +168,8 @@ return [
         ['from_on', 'to_on'],
         ['valid_from', 'valid_until'],
         ['given_on', 'returned_on'],
+        ['arrive_on', 'leave_on'],
+        ['issued_on', 'expires_on'],
     ],
 
     /*
@@ -110,6 +190,24 @@ return [
         ]],
         'tax_rates' => ['tax_type' => ['vat' => 'VAT', 'ait' => 'AIT', 'tds' => 'TDS', 'vds' => 'VDS']],
         'holidays' => ['type' => ['public' => 'Public holiday', 'festival' => 'Festival', 'weekly' => 'Weekly off', 'company' => 'Company holiday']],
+        'party_addresses' => ['type' => ['bill_to' => 'Bill to', 'ship_to' => 'Ship to', 'notify' => 'Notify party', 'office' => 'Office', 'factory' => 'Factory', 'warehouse' => 'Warehouse']],
+        'certificates' => [
+            'holder_type' => ['App\Models\User' => 'Party'],
+            'type' => [
+                'trade_licence' => 'Trade licence', 'irc' => 'IRC (import)', 'erc' => 'ERC (export)', 'bond_licence' => 'Bond licence',
+                'bgmea' => 'BGMEA membership', 'bkmea' => 'BKMEA membership', 'fire' => 'Fire licence', 'environment' => 'Environment clearance',
+                'rsc' => 'RSC / building safety', 'bsci' => 'amfori BSCI', 'sedex' => 'Sedex / SMETA', 'wrap' => 'WRAP',
+                'oeko_tex' => 'OEKO-TEX', 'gots' => 'GOTS', 'iso' => 'ISO', 'other' => 'Other',
+            ],
+        ],
+        'opportunities' => [
+            'stage' => ['lead' => 'Lead', 'qualified' => 'Qualified', 'quotation' => 'Quotation sent', 'negotiation' => 'Negotiation', 'won' => 'Won', 'lost' => 'Lost'],
+            'source' => ['existing_buyer' => 'Existing buyer', 'referral' => 'Referral', 'trade_fair' => 'Trade fair', 'email' => 'Email', 'website' => 'Website', 'visit' => 'Visit', 'other' => 'Other'],
+        ],
+        'communications' => [
+            'related_type' => ['App\Models\User' => 'Party'],
+            'type' => ['call' => 'Phone call', 'meeting' => 'Meeting', 'email' => 'Email', 'visit' => 'Visit', 'video' => 'Video call', 'message' => 'Message'],
+        ],
         'cost_heads' => ['group' => [
             'fabric' => 'Fabric', 'trims' => 'Trims & accessories', 'cm' => 'CM (making)', 'wash' => 'Washing',
             'print' => 'Print & embroidery', 'test' => 'Testing', 'freight' => 'Freight', 'commission' => 'Commission', 'other' => 'Other',
@@ -123,6 +221,6 @@ return [
         'Uoms' => 'Units of Measure', 'Uom' => 'UOM', 'Hs' => 'HS', 'Aql' => 'AQL', 'Bn' => '(Bangla)',
         'Pct' => '%', 'Lc' => 'LC', 'Btb' => 'BTB', 'Exp' => 'EXP', 'Grn' => 'GRN', 'Grns' => 'GRNs', 'Bom' => 'BOM',
         'Boms' => 'BOMs', 'Rfq' => 'RFQ', 'Rfqs' => 'RFQs', 'Capa' => 'CAPA', 'Capas' => 'CAPAs', 'Coo' => 'COO',
-        'Ta' => 'T&A', 'Fx' => 'FX', 'Po' => 'PO', 'Pos' => 'POs', 'Ci' => 'CI', 'Sod' => 'SoD', 'Reg No' => 'Reg. No.', 'Holiday On' => 'Date',
+        'Ta' => 'T&A', 'Fx' => 'FX', 'Po' => 'PO', 'Pos' => 'POs', 'Ci' => 'CI', 'Sod' => 'SoD', 'Reg No' => 'Reg. No.', 'Holiday On' => 'Date', 'Swift' => 'SWIFT', 'User' => 'Party', 'Account No' => 'Account No.', 'Related' => 'Party', 'Holder' => 'Party',
     ],
 ];

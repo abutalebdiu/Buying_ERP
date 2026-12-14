@@ -43,3 +43,7 @@
 .erp-crud form[data-ajax-table-form] > .row > .col:last-child { margin-left: auto; display: flex; gap: .4rem; }
 .erp-crud form[data-ajax-table-form] select[name=pagination] { width: 90px; }
 .erp-crud form[data-ajax-table-form] .btn { padding: .4rem .9rem; }
+.erp-crud .erp-icon-sm, .erp-icon-sm { width: 32px; height: 32px; font-size: .95rem; }
+.erp-crud .erp-section-title { font-size: .8rem; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: #6c757d; margin: .75rem 0 0; padding-bottom: .35rem; border-bottom: 1px solid #eef0f3; }
+.erp-crud .erp-type-tabs .nav-link { padding: .35rem .8rem; font-size: .875rem; }
+.erp-crud .erp-type-tabs .nav-link:not(.active) { color: #495057; background: #f6f7f9; }

@@ -54,6 +54,8 @@ class ErpMakeCrud extends GeneratorCommand
 
     protected ?array $modelMap = null;
 
+    protected array $columnCache = [];
+
     public function handle()
     {
         $this->table = $this->getNameInput();
@@ -104,6 +106,11 @@ class ErpMakeCrud extends GeneratorCommand
             }
         }
 
+        // A polymorphic id that, for now, only ever points at one table (certificates.holder_id -> users).
+        foreach (config("crud.fk_overrides.{$this->table}", []) as $column => $foreignTable) {
+            $this->foreignKeys[$column] = $foreignTable;
+        }
+
         foreach (Schema::getIndexes($this->table) as $index) {
             if ($index['unique'] && ! $index['primary']) {
                 $this->uniqueIndexes[] = $index['columns'];
@@ -116,8 +123,16 @@ class ErpMakeCrud extends GeneratorCommand
 
         // Business rules kept in config/crud.php, on top of what the table itself says.
         foreach ($this->meta as $name => &$m) {
-            if (in_array($name, config('crud.required_columns', []))) {
+            $required = config('crud.required_columns', []);
+            if (in_array($name, $required) || in_array("{$this->table}.{$name}", $required)) {
                 $m['nullable'] = false;
+            }
+            if (in_array("{$this->table}.{$name}", config('crud.form_exclude', []))) {
+                $m['hidden'] = true;
+            }
+            if ($computed = config("crud.computed.{$this->table}.{$name}")) {
+                $m['hidden'] = true;
+                $m['computed'] = $computed;
             }
             if ($options = config("crud.column_options.{$this->table}.{$name}")) {
                 $m['kind'] = 'enum';
@@ -138,6 +153,37 @@ class ErpMakeCrud extends GeneratorCommand
         }
 
         return null;
+    }
+
+    /** Which rows of the related table a column may point at (buyer_id -> users of type buyer). */
+    protected function fkFilters(string $column): array
+    {
+        return config("crud.fk_filters.{$this->table}.{$column}") ?? config("crud.fk_filters.any.{$column}") ?? [];
+    }
+
+    protected function exportList(array $values): string
+    {
+        return '[' . implode(', ', array_map(fn ($v) => var_export($v, true), $values)) . ']';
+    }
+
+    /** Read another table the same way (used for the related lists on a show page). */
+    /** Columns of the table being read now; the parent class caches only the first table it saw. */
+    protected function getColumns(): ?array
+    {
+        return $this->columnCache[$this->table] ??= Schema::getColumns($this->table);
+    }
+
+    protected function metaFor(string $table): array
+    {
+        $saved = [$this->table, $this->meta, $this->foreignKeys, $this->uniqueIndexes];
+        $this->table = $table;
+        $this->meta = $this->foreignKeys = $this->uniqueIndexes = [];
+        $this->readTable();
+        $columns = $this->formColumns();
+        $hasStatus = $this->hasColumn('status');
+        [$this->table, $this->meta, $this->foreignKeys, $this->uniqueIndexes] = $saved;
+
+        return [$columns, $hasStatus];
     }
 
     protected function exportOptions(array $options): string
@@ -208,6 +254,10 @@ class ErpMakeCrud extends GeneratorCommand
 
     protected function labelColumns(string $table): array
     {
+        if ($own = config("crud.label_columns.{$table}")) {
+            return $own;
+        }
+
         $columns = Schema::getColumnListing($table);
         $found = array_values(array_intersect(self::LABEL_COLUMNS, $columns));
 
@@ -222,7 +272,7 @@ class ErpMakeCrud extends GeneratorCommand
     /** Columns that appear on the form. */
     protected function formColumns(): array
     {
-        return array_values(array_filter($this->meta, fn ($m) => ! in_array($m['name'], $this->unwantedColumns)));
+        return array_values(array_filter($this->meta, fn ($m) => ! in_array($m['name'], $this->unwantedColumns) && empty($m['hidden'])));
     }
 
     protected function hasColumn(string $column): bool
@@ -349,8 +399,9 @@ class ErpMakeCrud extends GeneratorCommand
             '{{searchColumns}}' => implode(', ', $search),
             '{{exportColumns}}' => implode("\n", $export),
             '{{lookups}}' => $lookups ? implode("\n", $lookups) : '',
-            '{{storeExtra}}' => $this->auditArray(['entry_id' => "auth('admin')->id()", 'status' => "'Active'"]),
-            '{{updateExtra}}' => $this->auditArray(['edit_id' => "auth('admin')->id()"]),
+            '{{storeExtra}}' => $this->withComputed($this->auditArray(['entry_id' => "auth('admin')->id()", 'status' => "'Active'"])),
+            '{{updateExtra}}' => $this->withComputed($this->auditArray(['edit_id' => "auth('admin')->id()"])),
+            '{{showRelated}}' => $this->relatedCode(),
             '{{deleteAudit}}' => $this->hasColumn('deleted_id')
                 ? "\$" . Str::lower($this->name) . "->update(['deleted_id' => auth('admin')->id()]);\n            "
                 : '',
@@ -371,6 +422,76 @@ class ErpMakeCrud extends GeneratorCommand
         ]));
 
         return $this;
+    }
+
+    /** Values worked out on save, never typed (base_amount = amount x exchange_rate). */
+    protected function withComputed(string $array): string
+    {
+        $parts = [];
+        foreach ($this->meta as $m) {
+            if (! empty($m['computed'])) {
+                [$a, $b] = $m['computed'];
+                $parts[] = "'{$m['name']}' => round((float) \$request->input('{$a}', 0) * (float) \$request->input('{$b}', 1), " . ($m['scale'] ?? 2) . ')';
+            }
+        }
+        if (! $parts) {
+            return $array;
+        }
+
+        return rtrim($array, ']') . ($array === '[]' ? '' : ', ') . implode(', ', $parts) . ']';
+    }
+
+    /** Rows of the child tables named in config crud.children, for the show page. */
+    protected function relatedCode(): string
+    {
+        $lines = [];
+        foreach (config("crud.children.{$this->table}", []) as $child => $fk) {
+            $class = $this->modelForTable($child);
+            if (! $class) {
+                $this->warn("  child table {$child} has no model yet; generate it first.");
+                continue;
+            }
+            $lines[] = "            '{$child}' => \\{$class}::query()->where('{$fk}', \${$this->varSingularName()}->id)->latest('id')->get(),";
+        }
+
+        return $lines ? "\n        \$related = [\n" . implode("\n", $lines) . "\n        ];\n" : "\n        \$related = [];\n";
+    }
+
+    /** One list per child table under the show card, each with its own Add button. */
+    protected function relatedSections(): string
+    {
+        $var = '$' . $this->varSingularName();
+        $out = [];
+        foreach (config("crud.children.{$this->table}", []) as $child => $fk) {
+            [$columns, $hasStatus] = $this->metaFor($child);
+            $route = Str::lower(Str::studly(Str::singular($child)));
+            $cols = [];
+            foreach ($columns as $c) {
+                if ($c['name'] === $fk) {
+                    continue;
+                }
+                $expr = trim(Str::between($this->displayExpr($c, '$r'), '{{', '}}'));
+                $cols[] = "                '{$c['title']}' => fn (\$r) => {$expr},";
+            }
+            if ($hasStatus) {
+                $cols[] = "                'Status' => fn (\$r) => \$r->status,";
+            }
+            $title = $this->nice(Str::headline(Str::plural(Str::studly(Str::singular($child)))));
+            $out[] = "        @include('admin.partials.erp-related', [\n"
+                . "            'title' => '{$title}',\n"
+                . "            'route' => '{$route}',\n"
+                . "            'rows' => \$related['{$child}'] ?? collect(),\n"
+                . "            'addQuery' => ['{$fk}' => {$var}->id],\n"
+                . "            'columns' => [\n" . implode("\n", $cols) . "\n            ],\n"
+                . '        ])';
+        }
+
+        return $out ? "\n" . implode("\n", $out) : '';
+    }
+
+    protected function varSingularName(): string
+    {
+        return Str::lower($this->name);
     }
 
     protected function auditArray(array $pairs): string
@@ -399,9 +520,13 @@ class ErpMakeCrud extends GeneratorCommand
         if (in_array('deleted_at', $foreign)) {
             $code .= "\n                ->whereNull('deleted_at')";
         }
+        foreach ($this->fkFilters($m['name']) as $column => $values) {
+            $code .= "\n                ->whereIn('{$column}', " . $this->exportList($values) . ')';
+        }
         if (in_array('status', $foreign)) {
             // Active rows, plus the one already saved so an edit never loses its value.
-            $code .= "\n                ->where(fn (\$q) => \$q->where('status', 'Active')->orWhere('id', \$item?->{$m['name']}))";
+            $active = var_export(config("crud.active_values.{$t}", 'Active'), true);
+            $code .= "\n                ->where(fn (\$q) => \$q->where('status', {$active})->orWhere('id', \$item?->{$m['name']}))";
         }
         $code .= "\n                ->orderBy('{$cols[0]}')->get({$select})"
             . "\n                ->mapWithKeys(fn (\$r) => [\$r->id => {$label}]),";
@@ -417,7 +542,9 @@ class ErpMakeCrud extends GeneratorCommand
         switch ($m['kind']) {
             case 'fk':
                 $rules[] = "'integer'";
-                $rules[] = "'exists:{$m['foreign_table']},id'";
+                $rules[] = ($filters = $this->fkFilters($m['name']))
+                    ? "Rule::exists('{$m['foreign_table']}', 'id')" . collect($filters)->map(fn ($v, $c) => "->whereIn('{$c}', " . $this->exportList($v) . ')')->implode('')
+                    : "'exists:{$m['foreign_table']},id'";
                 if ($m['foreign_table'] === $this->table) {
                     // A row cannot be its own parent.
                     $rules[] = 'Rule::notIn(array_filter([$id]))';
@@ -458,6 +585,10 @@ class ErpMakeCrud extends GeneratorCommand
                     $rules[] = ($m['fixed'] ?? false) ? "'size:{$m['max']}'" : "'max:{$m['max']}'";
                 }
                 break;
+        }
+
+        if ($pattern = config("crud.patterns.{$this->table}.{$m['name']}")) {
+            $rules[] = var_export('regex:' . $pattern, true);
         }
 
         foreach ($this->uniqueIndexes as $columns) {
@@ -509,7 +640,7 @@ class ErpMakeCrud extends GeneratorCommand
 
         $this->put($this->_getModelPath($this->name), $this->fill('model', [
             '{{softDeletesNamespace}}' => $soft ? "use Illuminate\\Database\\Eloquent\\SoftDeletes;\n" : '',
-            '{{softDeletes}}' => $soft ? ', SoftDeletes' : '',
+            '{{softDeletes}}' => ($soft ? ', SoftDeletes' : '') . collect(config("crud.model_traits.{$this->table}", []))->map(fn ($t) => ', \\' . ltrim($t, '\\'))->implode(''),
             '{{casts}}' => $casts ? "\n    protected \$casts = [\n" . implode("\n", $casts) . "\n    ];\n" : '',
             '{{scopeActive}}' => $this->hasColumn('status')
                 ? "\n    public function scopeActive(\$query)\n    {\n        return \$query->where('status', 'Active');\n    }\n"
@@ -552,6 +683,7 @@ class ErpMakeCrud extends GeneratorCommand
             '{{statusCell}}' => $this->hasColumn('status')
                 ? "\n                <td><span class=\"btn btn-{{ statusButton(\$item->status) }} btn-sm\">{{ \$item->status }}</span></td>"
                 : '',
+            '{{relatedSections}}' => $this->relatedSections(),
             '{{searchPlaceholder}}' => implode(', ', array_map(fn ($m) => $m['title'], array_filter($this->formColumns(), fn ($m) => in_array($m['kind'], ['text', 'email'])))) ?: 'Search',
         ];
 
@@ -588,11 +720,17 @@ class ErpMakeCrud extends GeneratorCommand
     {
         $required = ($m['kind'] === 'bool' || ! $m['nullable']);
         $default = $m['default'] !== null ? var_export((string) $m['default'], true) : 'null';
+        if ($m['kind'] === 'enum' && count($m['options']) === 1) {
+            // Only one choice so far (a polymorphic type that points at one table): pick it.
+            $default = var_export((string) array_key_first($m['options']), true);
+        }
 
         $value = match ($m['kind']) {
             'date' => "old('{$m['name']}', optional(\$item?->{$m['name']})->format('Y-m-d'))",
             'datetime' => "old('{$m['name']}', optional(\$item?->{$m['name']})->format('Y-m-d\\TH:i'))",
             'bool' => "(string) (int) old('{$m['name']}', \$item ? (int) \$item->{$m['name']} : " . ($m['default'] !== null ? (int) $m['default'] : 0) . ')',
+            // A related record can be preselected from the address: /create?user_id=5.
+            'fk' => "old('{$m['name']}', \$item?->{$m['name']} ?? request()->query('{$m['name']}'))",
             default => "old('{$m['name']}', \$item?->{$m['name']} ?? {$default})",
         };
 

@@ -58,12 +58,12 @@ class {{modelName}}Controller extends Controller
 
         $notify[] = ['success', '{{modelTitle}} successfully added'];
 
-        return to_route('admin.{{route}}.index')->withNotify($notify);
+        return $this->backTo('admin.{{route}}.index')->withNotify($notify);
     }
 
     public function show({{modelName}} ${{varSingular}})
-    {
-        return view('{{viewPath}}.show', compact('{{varSingular}}'));
+    {{{showRelated}}
+        return view('{{viewPath}}.show', compact('{{varSingular}}', 'related'));
     }
 
     public function edit({{modelName}} ${{varSingular}})
@@ -77,7 +77,7 @@ class {{modelName}}Controller extends Controller
 
         $notify[] = ['success', '{{modelTitle}} successfully updated'];
 
-        return to_route('admin.{{route}}.index')->withNotify($notify);
+        return $this->backTo('admin.{{route}}.index')->withNotify($notify);
     }
 
     public function destroy({{modelName}} ${{varSingular}})
@@ -92,7 +92,7 @@ class {{modelName}}Controller extends Controller
 
         $notify[] = ['success', '{{modelTitle}} deleted successfully'];
 
-        return to_route('admin.{{route}}.index')->withNotify($notify);
+        return $this->backTo('admin.{{route}}.index')->withNotify($notify);
     }
 
     /** Dropdown options for the form. */
@@ -101,5 +101,17 @@ class {{modelName}}Controller extends Controller
         return [
 {{lookups}}
         ];
+    }
+
+    /** After saving, go back to the page the form was opened from, if it is a page of this admin panel. */
+    protected function backTo(string $route)
+    {
+        $to = (string) request('return_to');
+
+        if (str_starts_with($to, '/admin/') && ! str_contains($to, '//')) {
+            return redirect($to);
+        }
+
+        return to_route($route);
     }
 }

@@ -5,12 +5,15 @@
 --}}
 @php
     $invalid = fn (string $field) => $errors->has($field) ? 'is-invalid' : '';
+    // Opened from another page (a party's page, a visit's page): go back there after saving.
+    $returnTo = (string) old('return_to', request('return_to'));
+    $returnTo = str_starts_with($returnTo, '/admin/') && ! str_contains($returnTo, '//') ? $returnTo : null;
 @endphp
 
 <x-form-card :title="$item ? __('Edit {{modelTitle}}') : __('Add New {{modelTitle}}')"
              :action="$item ? route('admin.{{route}}.update', $item->id) : route('admin.{{route}}.store')"
              :method="$item ? 'PUT' : 'POST'"
-             :back="route('admin.{{route}}.index')"
+             :back="$returnTo ?: route('admin.{{route}}.index')"
              back-label="{{modelTitlePlural}}"
              :submit="$item ? 'Update' : 'Save'">
 
@@ -25,6 +28,10 @@
     <div class="col-12">
         <small class="text-muted">@lang('Fields marked') <span class="text-danger">*</span> @lang('are required.')</small>
     </div>
+
+    @if ($returnTo)
+        <input type="hidden" name="return_to" value="{{ $returnTo }}">
+    @endif
 
 {{formFields}}
 </x-form-card>
