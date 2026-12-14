@@ -75,4 +75,30 @@ return array (
       ),
     ),
   ),
+  'Sample' => 
+  array (
+    'label' => 'Product & Sample',
+    'icon' => 'bi bi-palette',
+    'items' => 
+    array (
+      0 => 
+      array (
+        'route' => 'admin.color.index',
+        'label' => 'Colors',
+        'icon' => 'bi bi-circle',
+      ),
+      1 => 
+      array (
+        'route' => 'admin.size.index',
+        'label' => 'Sizes',
+        'icon' => 'bi bi-circle',
+      ),
+      2 => 
+      array (
+        'route' => 'admin.sampletype.index',
+        'label' => 'Sample Types',
+        'icon' => 'bi bi-circle',
+      ),
+    ),
+  ),
 );

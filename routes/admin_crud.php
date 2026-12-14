@@ -21,3 +21,6 @@ Route::resource('paymentterm', \App\Http\Controllers\Admin\Setting\PaymentTermCo
 Route::resource('port', \App\Http\Controllers\Admin\Setting\PortController::class);
 Route::resource('hscode', \App\Http\Controllers\Admin\Setting\HsCodeController::class);
 Route::resource('season', \App\Http\Controllers\Admin\Setting\SeasonController::class);
+Route::resource('color', \App\Http\Controllers\Admin\Sample\ColorController::class);
+Route::resource('size', \App\Http\Controllers\Admin\Sample\SizeController::class);
+Route::resource('sampletype', \App\Http\Controllers\Admin\Sample\SampleTypeController::class);
