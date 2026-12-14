@@ -4,11 +4,12 @@
         <thead class="table-light">
         <tr>
             <th style="width:60px">@lang('SL')</th>
-            <th>@lang('Reg. No.')</th>
-            <th>@lang('Model')</th>
+            <th>@lang('Registration No.')</th>
+            <th>@lang('Make & Model')</th>
             <th>@lang('Driver')</th>
             <th>@lang('Fitness Expires On')</th>
             <th>@lang('Tax Token Expires On')</th>
+            <th>@lang('Insurance Expires On')</th>
             <th>@lang('Entry By')</th>
             <th>@lang('Status')</th>
             <th class="text-end" style="width:80px">@lang('Action')</th>
@@ -20,9 +21,10 @@
                 <td>{{ $vehicles->firstItem() + $loop->index }}</td>
                 <td>{{ $item->reg_no }}</td>
                 <td>{{ $item->model }}</td>
-                <td>{{ optional($item->driver)->name }}</td>
+                <td>{{ collect([optional($item->driver)->emp_id, optional($item->driver)->name])->filter()->implode(' - ') }}</td>
                 <td>{{ optional($item->fitness_expires_on)->format('d M Y') }}</td>
                 <td>{{ optional($item->tax_token_expires_on)->format('d M Y') }}</td>
+                <td>{{ optional($item->insurance_expires_on)->format('d M Y') }}</td>
                 <td>{{ optional($item->entryuser)->name }}</td>
                 <td><span class="btn btn-{{ statusButton($item->status) }} btn-sm">{{ $item->status }}</span></td>
                 <td class="text-end">

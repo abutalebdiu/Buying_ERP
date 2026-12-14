@@ -21,7 +21,7 @@
             </div>
             <div class="card-body">
                 <x-ajax-table :url="route('admin.holiday.index')" id="holidayTable" exports
-                              placeholder="Name">
+                              placeholder="Holiday">
                 </x-ajax-table>
             </div>
         </div>

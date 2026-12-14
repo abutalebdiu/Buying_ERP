@@ -23,8 +23,9 @@ class HolidayController extends Controller
         return [
             'SL' => null,
             'Date' => 'holiday_on',
-            'Name' => 'name',
+            'Holiday' => 'name',
             'Type' => 'type',
+            'Remarks' => 'remarks',
             'Entry User' => 'entryuser.name',
             'Status' => 'status',
         ];
@@ -64,12 +65,14 @@ class HolidayController extends Controller
 
         $notify[] = ['success', 'Holiday successfully added'];
 
-        return to_route('admin.holiday.index')->withNotify($notify);
+        return $this->backTo('admin.holiday.index')->withNotify($notify);
     }
 
     public function show(Holiday $holiday)
     {
-        return view('admin.hr.holidays.show', compact('holiday'));
+        $related = [];
+
+        return view('admin.hr.holidays.show', compact('holiday', 'related'));
     }
 
     public function edit(Holiday $holiday)
@@ -83,7 +86,7 @@ class HolidayController extends Controller
 
         $notify[] = ['success', 'Holiday successfully updated'];
 
-        return to_route('admin.holiday.index')->withNotify($notify);
+        return $this->backTo('admin.holiday.index')->withNotify($notify);
     }
 
     public function destroy(Holiday $holiday)
@@ -99,7 +102,7 @@ class HolidayController extends Controller
 
         $notify[] = ['success', 'Holiday deleted successfully'];
 
-        return to_route('admin.holiday.index')->withNotify($notify);
+        return $this->backTo('admin.holiday.index')->withNotify($notify);
     }
 
     /** Dropdown options for the form. */
@@ -108,5 +111,17 @@ class HolidayController extends Controller
         return [
 
         ];
+    }
+
+    /** After saving, go back to the page the form was opened from, if it is a page of this admin panel. */
+    protected function backTo(string $route)
+    {
+        $to = (string) request('return_to');
+
+        if (str_starts_with($to, '/admin/') && ! str_contains($to, '//')) {
+            return redirect($to);
+        }
+
+        return to_route($route);
     }
 }

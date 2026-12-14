@@ -208,3 +208,25 @@ Route::controller(\App\Http\Controllers\Admin\Budget\BudgetDeskController::class
     Route::get('treasury-desk', 'treasury')->name('treasury.desk');
     Route::post('treasury-desk/settings', 'settings')->name('treasury.settings');
 });
+Route::resource('jobpost', \App\Http\Controllers\Admin\HR\JobPostController::class);
+Route::resource('applicant', \App\Http\Controllers\Admin\HR\ApplicantController::class);
+Route::resource('performancereview', \App\Http\Controllers\Admin\HR\PerformanceReviewController::class);
+Route::resource('travelrequest', \App\Http\Controllers\Admin\HR\TravelRequestController::class);
+Route::resource('assetcustody', \App\Http\Controllers\Admin\Asset\AssetCustodyController::class);
+Route::resource('assetmaintenance', \App\Http\Controllers\Admin\Asset\AssetMaintenanceController::class);
+// HR & admin (design 7.15): the desk, who holds which asset, CVs and hiring, review finalising, trip approval and settlement, weekly offs.
+Route::controller(\App\Http\Controllers\Admin\HR\HrDeskController::class)->group(function () {
+    Route::get('hr-desk', 'desk')->name('hrdesk.index');
+    Route::post('hr-desk/settings', 'settings')->name('hrdesk.settings');
+    Route::get('asset-custody-report', 'custody')->name('hrdesk.custody');
+    Route::post('assetcustody/{custody}/return', 'giveBack')->whereNumber('custody')->name('hrdesk.return');
+    Route::post('applicant/{applicant}/cv', 'uploadCv')->whereNumber('applicant')->name('hrdesk.cvupload');
+    Route::get('applicant/{applicant}/cv', 'cv')->whereNumber('applicant')->name('hrdesk.cv');
+    Route::post('applicant/{applicant}/hire', 'hire')->whereNumber('applicant')->name('hrdesk.hire');
+    Route::post('performancereview/{review}/finalise', 'finalise')->whereNumber('review')->name('hrdesk.finalise');
+    Route::post('travelrequest/{trip}/approve', 'approve')->whereNumber('trip')->name('hrdesk.tripapprove');
+    Route::post('travelrequest/{trip}/reject', 'reject')->whereNumber('trip')->name('hrdesk.tripreject');
+    Route::post('travelrequest/{trip}/cancel', 'cancel')->whereNumber('trip')->name('hrdesk.tripcancel');
+    Route::post('travelrequest/{trip}/settle', 'settle')->whereNumber('trip')->name('hrdesk.tripsettle');
+    Route::post('holiday/weekly', 'weekly')->name('hrdesk.weekly');
+});

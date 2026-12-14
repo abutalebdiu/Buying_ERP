@@ -21,7 +21,7 @@
             </div>
             <div class="card-body">
                 <x-ajax-table :url="route('admin.vehicle.index')" id="vehicleTable" exports
-                              placeholder="Reg. No., Model">
+                              placeholder="Registration No., Make & Model">
                 </x-ajax-table>
             </div>
         </div>

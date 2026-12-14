@@ -15,10 +15,10 @@
                 </div>
                 <div class="d-flex gap-2">
                     <a href="{{ route('admin.holiday.index') }}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-list-ul"></i> @lang('Holidays')</a>
-                    @if (adminCan('admin.holiday.edit'))
+                    @if (adminCan('admin.holiday.edit') && ! $holiday->record_locked)
                         <a href="{{ route('admin.holiday.edit', $holiday->id) }}" class="btn btn-primary btn-sm"><i class="bi bi-pencil"></i> @lang('Edit')</a>
                     @endif
-                    @if (adminCan('admin.holiday.destroy'))
+                    @if (adminCan('admin.holiday.destroy') && ! $holiday->record_locked)
                         <a href="javascript:;" class="btn btn-outline-danger btn-sm"
                            onclick="return confirmDelete('{{ route('admin.holiday.destroy', $holiday->id) }}')"><i class="bi bi-trash"></i> @lang('Delete')</a>
                     @endif
@@ -31,12 +31,16 @@
                         <dd>{{ optional($holiday->holiday_on)->format('d M Y') }}</dd>
                     </div>
                     <div class="col-12 col-md-4">
-                        <dt>@lang('Name')</dt>
+                        <dt>@lang('Holiday')</dt>
                         <dd>{{ $holiday->name }}</dd>
                     </div>
                     <div class="col-12 col-md-4">
                         <dt>@lang('Type')</dt>
                         <dd>{{ ['public' => 'Public holiday', 'festival' => 'Festival', 'weekly' => 'Weekly off', 'company' => 'Company holiday'][$holiday->type] ?? $holiday->type }}</dd>
+                    </div>
+                    <div class="col-12">
+                        <dt>@lang('Remarks')</dt>
+                        <dd>{!! nl2br(e($holiday->remarks)) !!}</dd>
                     </div>
                     @isset($holiday->status)
                         <div class="col-12 col-md-4">
@@ -53,5 +57,6 @@
                     @if (method_exists($holiday, 'edituser') && $holiday->edit_id) @lang('by') {{ optional($holiday->edituser)->name }} @endif</span>
             </div>
         </div>
+
     </div>
 @endsection

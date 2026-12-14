@@ -249,9 +249,14 @@ return [
         ],
     ],
     'HR' => [
-        'label' => 'HR Setup',
+        'label' => 'HR & Admin',
         'icon' => 'bi bi-people',
         'items' => [
+            [
+                'route' => 'admin.hrdesk.index',
+                'label' => 'HR & Admin Desk',
+                'icon' => 'bi bi-circle',
+            ],
             [
                 'route' => 'admin.designation.index',
                 'label' => 'Designations',
@@ -265,6 +270,26 @@ return [
             [
                 'route' => 'admin.vehicle.index',
                 'label' => 'Vehicles',
+                'icon' => 'bi bi-circle',
+            ],
+            [
+                'route' => 'admin.jobpost.index',
+                'label' => 'Job Posts',
+                'icon' => 'bi bi-circle',
+            ],
+            [
+                'route' => 'admin.applicant.index',
+                'label' => 'Applicants',
+                'icon' => 'bi bi-circle',
+            ],
+            [
+                'route' => 'admin.performancereview.index',
+                'label' => 'Performance Reviews',
+                'icon' => 'bi bi-circle',
+            ],
+            [
+                'route' => 'admin.travelrequest.index',
+                'label' => 'Office Travel',
                 'icon' => 'bi bi-circle',
             ],
         ],
@@ -674,6 +699,27 @@ return [
             [
                 'route' => 'admin.cashforecast.index',
                 'label' => 'Cash Forecasts',
+                'icon' => 'bi bi-circle',
+            ],
+        ],
+    ],
+    'Asset' => [
+        'label' => 'Admin & Assets',
+        'icon' => 'bi bi-pc-display',
+        'items' => [
+            [
+                'route' => 'admin.hrdesk.custody',
+                'label' => 'Who Holds Which Asset',
+                'icon' => 'bi bi-circle',
+            ],
+            [
+                'route' => 'admin.assetcustody.index',
+                'label' => 'Asset Handovers',
+                'icon' => 'bi bi-circle',
+            ],
+            [
+                'route' => 'admin.assetmaintenance.index',
+                'label' => 'Asset Repairs and Services',
                 'icon' => 'bi bi-circle',
             ],
         ],

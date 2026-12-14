@@ -5,7 +5,7 @@
         <tr>
             <th style="width:60px">@lang('SL')</th>
             <th>@lang('Date')</th>
-            <th>@lang('Name')</th>
+            <th>@lang('Holiday')</th>
             <th>@lang('Type')</th>
             <th>@lang('Entry By')</th>
             <th>@lang('Status')</th>

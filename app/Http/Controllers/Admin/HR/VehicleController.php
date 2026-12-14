@@ -22,11 +22,17 @@ class VehicleController extends Controller
     {
         return [
             'SL' => null,
-            'Reg. No.' => 'reg_no',
-            'Model' => 'model',
-            'Driver' => 'driver.name',
+            'Registration No.' => 'reg_no',
+            'Make & Model' => 'model',
+            'Fuel' => 'fuel_type',
+            'Branch' => 'branch.code',
+            'Fixed Asset (optional)' => 'asset.code',
+            'Driver' => 'driver.emp_id',
             'Fitness Expires On' => 'fitness_expires_on',
             'Tax Token Expires On' => 'tax_token_expires_on',
+            'Insurance Expires On' => 'insurance_expires_on',
+            'Route Permit Expires On' => 'route_permit_expires_on',
+            'Remarks' => 'remarks',
             'Entry User' => 'entryuser.name',
             'Status' => 'status',
         ];
@@ -35,7 +41,7 @@ class VehicleController extends Controller
     public function index(Request $request)
     {
         $query = Vehicle::query()
-            ->with(['entryuser:id,name', 'driver'])
+            ->with(['entryuser:id,name', 'branch', 'asset', 'driver'])
             ->latest();
 
         $this->applySearch($request, $query, ['reg_no', 'model']);
@@ -66,12 +72,16 @@ class VehicleController extends Controller
 
         $notify[] = ['success', 'Vehicle successfully added'];
 
-        return to_route('admin.vehicle.index')->withNotify($notify);
+        return $this->backTo('admin.vehicle.index')->withNotify($notify);
     }
 
     public function show(Vehicle $vehicle)
     {
-        return view('admin.hr.vehicles.show', compact('vehicle'));
+        $related = [
+            'travel_requests' => \App\Models\HR\TravelRequest::query()->where('vehicle_id', $vehicle->id)->latest('id')->get(),
+        ];
+
+        return view('admin.hr.vehicles.show', compact('vehicle', 'related'));
     }
 
     public function edit(Vehicle $vehicle)
@@ -85,7 +95,7 @@ class VehicleController extends Controller
 
         $notify[] = ['success', 'Vehicle successfully updated'];
 
-        return to_route('admin.vehicle.index')->withNotify($notify);
+        return $this->backTo('admin.vehicle.index')->withNotify($notify);
     }
 
     public function destroy(Vehicle $vehicle)
@@ -101,18 +111,40 @@ class VehicleController extends Controller
 
         $notify[] = ['success', 'Vehicle deleted successfully'];
 
-        return to_route('admin.vehicle.index')->withNotify($notify);
+        return $this->backTo('admin.vehicle.index')->withNotify($notify);
     }
 
     /** Dropdown options for the form. */
     protected function lookups(?Vehicle $item = null): array
     {
         return [
+            'branchOptions' => DB::table('branches')
+                ->whereNull('deleted_at')
+                ->where(fn ($q) => $q->where('status', 'Active')->orWhere('id', $item?->branch_id))
+                ->orderBy('code')->get(['id', 'code', 'name'])
+                ->mapWithKeys(fn ($r) => [$r->id => collect([$r->code, $r->name])->filter()->implode(' - ')]),
+            'assetOptions' => DB::table('assets')
+                ->whereNull('deleted_at')
+                ->where(fn ($q) => $q->where('status', 'Active')->orWhere('id', $item?->asset_id))
+                ->orderBy('code')->get(['id', 'code', 'title'])
+                ->mapWithKeys(fn ($r) => [$r->id => collect([$r->code, $r->title])->filter()->implode(' - ')]),
             'driverOptions' => DB::table('employees')
                 ->whereNull('deleted_at')
                 ->where(fn ($q) => $q->where('status', 'Active')->orWhere('id', $item?->driver_id))
-                ->orderBy('name')->get(['id', 'name'])
-                ->mapWithKeys(fn ($r) => [$r->id => $r->name]),
+                ->orderBy('emp_id')->get(['id', 'emp_id', 'name'])
+                ->mapWithKeys(fn ($r) => [$r->id => collect([$r->emp_id, $r->name])->filter()->implode(' - ')]),
         ];
+    }
+
+    /** After saving, go back to the page the form was opened from, if it is a page of this admin panel. */
+    protected function backTo(string $route)
+    {
+        $to = (string) request('return_to');
+
+        if (str_starts_with($to, '/admin/') && ! str_contains($to, '//')) {
+            return redirect($to);
+        }
+
+        return to_route($route);
     }
 }
