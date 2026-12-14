@@ -62,7 +62,7 @@ Change a rule, then run the command again with `--force` for that table.
 | ERP Setup | currencies, exchange_rates, branches, cost_centers, uoms, incoterms, payment_terms, ports, hs_codes, seasons |
 | Product & Sample | styles (with photo), size_sets (+ sizes), boms (+ items), samples (+ buyer comments), lab_dips, trims_approvals, style_colors, tech_packs, colors, sizes, sample_types |
 | Costing & Commission | cost_sheets (+ lines, revisions), inquiries (+ style lines), commission_agreements (+ rules), cost_heads |
-| Merchandising | delay_reasons |
+| Merchandising | Order Board and order page (hand-written, on `orders`), order_deliveries, order_size_breakdowns, ta_templates (+ tasks), ta_tasks, commission_shares, order_revisions, delay_reasons |
 | QC & Compliance | defect_codes, aql_plans |
 | Finance Setup | tax_rates, asset_categories |
 | HR Setup | designations, holidays, vehicles |
@@ -79,7 +79,18 @@ Costing & Commission (Decisions Master D03, D04, D06):
 - On a commission sheet with no basis typed, the basis and rate come from the buyer's active agreement: a style rule first, then a category rule, then the whole agreement; higher priority and the highest "from qty" not above the order qty win. With no agreement in force the basis must be typed.
 - An agreement says the money path: full payment through the buying house, or commission only (then who pays, buyer or factory, is required).
 - "Save as revision" keeps a copy of the sheet and its lines with a reason (`admin.costsheet.revise`); each revision opens on its own page.
-- commission_shares (how one order's commission is split) needs orders and comes with the Order module.
+
+Merchandising & Order (design 7.5, Decisions Master D02, D03, D04, D06):
+
+- The existing sales order is the order: it is made and priced on the order screen (`admin.order.*`, products, quantities, prices, VAT/AIT, payments). A buyer can now take an order there as well as a trading customer. The order screen has a Merchandising button.
+- The order page (`admin.ordermerch.show`, menu Merchandising > Order Board) adds the merchandising terms: business model (buying-house commission or direct export), money path, season, brand, merchandiser, currency and rate to BDT, incoterm, payment term, ports, ship mode and ship tolerance. Each line gets its style (this buyer's only), colour (the style's colours), unit, factory, factory price and ship date.
+- Confirm (Draft only) needs a currency and a style and factory on every line. On a commission order it fixes the commission: a line's own basis first, then the order's, then the buyer's agreement for that line's style (style rule, category rule, whole agreement). A direct export order has no commission; its page shows the margin (buyer price less factory price).
+- After confirmation every change, on the order page or on the old order form, is applied at once and kept as a revision with what changed and why; a second user approves it (`admin.ordermerch.approverevision`).
+- Status moves: Confirmed > In production > Shipped > Closed; Cancelled from any open state with a reason. A closed or cancelled order takes no more deliveries, tasks or shares.
+- Deliveries (by line or for the whole order) stay within the quantity plus the ship tolerance; the destination cannot be the loading port. A colour and size breakdown stays within its line.
+- A T&A template lists tasks counted from the order date, the confirmation date or the first ex-factory date; "Make Plan" writes the order's tasks with their dates. A task done after its planned date needs a delay reason; the page marks late tasks.
+- Commission shares split a confirmed order's commission to an agent (party type agent) or an employee, as a percent of the commission, per piece or a fixed amount, in the order currency and BDT; together they cannot pass the commission.
+- A line with planned deliveries or a size breakdown cannot be removed on the order form, and a confirmed order, or one with deliveries, tasks or shares, cannot be deleted.
 
 Products (his own screen) gained Item Type (required), Unit, HS Code and SKU.
 
