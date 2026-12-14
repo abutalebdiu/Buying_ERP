@@ -1,0 +1,8 @@
+    <x-form-field label="{{title}}" name="{{column}}" width="{{width}}"{{required}}>
+        <select id="{{column}}" name="{{column}}" class="form-select {{ $invalid('{{column}}') }}"{{attrs}}>
+            <option value="">@lang('Select {{title}}')</option>
+            @foreach (${{relation}}Options as $optionId => $optionLabel)
+                <option value="{{ $optionId }}" @selected((string) {{value}} === (string) $optionId)>{{ $optionLabel }}</option>
+            @endforeach
+        </select>
+    </x-form-field>

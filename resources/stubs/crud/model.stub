@@ -1,0 +1,15 @@
+<?php
+
+namespace {{modelNamespace}};
+
+use App\Traits\Searchable;
+use Illuminate\Database\Eloquent\Model;
+{{softDeletesNamespace}}
+class {{modelName}} extends Model
+{
+    use Searchable{{softDeletes}};
+
+    protected $table = '{{table}}';
+
+    protected $guarded = ['id'];
+{{casts}}{{scopeActive}}{{relations}}}

@@ -1,0 +1,34 @@
+<?php
+
+namespace {{requestNamespace}};
+
+use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
+
+/**
+ * Validation for {{modelTitlePlural}}, built from the column types of `{{table}}`
+ * (required/nullable, string length, numbers, dates, lists, related rows, unique keys).
+ */
+class {{modelName}}Request extends FormRequest
+{
+    public function authorize(): bool
+    {
+        return auth('admin')->check();
+    }
+
+    public function rules(): array
+    {
+        $id = $this->route('{{routeParam}}')?->id;
+
+        return [
+{{rules}}
+        ];
+    }
+
+    public function attributes(): array
+    {
+        return collect($this->rules())->keys()
+            ->mapWithKeys(fn ($field) => [$field => \Illuminate\Support\Str::of($field)->beforeLast('_id')->replace('_', ' ')->title()->toString()])
+            ->all();
+    }
+}

@@ -20,6 +20,7 @@
     "require-dev": {
         "barryvdh/laravel-debugbar": "^3.15",
         "fakerphp/faker": "^1.9.1",
+        "ibex/crud-generator": "^2.1",
         "laravel/breeze": "^2.3",
         "laravel/pint": "^1.21",
         "laravel/sail": "^1.41",

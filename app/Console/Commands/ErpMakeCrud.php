@@ -1,0 +1,656 @@
+<?php
+
+namespace App\Console\Commands;
+
+use Ibex\CrudGenerator\Commands\GeneratorCommand;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Str;
+
+/**
+ * Generates an admin CRUD screen set for one table, in this project's style.
+ *
+ * Built on ibex/crud-generator (table reading, stub loading, file writing), with
+ * its own stubs in resources/stubs/crud so the result matches the existing admin
+ * screens: admin layout, x-form-card / x-form-field forms, the ajax table with
+ * PDF and Excel export, entry/edit/deleted ids and soft delete.
+ *
+ * For each table it writes:
+ *   app/Http/Controllers/Admin/{Module}/{Model}Controller.php
+ *   app/Http/Requests/Admin/{Module}/{Model}Request.php
+ *   app/Models/{Module}/{Model}.php
+ *   resources/views/admin/{module}/{models}/view|create|edit|show + inc/table|form
+ *   one line in routes/admin_crud.php and one menu item in resources/menus/erp_crud_menu.php
+ *
+ *   php artisan erp:make-crud currencies --module=Setting
+ *   php artisan permission:sync      (then give the new pages to roles)
+ */
+class ErpMakeCrud extends GeneratorCommand
+{
+    protected $signature = 'erp:make-crud
+        {name : Table name, e.g. currencies}
+        {--module=Setting : Module folder, e.g. Setting, Commercial, Lc}
+        {--route= : Route name without the admin. prefix (default: model name in lower case)}
+        {--label= : Sidebar label (default: plural title of the table)}
+        {--no-menu : Do not add a sidebar item}
+        {--force : Overwrite files that already exist}';
+
+    protected $description = 'Generate admin CRUD (controller, request, model, views, route, menu) for one table in the project style';
+
+    /** Columns tried, in order, to label a row of a related table in a dropdown. */
+    protected const LABEL_COLUMNS = ['code', 'name', 'title', 'company_name', 'emp_id'];
+
+    /** Number columns whose name says they can go below zero; every other number gets min:0. */
+    protected const SIGNED_HINTS = ['balance', 'diff', 'variance', 'adjust', 'gain', 'loss', 'offset'];
+
+    protected string $module;
+
+    protected array $meta = [];
+
+    protected array $foreignKeys = [];
+
+    protected array $uniqueIndexes = [];
+
+    protected ?array $modelMap = null;
+
+    public function handle()
+    {
+        $this->table = $this->getNameInput();
+
+        if (! $this->tableExists()) {
+            $this->error("`{$this->table}` table does not exist. Run the migrations first.");
+
+            return self::FAILURE;
+        }
+
+        $this->name = Str::studly(Str::singular($this->table));
+        $this->module = Str::studly($this->option('module')) === 'Hr' ? 'HR' : ucfirst($this->option('module'));
+        $this->options = [
+            'stack' => 'bootstrap',
+            'route' => $this->option('route') ?: Str::lower($this->name),
+        ];
+
+        $this->modelNamespace = 'App\\Models\\' . $this->module;
+        $this->controllerNamespace = 'App\\Http\\Controllers\\Admin\\' . $this->module;
+        $this->requestNamespace = 'App\\Http\\Requests\\Admin\\' . $this->module;
+
+        $this->readTable();
+
+        $this->info("Generating CRUD for `{$this->table}` ({$this->module}\\{$this->name}) ...");
+
+        $this->buildController()->buildModel()->buildViews();
+        $this->writeRouteLine();
+
+        if (! $this->option('no-menu')) {
+            $this->writeMenuItem();
+        }
+
+        $this->info('Done. Next: php artisan permission:sync, then give the new pages to roles.');
+
+        return self::SUCCESS;
+    }
+
+    /* ------------------------------------------------------------------ */
+    /*  Reading the table                                                   */
+    /* ------------------------------------------------------------------ */
+
+    protected function readTable(): void
+    {
+        foreach (Schema::getForeignKeys($this->table) as $fk) {
+            if (count($fk['columns']) === 1) {
+                $foreignTable = Str::afterLast($fk['foreign_table'], '.');
+                $this->foreignKeys[$fk['columns'][0]] = $foreignTable;
+            }
+        }
+
+        foreach (Schema::getIndexes($this->table) as $index) {
+            if ($index['unique'] && ! $index['primary']) {
+                $this->uniqueIndexes[] = $index['columns'];
+            }
+        }
+
+        foreach ($this->getColumns() as $column) {
+            $this->meta[$column['name']] = $this->describeColumn($column);
+        }
+    }
+
+    protected function describeColumn(array $column): array
+    {
+        $name = $column['name'];
+        $typeName = strtolower($column['type_name']);
+        $type = strtolower($column['type']);
+        $default = $column['default'];
+        if (is_string($default)) {
+            $default = trim($default, "'");
+            if (strtoupper($default) === 'NULL') {
+                $default = null;
+            }
+        }
+
+        $meta = [
+            'name' => $name,
+            'title' => Str::title(str_replace('_', ' ', Str::endsWith($name, '_id') ? Str::beforeLast($name, '_id') : $name)),
+            'nullable' => (bool) $column['nullable'],
+            'default' => $default,
+            'kind' => 'text',
+            'max' => null,
+            'step' => null,
+            'unsigned' => str_contains($type, 'unsigned') || ! Str::contains($name, self::SIGNED_HINTS),
+            'fixed' => $typeName === 'char',
+            'options' => [],
+        ];
+
+        if (isset($this->foreignKeys[$name])) {
+            $meta['kind'] = 'fk';
+            $meta['foreign_table'] = $this->foreignKeys[$name];
+            $meta['relation'] = Str::camel(Str::beforeLast($name, '_id'));
+            $meta['label_columns'] = $this->labelColumns($meta['foreign_table']);
+
+            return $meta;
+        }
+
+        if ($typeName === 'enum' && preg_match_all("/'([^']*)'/", $column['type'], $m)) {
+            $meta['kind'] = 'enum';
+            $meta['options'] = $m[1];
+        } elseif ($typeName === 'bool' || $type === 'tinyint(1)' || str_starts_with($name, 'is_') || str_starts_with($name, 'has_')) {
+            $meta['kind'] = 'bool';
+        } elseif (in_array($typeName, ['tinyint', 'smallint', 'mediumint', 'int', 'integer', 'bigint'])) {
+            $meta['kind'] = 'integer';
+        } elseif (in_array($typeName, ['decimal', 'double', 'float', 'numeric', 'real'])) {
+            $meta['kind'] = 'decimal';
+            $scale = preg_match('/\(\d+,\s*(\d+)\)/', $type, $m) ? (int) $m[1] : 2;
+            $meta['step'] = $scale > 0 ? '0.' . str_repeat('0', $scale - 1) . '1' : '1';
+            $meta['scale'] = $scale;
+        } elseif ($typeName === 'date') {
+            $meta['kind'] = 'date';
+        } elseif (in_array($typeName, ['datetime', 'timestamp'])) {
+            $meta['kind'] = 'datetime';
+        } elseif (in_array($typeName, ['text', 'mediumtext', 'longtext', 'tinytext', 'json'])) {
+            $meta['kind'] = 'textarea';
+        } else {
+            $meta['kind'] = str_contains($name, 'email') ? 'email' : 'text';
+            $meta['max'] = preg_match('/\((\d+)\)/', $type, $m) ? (int) $m[1] : null;
+        }
+
+        return $meta;
+    }
+
+    protected function labelColumns(string $table): array
+    {
+        $columns = Schema::getColumnListing($table);
+        $found = array_values(array_intersect(self::LABEL_COLUMNS, $columns));
+
+        // A code and a name read best together ("USD - US Dollar"); otherwise the first one found.
+        if (in_array('code', $found) && in_array('name', $found)) {
+            return ['code', 'name'];
+        }
+
+        return $found ? [$found[0]] : ['id'];
+    }
+
+    /** Columns that appear on the form. */
+    protected function formColumns(): array
+    {
+        return array_values(array_filter($this->meta, fn ($m) => ! in_array($m['name'], $this->unwantedColumns)));
+    }
+
+    protected function hasColumn(string $column): bool
+    {
+        return isset($this->meta[$column]);
+    }
+
+    /** table => model class, for every Eloquent model under app/Models. */
+    protected function modelForTable(string $table): ?string
+    {
+        if ($this->modelMap === null) {
+            $this->modelMap = [];
+            foreach (File::allFiles(app_path('Models')) as $file) {
+                $class = 'App\\Models\\' . str_replace(['/', '.php'], ['\\', ''], $file->getRelativePathname());
+                try {
+                    if (class_exists($class) && is_subclass_of($class, Model::class) && ! (new \ReflectionClass($class))->isAbstract()) {
+                        $this->modelMap[(new $class)->getTable()] ??= $class;
+                    }
+                } catch (\Throwable) {
+                    // A model that cannot be loaded on its own is simply not offered.
+                }
+            }
+        }
+
+        if ($table === $this->table) {
+            return $this->modelNamespace . '\\' . $this->name;
+        }
+
+        return $this->modelMap[$table] ?? null;
+    }
+
+    /* ------------------------------------------------------------------ */
+    /*  Replacements                                                        */
+    /* ------------------------------------------------------------------ */
+
+    protected function replacements(): array
+    {
+        $plural = Str::plural($this->name);
+
+        return array_merge($this->buildReplacements(), [
+            '{{module}}' => $this->module,
+            '{{table}}' => $this->table,
+            '{{route}}' => $this->options['route'],
+            '{{routeParam}}' => $this->options['route'],
+            '{{viewPath}}' => 'admin.' . Str::lower($this->module) . '.' . Str::lower($plural),
+            '{{varPlural}}' => Str::lower($plural),
+            '{{varSingular}}' => Str::lower($this->name),
+        ]);
+    }
+
+    protected function fill(string $stub, array $extra = []): string
+    {
+        $replace = array_merge($this->replacements(), $extra);
+
+        return str_replace(array_keys($replace), array_values($replace), $this->getStub($stub));
+    }
+
+    protected function put(string $path, string $content): void
+    {
+        if ($this->files->exists($path) && ! $this->option('force')) {
+            $this->warn('  skipped (exists, use --force): ' . Str::after($path, base_path() . '/'));
+
+            return;
+        }
+
+        $this->write($path, $content);
+        $this->line('  wrote ' . Str::after($path, base_path() . '/'));
+    }
+
+    /* ------------------------------------------------------------------ */
+    /*  Controller and request                                              */
+    /* ------------------------------------------------------------------ */
+
+    protected function buildController(): static
+    {
+        $with = ['entryuser:id,name'];
+        $lookups = [];
+        $search = [];
+        $export = ["            'SL' => null,"];
+
+        foreach ($this->formColumns() as $m) {
+            if ($m['kind'] === 'fk') {
+                if ($this->modelForTable($m['foreign_table'])) {
+                    $with[] = $m['relation'];
+                    $export[] = "            '{$m['title']}' => '{$m['relation']}.{$m['label_columns'][0]}',";
+                } else {
+                    $export[] = "            '{$m['title']}' => '{$m['name']}',";
+                }
+                $lookups[] = $this->lookupCode($m);
+                continue;
+            }
+            if (in_array($m['kind'], ['text', 'email'])) {
+                $search[] = "'{$m['name']}'";
+            }
+            $export[] = "            '{$m['title']}' => '{$m['name']}',";
+        }
+
+        if (! $this->hasColumn('entry_id')) {
+            $with = array_values(array_diff($with, ['entryuser:id,name']));
+        } else {
+            $export[] = "            'Entry User' => 'entryuser.name',";
+        }
+        if ($this->hasColumn('status')) {
+            $export[] = "            'Status' => 'status',";
+        }
+
+        $order = $this->hasColumn('created_at') ? '->latest()' : "->orderByDesc('id')";
+
+        $content = $this->fill('controller', [
+            '{{with}}' => $with ? "->with(['" . implode("', '", $with) . "'])\n            " : '',
+            '{{order}}' => $order,
+            '{{searchColumns}}' => implode(', ', $search),
+            '{{exportColumns}}' => implode("\n", $export),
+            '{{lookups}}' => $lookups ? implode("\n", $lookups) : '',
+            '{{storeExtra}}' => $this->auditArray(['entry_id' => "auth('admin')->id()", 'status' => "'Active'"]),
+            '{{updateExtra}}' => $this->auditArray(['edit_id' => "auth('admin')->id()"]),
+            '{{deleteAudit}}' => $this->hasColumn('deleted_id')
+                ? "\$" . Str::lower($this->name) . "->update(['deleted_id' => auth('admin')->id()]);\n            "
+                : '',
+        ]);
+        $this->put($this->_getControllerPath($this->name), $content);
+
+        $rules = [];
+        foreach ($this->formColumns() as $m) {
+            $rules[] = "            '{$m['name']}' => [" . implode(', ', $this->rulesFor($m)) . '],';
+        }
+        if ($this->hasColumn('status')) {
+            $rules[] = "            'status' => ['sometimes', 'required', Rule::in(['Active', 'Inactive'])],";
+        }
+
+        $this->put($this->_getRequestPath($this->name), $this->fill('request', [
+            '{{rules}}' => implode("\n", $rules),
+        ]));
+
+        return $this;
+    }
+
+    protected function auditArray(array $pairs): string
+    {
+        $parts = [];
+        foreach ($pairs as $column => $value) {
+            if ($this->hasColumn($column)) {
+                $parts[] = "'$column' => $value";
+            }
+        }
+
+        return '[' . implode(', ', $parts) . ']';
+    }
+
+    protected function lookupCode(array $m): string
+    {
+        $t = $m['foreign_table'];
+        $cols = $m['label_columns'];
+        $foreign = Schema::getColumnListing($t);
+        $select = "['id', '" . implode("', '", $cols) . "']";
+        $label = count($cols) > 1
+            ? "collect([\$r->" . implode(", \$r->", $cols) . "])->filter()->implode(' - ')"
+            : "\$r->{$cols[0]}";
+
+        $code = "            '{$m['relation']}Options' => DB::table('{$t}')";
+        if (in_array('deleted_at', $foreign)) {
+            $code .= "\n                ->whereNull('deleted_at')";
+        }
+        if (in_array('status', $foreign)) {
+            // Active rows, plus the one already saved so an edit never loses its value.
+            $code .= "\n                ->where(fn (\$q) => \$q->where('status', 'Active')->orWhere('id', \$item?->{$m['name']}))";
+        }
+        $code .= "\n                ->orderBy('{$cols[0]}')->get({$select})"
+            . "\n                ->mapWithKeys(fn (\$r) => [\$r->id => {$label}]),";
+
+        return $code;
+    }
+
+    protected function rulesFor(array $m): array
+    {
+        $rules = [];
+        $rules[] = ($m['nullable'] && $m['kind'] !== 'bool') ? "'nullable'" : "'required'";
+
+        switch ($m['kind']) {
+            case 'fk':
+                $rules[] = "'integer'";
+                $rules[] = "'exists:{$m['foreign_table']},id'";
+                break;
+            case 'bool':
+                $rules[] = "'boolean'";
+                break;
+            case 'integer':
+                $rules[] = "'integer'";
+                if ($m['unsigned']) {
+                    $rules[] = "'min:0'";
+                }
+                break;
+            case 'decimal':
+                $rules[] = "'numeric'";
+                if ($m['unsigned']) {
+                    $rules[] = "'min:0'";
+                }
+                break;
+            case 'date':
+            case 'datetime':
+                $rules[] = "'date'";
+                break;
+            case 'enum':
+                $rules[] = "Rule::in(['" . implode("', '", $m['options']) . "'])";
+                break;
+            case 'email':
+                $rules[] = "'email'";
+                // no break
+            case 'text':
+            case 'textarea':
+                $rules[] = "'string'";
+                if ($m['max']) {
+                    $rules[] = ($m['fixed'] ?? false) ? "'size:{$m['max']}'" : "'max:{$m['max']}'";
+                }
+                break;
+        }
+
+        foreach ($this->uniqueIndexes as $columns) {
+            if ($columns[0] !== $m['name']) {
+                continue;
+            }
+            $rule = "Rule::unique('{$this->table}', '{$m['name']}')";
+            foreach (array_slice($columns, 1) as $other) {
+                $rule .= "->where('{$other}', \$this->input('{$other}'))";
+            }
+            $rules[] = $rule . '->ignore($id)';
+        }
+
+        return $rules;
+    }
+
+    /* ------------------------------------------------------------------ */
+    /*  Model                                                               */
+    /* ------------------------------------------------------------------ */
+
+    protected function buildModel(): static
+    {
+        $relations = '';
+        $casts = [];
+
+        foreach ($this->meta as $m) {
+            if ($m['kind'] === 'fk' && ($class = $this->modelForTable($m['foreign_table']))) {
+                $relations .= "\n    public function {$m['relation']}()\n    {\n        return \$this->belongsTo(\\{$class}::class, '{$m['name']}');\n    }\n";
+            }
+            $cast = match ($m['kind']) {
+                'bool' => 'boolean',
+                'date' => 'date',
+                'datetime' => in_array($m['name'], ['created_at', 'updated_at', 'deleted_at']) ? null : 'datetime',
+                'decimal' => 'decimal:' . ($m['scale'] ?? 2),
+                default => null,
+            };
+            if ($cast) {
+                $casts[] = "        '{$m['name']}' => '{$cast}',";
+            }
+        }
+
+        foreach (['entry_id' => 'entryuser', 'edit_id' => 'edituser', 'deleted_id' => 'deleteuser'] as $column => $relation) {
+            if ($this->hasColumn($column)) {
+                $relations .= "\n    public function {$relation}()\n    {\n        return \$this->belongsTo(\\App\\Models\\Admin::class, '{$column}');\n    }\n";
+            }
+        }
+
+        $soft = $this->hasColumn('deleted_at');
+
+        $this->put($this->_getModelPath($this->name), $this->fill('model', [
+            '{{softDeletesNamespace}}' => $soft ? "use Illuminate\\Database\\Eloquent\\SoftDeletes;\n" : '',
+            '{{softDeletes}}' => $soft ? ', SoftDeletes' : '',
+            '{{casts}}' => $casts ? "\n    protected \$casts = [\n" . implode("\n", $casts) . "\n    ];\n" : '',
+            '{{scopeActive}}' => $this->hasColumn('status')
+                ? "\n    public function scopeActive(\$query)\n    {\n        return \$query->where('status', 'Active');\n    }\n"
+                : '',
+            '{{relations}}' => $relations,
+        ]));
+
+        return $this;
+    }
+
+    /* ------------------------------------------------------------------ */
+    /*  Views                                                               */
+    /* ------------------------------------------------------------------ */
+
+    protected function buildViews(): static
+    {
+        $var = '$item';
+        $head = $body = $show = $form = [];
+
+        foreach ($this->formColumns() as $m) {
+            $num = in_array($m['kind'], ['integer', 'decimal']) ? ' class="text-end"' : '';
+            $head[] = "            <th{$num}>@lang('{$m['title']}')</th>";
+            $body[] = "                <td{$num}>{$this->displayExpr($m, $var)}</td>";
+            $show[] = "                    <div class=\"" . ($m['kind'] === 'textarea' ? 'col-12' : 'col-12 col-md-4') . "\">\n                        <dt>@lang('{$m['title']}')</dt>\n                        <dd>" . $this->displayExpr($m, '$' . Str::lower($this->name), true) . "</dd>\n                    </div>";
+            $form[] = $this->formField($m);
+        }
+
+        if ($this->hasColumn('status')) {
+            $form[] = $this->fill('views/bootstrap/fields/status');
+        }
+
+        $extra = [
+            '{{tableHeader}}' => implode("\n", $head),
+            '{{tableBody}}' => implode("\n", $body),
+            '{{showRows}}' => implode("\n", $show),
+            '{{formFields}}' => implode("\n\n", $form),
+            '{{entryHead}}' => $this->hasColumn('entry_id') ? "\n            <th>@lang('Entry By')</th>" : '',
+            '{{entryCell}}' => $this->hasColumn('entry_id') ? "\n                <td>{{ optional(\$item->entryuser)->name }}</td>" : '',
+            '{{statusHead}}' => $this->hasColumn('status') ? "\n            <th>@lang('Status')</th>" : '',
+            '{{statusCell}}' => $this->hasColumn('status')
+                ? "\n                <td><span class=\"btn btn-{{ statusButton(\$item->status) }} btn-sm\">{{ \$item->status }}</span></td>"
+                : '',
+            '{{searchPlaceholder}}' => implode(', ', array_map(fn ($m) => $m['title'], array_filter($this->formColumns(), fn ($m) => in_array($m['kind'], ['text', 'email'])))) ?: 'Search',
+        ];
+
+        $dir = resource_path('views/' . str_replace('.', '/', $this->replacements()['{{viewPath}}']));
+        foreach (['view', 'create', 'edit', 'show', 'inc/table', 'inc/form'] as $view) {
+            $stub = 'views/bootstrap/' . str_replace('inc/', '', $view);
+            $this->put("{$dir}/{$view}.blade.php", $this->fill($stub, $extra));
+        }
+
+        return $this;
+    }
+
+    protected function displayExpr(array $m, string $var, bool $full = false): string
+    {
+        $col = "{$var}->{$m['name']}";
+
+        return match ($m['kind']) {
+            'fk' => $this->modelForTable($m['foreign_table'])
+                ? (count($m['label_columns']) > 1
+                    ? "{{ collect([optional({$var}->{$m['relation']})->" . implode(", optional({$var}->{$m['relation']})->", $m['label_columns']) . "])->filter()->implode(' - ') }}"
+                    : "{{ optional({$var}->{$m['relation']})->{$m['label_columns'][0]} }}")
+                : "{{ {$col} }}",
+            'bool' => "{{ {$col} ? __('Yes') : __('No') }}",
+            'decimal' => "{{ \\App\\Lib\\ErpFormat::number({$col}, " . ($m['scale'] ?? 2) . ', ' . min(2, $m['scale'] ?? 2) . ') }}',
+            'date' => "{{ optional({$col})->format('d M Y') }}",
+            'datetime' => "{{ optional({$col})->format('d M Y h:i A') }}",
+            'textarea' => $full ? "{!! nl2br(e({$col})) !!}" : "{{ \\Illuminate\\Support\\Str::limit({$col}, 80) }}",
+            default => "{{ {$col} }}",
+        };
+    }
+
+    protected function formField(array $m): string
+    {
+        $required = ($m['kind'] === 'bool' || ! $m['nullable']);
+        $default = $m['default'] !== null ? var_export((string) $m['default'], true) : 'null';
+
+        $value = match ($m['kind']) {
+            'date' => "old('{$m['name']}', optional(\$item?->{$m['name']})->format('Y-m-d'))",
+            'datetime' => "old('{$m['name']}', optional(\$item?->{$m['name']})->format('Y-m-d\\TH:i'))",
+            'bool' => "(string) (int) old('{$m['name']}', \$item ? (int) \$item->{$m['name']} : " . ($m['default'] !== null ? (int) $m['default'] : 0) . ')',
+            default => "old('{$m['name']}', \$item?->{$m['name']} ?? {$default})",
+        };
+
+        $attrs = [];
+        if ($required) {
+            $attrs[] = 'required';
+        }
+        if ($m['max']) {
+            $attrs[] = "maxlength=\"{$m['max']}\"";
+        }
+        if ($m['step']) {
+            $attrs[] = "step=\"{$m['step']}\"";
+        }
+        if ($m['unsigned'] && in_array($m['kind'], ['integer', 'decimal'])) {
+            $attrs[] = 'min="0"';
+        }
+
+        $stub = match ($m['kind']) {
+            'fk' => 'select-fk',
+            'enum' => 'select-enum',
+            'bool' => 'select-bool',
+            'textarea' => 'textarea',
+            default => 'input',
+        };
+
+        $inputType = match ($m['kind']) {
+            'integer', 'decimal' => 'number',
+            'date' => 'date',
+            'datetime' => 'datetime-local',
+            'email' => 'email',
+            default => 'text',
+        };
+
+        return $this->fill("views/bootstrap/fields/{$stub}", [
+            '{{column}}' => $m['name'],
+            '{{title}}' => $m['title'],
+            '{{required}}' => $required ? ' required' : '',
+            '{{width}}' => $m['kind'] === 'textarea' ? 'col-12' : 'col-12 col-md-4',
+            '{{inputType}}' => $inputType,
+            '{{attrs}}' => $attrs ? ' ' . implode(' ', $attrs) : '',
+            '{{value}}' => $value,
+            '{{relation}}' => $m['relation'] ?? '',
+            '{{enumOptions}}' => "['" . implode("', '", $m['options']) . "']",
+            '{{emptyOption}}' => $required ? '' : "\n            <option value=\"\">@lang('-- None --')</option>",
+        ]);
+    }
+
+    /* ------------------------------------------------------------------ */
+    /*  Route and menu                                                      */
+    /* ------------------------------------------------------------------ */
+
+    protected function writeRouteLine(): void
+    {
+        $path = base_path('routes/admin_crud.php');
+        $line = "Route::resource('{$this->options['route']}', \\{$this->controllerNamespace}\\{$this->name}Controller::class);";
+        $content = File::get($path);
+
+        if (str_contains($content, "Route::resource('{$this->options['route']}',")) {
+            $this->line("  route admin.{$this->options['route']}.* already in routes/admin_crud.php");
+
+            return;
+        }
+
+        File::put($path, rtrim($content) . "\n" . $line . "\n");
+        $this->line("  route added: admin.{$this->options['route']}.*");
+    }
+
+    protected function writeMenuItem(): void
+    {
+        $path = resource_path('menus/erp_crud_menu.php');
+        $menu = include $path;
+        $route = "admin.{$this->options['route']}.index";
+
+        foreach ($menu as $module) {
+            foreach ($module['items'] ?? [] as $item) {
+                if ($item['route'] === $route) {
+                    $this->line('  menu item already there');
+
+                    return;
+                }
+            }
+        }
+
+        $menu[$this->module] ??= [
+            'label' => config("crud.module_labels.{$this->module}", Str::headline($this->module)),
+            'icon' => config("crud.module_icons.{$this->module}", 'bi bi-grid'),
+            'items' => [],
+        ];
+        $menu[$this->module]['items'][] = [
+            'route' => $route,
+            'label' => $this->option('label') ?: Str::title(Str::snake(Str::plural($this->name), ' ')),
+            'icon' => 'bi bi-circle',
+        ];
+
+        $header = Str::before(File::get($path), 'return ');
+        File::put($path, $header . 'return ' . $this->exportArray($menu) . ";\n");
+        $this->line("  menu item added under {$this->module}");
+    }
+
+    protected function exportArray(array $data, int $depth = 0): string
+    {
+        $pad = str_repeat('    ', $depth + 1);
+        $list = array_is_list($data);
+        $lines = [];
+        foreach ($data as $key => $value) {
+            $prefix = $list ? '' : var_export($key, true) . ' => ';
+            $lines[] = $pad . $prefix . (is_array($value) ? $this->exportArray($value, $depth + 1) : var_export($value, true)) . ',';
+        }
+
+        return $lines ? "[\n" . implode("\n", $lines) . "\n" . str_repeat('    ', $depth) . ']' : '[]';
+    }
+}

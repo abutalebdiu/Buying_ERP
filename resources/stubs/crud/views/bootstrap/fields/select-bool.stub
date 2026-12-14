@@ -1,0 +1,6 @@
+    <x-form-field label="{{title}}" name="{{column}}" width="{{width}}"{{required}}>
+        <select id="{{column}}" name="{{column}}" class="form-select {{ $invalid('{{column}}') }}"{{attrs}}>
+            <option value="1" @selected({{value}} === '1')>@lang('Yes')</option>
+            <option value="0" @selected({{value}} === '0')>@lang('No')</option>
+        </select>
+    </x-form-field>

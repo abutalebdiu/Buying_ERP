@@ -1,0 +1,30 @@
+{{--
+    Add / edit form for {{modelTitlePlural}}. The rules live in {{requestNamespace}}\{{modelName}}Request;
+    the browser checks here only help the user, the server check is what counts.
+    Expects: $item (null when adding) and the dropdown options from the controller.
+--}}
+@php
+    $invalid = fn (string $field) => $errors->has($field) ? 'is-invalid' : '';
+@endphp
+
+<x-form-card :title="$item ? __('Edit {{modelTitle}}') : __('Add New {{modelTitle}}')"
+             :action="$item ? route('admin.{{route}}.update', $item->id) : route('admin.{{route}}.store')"
+             :method="$item ? 'PUT' : 'POST'"
+             :back="route('admin.{{route}}.index')"
+             back-label="{{modelTitlePlural}}"
+             :submit="$item ? 'Update' : 'Save'">
+
+    @if ($errors->any())
+        <div class="col-12">
+            <div class="alert alert-danger mb-0" role="alert">
+                <i class="bi bi-exclamation-triangle"></i> @lang('Please correct the highlighted fields.')
+            </div>
+        </div>
+    @endif
+
+    <div class="col-12">
+        <small class="text-muted">@lang('Fields marked') <span class="text-danger">*</span> @lang('are required.')</small>
+    </div>
+
+{{formFields}}
+</x-form-card>

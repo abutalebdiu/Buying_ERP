@@ -1,0 +1,105 @@
+<?php
+
+namespace {{controllerNamespace}};
+
+use App\Http\Controllers\Controller;
+use {{requestNamespace}}\{{modelName}}Request;
+use {{modelNamespace}}\{{modelName}};
+use Illuminate\Database\QueryException;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+
+/**
+ * {{modelTitlePlural}} — made by `php artisan erp:make-crud {{table}} --module={{module}}`.
+ * Safe to edit: the generator only rewrites this file when run with --force.
+ */
+class {{modelName}}Controller extends Controller
+{
+    use \App\Traits\AjaxTable;
+
+    /** Declared once; drives both the PDF and the Excel sheet. */
+    protected function exportColumns(): array
+    {
+        return [
+{{exportColumns}}
+        ];
+    }
+
+    public function index(Request $request)
+    {
+        $query = {{modelName}}::query()
+            {{with}}{{order}};
+
+        $this->applySearch($request, $query, [{{searchColumns}}]);
+
+        if ($file = $this->exportResponse($request, clone $query, $this->exportColumns(), '{{modelTitle}} List')) {
+            return $file;
+        }
+
+        $data['{{varPlural}}'] = $this->paginateFor($request, $query);
+
+        if ($response = $this->ajaxTable($request, '{{viewPath}}.inc.table', $data)) {
+            return $response;
+        }
+
+        $data['total'] = {{modelName}}::count();
+
+        return view('{{viewPath}}.view', $data);
+    }
+
+    public function create()
+    {
+        return view('{{viewPath}}.create', $this->lookups());
+    }
+
+    public function store({{modelName}}Request $request)
+    {
+        {{modelName}}::create(array_merge($request->validated(), {{storeExtra}}));
+
+        $notify[] = ['success', '{{modelTitle}} successfully added'];
+
+        return to_route('admin.{{route}}.index')->withNotify($notify);
+    }
+
+    public function show({{modelName}} ${{varSingular}})
+    {
+        return view('{{viewPath}}.show', compact('{{varSingular}}'));
+    }
+
+    public function edit({{modelName}} ${{varSingular}})
+    {
+        return view('{{viewPath}}.edit', array_merge(compact('{{varSingular}}'), $this->lookups(${{varSingular}})));
+    }
+
+    public function update({{modelName}}Request $request, {{modelName}} ${{varSingular}})
+    {
+        ${{varSingular}}->update(array_merge($request->validated(), {{updateExtra}}));
+
+        $notify[] = ['success', '{{modelTitle}} successfully updated'];
+
+        return to_route('admin.{{route}}.index')->withNotify($notify);
+    }
+
+    public function destroy({{modelName}} ${{varSingular}})
+    {
+        try {
+            {{deleteAudit}}${{varSingular}}->delete();
+        } catch (QueryException $e) {
+            $notify[] = ['error', 'This {{modelTitle}} is in use and cannot be deleted'];
+
+            return back()->withNotify($notify);
+        }
+
+        $notify[] = ['success', '{{modelTitle}} deleted successfully'];
+
+        return to_route('admin.{{route}}.index')->withNotify($notify);
+    }
+
+    /** Dropdown options for the form. */
+    protected function lookups(?{{modelName}} $item = null): array
+    {
+        return [
+{{lookups}}
+        ];
+    }
+}

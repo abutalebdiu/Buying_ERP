@@ -699,6 +699,9 @@
             </ul>
         </li>
 
+        {{-- Menus for screens made by `php artisan erp:make-crud`. --}}
+        @include('admin.partials.sidenav_crud')
+
         <li class="menu-label">@lang('Website')</li>
 
         @if (adminCan('admin.websiteanalytics.index'))

@@ -416,4 +416,6 @@ Route::middleware('admin', 'adminPermission')->group(function () {
     Route::resource('suppliersettlement', SupplierSettlementController::class)
         ->except(['show'])->parameters(['suppliersettlement' => 'settlement']);
 
+    // Screens made by `php artisan erp:make-crud` (one line per table).
+    require __DIR__ . '/admin_crud.php';
 });

@@ -1,0 +1,4 @@
+    <x-form-field label="{{title}}" name="{{column}}" width="{{width}}"{{required}}>
+        <input type="{{inputType}}" id="{{column}}" name="{{column}}" class="form-control {{ $invalid('{{column}}') }}"
+               value="{{ {{value}} }}"{{attrs}}>
+    </x-form-field>

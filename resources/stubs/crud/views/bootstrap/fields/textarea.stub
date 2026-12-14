@@ -1,0 +1,3 @@
+    <x-form-field label="{{title}}" name="{{column}}" width="{{width}}"{{required}}>
+        <textarea id="{{column}}" name="{{column}}" rows="3" class="form-control {{ $invalid('{{column}}') }}"{{attrs}}>{{ {{value}} }}</textarea>
+    </x-form-field>

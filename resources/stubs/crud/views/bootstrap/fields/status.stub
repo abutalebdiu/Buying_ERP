@@ -1,0 +1,9 @@
+    @if ($item)
+        <x-form-field label="Status" name="status" width="col-12 col-md-4" required>
+            <select id="status" name="status" class="form-select {{ $invalid('status') }}" required>
+                @foreach (['Active', 'Inactive'] as $option)
+                    <option value="{{ $option }}" @selected(old('status', $item->status) === $option)>@lang($option)</option>
+                @endforeach
+            </select>
+        </x-form-field>
+    @endif
