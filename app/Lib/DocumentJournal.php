@@ -136,7 +136,7 @@ class DocumentJournal
                 'date'      => $spec['date'] ?? null,
                 'narration' => $spec['narration'] ?? null,
                 'lines'     => $spec['lines'] ?? [],
-            ]);
+            ] + array_intersect_key($spec, ['branch' => 1]));
         }
     }
 
@@ -463,11 +463,13 @@ class DocumentJournal
 
         $amount = round((float) $expense->total_amount, 2);
 
+        // Branch and department (design 7.14) let Budget vs Actual read the cost where it was spent.
         return [
             'date'      => $expense->date,
+            'branch'    => $expense->branch_id ?: null,
             'narration' => 'Expense ' . ($expense->voucher_no ?: $expense->invoice_no ?: '#' . $expense->id),
             'lines'     => [
-                ['account' => self::expenseAccount($expense), 'debit' => $amount],
+                ['account' => self::expenseAccount($expense), 'debit' => $amount, 'cost_center_id' => $expense->cost_center_id],
                 ['account' => ChartOfAccounts::EXPENSE_PAYABLE, 'credit' => $amount],
             ],
         ];
@@ -490,16 +492,20 @@ class DocumentJournal
         $pf       = round((float) $salary->pf_amount, 2);
         $company  = round((float) $salary->tetra_pf_amount, 2);
 
-        return [
+        // The cost lines carry the employee's department (design 7.14), when one is set, for Budget vs Actual.
+        $person = \Illuminate\Support\Facades\DB::table('employees')->where('id', $salary->employee_id)->first(['cost_center_id', 'branch_id']);
+        $cost   = $employee + ($person?->cost_center_id ? ['cost_center_id' => (int) $person->cost_center_id] : []);
+
+        return ['branch' => $person?->branch_id ? (int) $person->branch_id : null] + [
             'date'      => self::monthEnd($salary->month_id, $salary->year_id),
             'narration' => 'Payroll — employee #' . $salary->employee_id,
             'lines'     => [
                 // A fine is a reduction of the cost, not a separate income.
-                ['account' => ChartOfAccounts::SALARY, 'debit' => round((float) $salary->salary_amount - (float) $salary->fine_amount, 2)] + $employee,
-                ['account' => ChartOfAccounts::FESTIVAL_BONUS, 'debit' => round((float) $salary->bonus_amount, 2)] + $employee,
-                ['account' => ChartOfAccounts::ARREAR, 'debit' => round((float) $salary->arrear_amount, 2)] + $employee,
-                ['account' => ChartOfAccounts::OVERTIME, 'debit' => round((float) $salary->overtime_amount, 2)] + $employee,
-                ['account' => ChartOfAccounts::PF_COMPANY, 'debit' => $company] + $employee,
+                ['account' => ChartOfAccounts::SALARY, 'debit' => round((float) $salary->salary_amount - (float) $salary->fine_amount, 2)] + $cost,
+                ['account' => ChartOfAccounts::FESTIVAL_BONUS, 'debit' => round((float) $salary->bonus_amount, 2)] + $cost,
+                ['account' => ChartOfAccounts::ARREAR, 'debit' => round((float) $salary->arrear_amount, 2)] + $cost,
+                ['account' => ChartOfAccounts::OVERTIME, 'debit' => round((float) $salary->overtime_amount, 2)] + $cost,
+                ['account' => ChartOfAccounts::PF_COMPANY, 'debit' => $company] + $cost,
                 ['account' => ChartOfAccounts::PF_PAYABLE, 'credit' => round($pf + $company, 2)] + $employee,
                 ['account' => ChartOfAccounts::EMPLOYEE_ADVANCE, 'credit' => round((float) $salary->advance_salary_amount + (float) $salary->loan_amount, 2)] + $employee,
                 ['account' => ChartOfAccounts::SALARY_PAYABLE, 'credit' => round((float) $salary->payable_amount, 2)] + $employee,
@@ -846,7 +852,7 @@ class DocumentJournal
                         'date'      => $spec['date'] ?? null,
                         'narration' => $spec['narration'] ?? null,
                         'lines'     => $spec['lines'] ?? [],
-                    ]);
+                    ] + array_intersect_key($spec, ['branch' => 1]));
 
                     if ($entry) {
                         $written++;

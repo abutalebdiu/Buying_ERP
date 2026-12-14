@@ -106,7 +106,7 @@ class Journal
             'module_id'   => $spec['module'] ?? null,
             'is_manual'   => (bool) ($spec['manual'] ?? false),
             'status'      => JournalEntry::POSTED,
-        ], $lines);
+        ] + self::branch($spec), $lines);
     }
 
     /**
@@ -134,7 +134,16 @@ class Journal
             return true;
         }
 
-        return !self::unchanged($entry, FinancialYears::normalise($spec['date'] ?? null), $lines);
+        return !self::unchanged($entry, FinancialYears::normalise($spec['date'] ?? null), $lines, self::branch($spec));
+    }
+
+    /**
+     * The branch an entry belongs to (design 7.14), only when the caller names one, so older callers
+     * neither set nor clear it.
+     */
+    private static function branch(array $spec): array
+    {
+        return array_key_exists('branch', $spec) ? ['branch_id' => $spec['branch'] ? (int) $spec['branch'] : null] : [];
     }
 
     /** The live entry for a source row, if it has one. */
@@ -238,7 +247,7 @@ class Journal
         // nothing financial — a customer's phone number, a note on an order.
         // Without this, closing a year would make those rows uneditable
         // forever, because restating the entry would hit the closed-year lock.
-        if ($entry->exists && self::unchanged($entry, $attributes['date'], $lines)) {
+        if ($entry->exists && self::unchanged($entry, $attributes['date'], $lines, array_intersect_key($attributes, ['branch_id' => 1]))) {
             return $entry;
         }
 
@@ -310,9 +319,13 @@ class Journal
      * is part of the record as it was posted, so re-wording it is not a reason
      * to rewrite a posted entry.
      */
-    private static function unchanged(JournalEntry $entry, string $date, array $lines): bool
+    private static function unchanged(JournalEntry $entry, string $date, array $lines, array $branch = []): bool
     {
         if ($entry->date?->format('Y-m-d') !== $date) {
+            return false;
+        }
+
+        if ($branch && (int) $entry->branch_id !== (int) $branch['branch_id']) {
             return false;
         }
 
@@ -333,7 +346,8 @@ class Journal
                 || (int) $was->currency_id !== (int) ($line['currency_id'] ?? 0)
                 || abs((float) $was->fc_debit - (float) ($line['fc_debit'] ?? 0)) > self::TOLERANCE
                 || abs((float) $was->fc_credit - (float) ($line['fc_credit'] ?? 0)) > self::TOLERANCE
-                || (int) $was->order_id !== (int) ($line['order_id'] ?? 0)) {
+                || (int) $was->order_id !== (int) ($line['order_id'] ?? 0)
+                || (int) $was->cost_center_id !== (int) ($line['cost_center_id'] ?? 0)) {
                 return false;
             }
         }

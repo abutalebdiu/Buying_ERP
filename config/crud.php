@@ -59,6 +59,7 @@ return [
         'Costing' => 'Costing & Commission',
         'Quality' => 'QC & Compliance',
         'Finance' => 'Finance & Accounting',
+        'Budget' => 'Budget & Treasury',
     ],
 
     // Icon per module in the sidebar (Bootstrap Icons). Used by erp:make-crud.
@@ -88,6 +89,10 @@ return [
     | the form even when the table allows null.
     */
     'required_columns' => [
+        // Budget & treasury (design 7.14).
+        'budgets.financial_year_id', 'budgets.name',
+        'cash_forecasts.forecast_on', 'cash_forecasts.direction', 'cash_forecasts.description', 'cash_forecasts.currency_id',
+        'cash_forecasts.amount', 'cash_forecasts.exchange_rate', 'cash_forecasts.probability',
         // Finance & accounting (design 7.13).
         'posting_rules.event', 'posting_rules.business_model', 'posting_rules.money_path',
         'period_locks.financial_year_id', 'period_locks.month',
@@ -201,6 +206,8 @@ return [
         'buyer_claims.agreed_amount', 'buyer_claims.factory_share', 'buyer_claims.own_share'],
 
     'form_exclude' => [
+        'budgets.version', 'budgets.stage', 'budgets.approved_by', 'budgets.approved_at',
+        'cash_forecasts.source_type', 'cash_forecasts.source_id', 'cash_forecasts.base_amount',
         // Finance: who locked a month and when, a revaluation's balances and result, and BDT values come from the system.
         'period_locks.locked_at', 'period_locks.locked_by', 'fx_revaluations.gain_loss', 'fx_revaluations.journal_entry_id',
         'fx_revaluations.fc_balance', 'fx_revaluations.book_balance', 'fx_revaluations.revalued_balance', 'post_costings.base_amount',
@@ -254,6 +261,7 @@ return [
     | Columns worked out on save: column => [a, b] means a x b (BDT value = amount x rate).
     */
     'computed' => [
+        'cash_forecasts' => ['base_amount' => ['amount', 'exchange_rate']],
         'lcs' => ['base_amount' => ['amount', 'exchange_rate']],
         'btb_lcs' => ['base_amount' => ['amount', 'exchange_rate']],
         'bank_facilities' => ['base_amount' => ['limit_amount', 'exchange_rate']],
@@ -272,6 +280,7 @@ return [
     | How a row of a related table is named in dropdowns, where the default (code, name ...) is not right.
     */
     'label_columns' => [
+        'budgets' => ['name'],
         'commission_invoices' => ['code'],
         'commission_receipts' => ['code'],
         'realizations' => ['code'],
@@ -314,6 +323,7 @@ return [
     | A dropdown label built with SQL from more than one table: table => expression.
     */
     'label_sql' => [
+        'budgets' => "concat(name, ' v', version)",
         // Finance: a ledger by its code and name; a reconciliation by its account and statement date.
         'ledger_accounts' => "concat(code, ' ', name)",
         'bank_reconciliations' => "concat(ifnull((select title from accounts where accounts.id = bank_reconciliations.account_id), ''), ' - ', date_format(statement_date, '%d %b %Y'))",
@@ -372,6 +382,8 @@ return [
     | "any" applies to every table. Parties live in users, told apart by type.
     */
     'fk_filters' => [
+        // Budget: an open year only.
+        'budgets' => ['financial_year_id' => ['status' => ['Open']]],
         // Finance: only ledgers that take postings; a revaluation only on an asset or liability.
         'posting_rules' => ['debit_ledger_id' => ['is_group' => [0]], 'credit_ledger_id' => ['is_group' => [0]]],
         'fx_revaluations' => ['ledger_account_id' => ['is_group' => [0], 'type' => ['Asset', 'Liability']]],
@@ -433,6 +445,8 @@ return [
     | The columns a list (and a child table on a show page) shows, in order, for tables too wide to show whole.
     */
     'list_columns' => [
+        'budgets' => ['name', 'financial_year_id', 'branch_id', 'cost_center_id', 'version', 'stage', 'approved_at'],
+        'cash_forecasts' => ['forecast_on', 'direction', 'description', 'currency_id', 'amount', 'probability', 'account_id', 'settled_on'],
         'posting_rules' => ['event', 'business_model', 'money_path', 'debit_ledger_id', 'credit_ledger_id', 'is_active'],
         'period_locks' => ['financial_year_id', 'month', 'locked_at', 'locked_by', 'remarks'],
         'fx_revaluations' => ['revalued_on', 'currency_id', 'ledger_account_id', 'rate', 'fc_balance', 'book_balance', 'revalued_balance', 'gain_loss'],
@@ -558,6 +572,20 @@ return [
     | Rules a column type cannot say: table => [column => [rule ...]]. "php:" writes the rule as code.
     */
     'extra_rules' => [
+        // Budget & treasury (design 7.14).
+        'budgets' => [
+            'financial_year_id' => ['php:new \\App\\Rules\\BudgetCheck("year", $this->all(), $id)'],
+            'cost_center_id' => ['php:new \\App\\Rules\\BudgetCheck("cost_center", $this->all(), $id)'],
+            'branch_id' => ['php:new \\App\\Rules\\BudgetCheck("draft", $this->all(), $id)'],
+            'name' => ['min:3'],
+        ],
+        'cash_forecasts' => [
+            'account_id' => ['php:new \\App\\Rules\\FinanceCheck("pay_account", $this->all(), $id)'],
+            'exchange_rate' => ['php:new \\App\\Rules\\BaseCurrencyRate($this->input("currency_id"))'],
+            'forecast_on' => ['php:new \\App\\Rules\\BudgetCheck("forecast_date", $this->all(), $id)'],
+            'settled_on' => ['before_or_equal:today'],
+            'description' => ['min:3'],
+        ],
         // Finance & accounting (design 7.13): rules, month locks, revaluation (IAS 21), tax rates, post costing, statements.
         'posting_rules' => [
             'debit_ledger_id' => ['php:new \\App\\Rules\\FinanceCheck("rule_debit", $this->all(), $id)'],
@@ -1001,6 +1029,15 @@ return [
     | Field names where the column name reads badly: table => [column => title].
     */
     'titles' => [
+        'budgets' => [
+            'financial_year_id' => 'Financial Year', 'branch_id' => 'Branch (blank: whole company)', 'cost_center_id' => 'Cost Center / Department (blank: all)',
+            'name' => 'Budget Name', 'version' => 'Version', 'stage' => 'Stage', 'approved_by' => 'Approved By', 'approved_at' => 'Approved At', 'remarks' => 'Remarks',
+        ],
+        'cash_forecasts' => [
+            'forecast_on' => 'Expected On', 'direction' => 'In or Out', 'description' => 'What It Is', 'account_id' => 'Bank Account (optional)',
+            'currency_id' => 'Currency', 'amount' => 'Amount', 'exchange_rate' => 'Rate to BDT', 'base_amount' => 'Amount (BDT)',
+            'probability' => 'Probability (%)', 'settled_on' => 'Settled On (blank: still expected)', 'remarks' => 'Remarks',
+        ],
         'posting_rules' => [
             'event' => 'Event', 'business_model' => 'Business Model', 'money_path' => 'Money Path',
             'debit_ledger_id' => 'Debit Ledger (blank: from the record)', 'credit_ledger_id' => 'Credit Ledger (blank: from the record)',
@@ -1180,6 +1217,11 @@ return [
     | How a column reads in lists and show pages where its raw value means nothing: table => [column => expression].
     */
     'display' => [
+        'budgets' => [
+            'stage' => '__({var}->stage)',
+            'approved_by' => '{var}->approvedBy?->name',
+        ],
+        'cash_forecasts' => ['direction' => "__(\\App\\Support\\Treasury::DIRECTIONS[{var}->direction] ?? {var}->direction)"],
         // Finance: a blank side of a rule shows where it comes from.
         'posting_rules' => [
             'event' => "__(\\App\\Support\\Finance::eventLabel({var}->event))",
@@ -1314,6 +1356,7 @@ return [
     | Extra panels on a show page, above the related lists: table => [partial ...].
     */
     'show_partials' => [
+        'budgets' => ['admin.budget.partials.budget-grid'],
         'commission_invoices' => ['admin.realization.partials.invoice-summary'],
         'commission_receipts' => ['admin.realization.partials.receipt-summary'],
         'realizations' => ['admin.realization.partials.realization-summary'],
@@ -1346,6 +1389,7 @@ return [
     | Number limits beyond "not below zero": table => [column => value].
     */
     'min_values' => [
+        'cash_forecasts' => ['amount' => 0.01, 'exchange_rate' => 0.000001, 'probability' => 1],
         'fx_revaluations' => ['rate' => 0.000001],
         'post_costings' => ['planned' => 0, 'actual' => 0, 'exchange_rate' => 0.000001],
         'bank_statement_lines' => ['debit' => 0, 'credit' => 0],
@@ -1405,6 +1449,7 @@ return [
         'factory_evaluations' => ['capacity_pcs_month' => 1, 'lines' => 1],
     ],
     'max_values' => [
+        'cash_forecasts' => ['probability' => 100],
         'tax_rates' => ['rate' => 100],
         'period_locks' => ['month' => 12],
         'bill_submissions' => ['tenor_days' => 360],
@@ -1458,6 +1503,8 @@ return [
     | Extra traits for a generated model.
     */
     'model_traits' => [
+        'budgets' => ['App\\Traits\\BudgetRecord'],
+        'cash_forecasts' => ['App\\Traits\\BudgetRecord'],
         'posting_rules' => ['App\\Traits\\FinanceRecord'],
         'period_locks' => ['App\\Traits\\FinanceRecord'],
         'fx_revaluations' => ['App\\Traits\\FinanceRecord'],
@@ -1609,6 +1656,7 @@ return [
     | The form shows a dropdown and the request accepts only these values.
     */
     'column_options' => [
+        'cash_forecasts' => ['direction' => \App\Support\Treasury::DIRECTIONS],
         'posting_rules' => [
             'event' => array_map(fn ($e) => $e[0], \App\Support\Finance::EVENTS),
             'business_model' => \App\Support\Finance::MODELS,
