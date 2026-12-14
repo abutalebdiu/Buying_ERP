@@ -27,6 +27,7 @@ class FactoryRecoveryController extends Controller
             'Recovered' => 'amount',
             'How' => 'method',
             'Recovered On' => 'recovered_on',
+            'Paid Into (if paid by bank)' => 'account.title',
             'Remarks' => 'remarks',
             'Entry User' => 'entryuser.name',
             'Status' => 'status',
@@ -36,7 +37,7 @@ class FactoryRecoveryController extends Controller
     public function index(Request $request)
     {
         $query = FactoryRecovery::query()
-            ->with(['entryuser:id,name', 'buyerClaim', 'factory'])
+            ->with(['entryuser:id,name', 'buyerClaim', 'factory', 'account'])
             ->latest();
 
         $this->applySearch($request, $query, []);
@@ -121,6 +122,11 @@ class FactoryRecoveryController extends Controller
                 ->where(fn ($q) => $q->where('status', 1)->orWhere('id', $item?->factory_id))
                 ->orderBy('code')->get(['id', 'code', 'company_name'])
                 ->mapWithKeys(fn ($r) => [$r->id => collect([$r->code, $r->company_name])->filter()->implode(' - ')]),
+            'accountOptions' => DB::table('accounts')
+                ->whereNull('deleted_at')
+                ->where(fn ($q) => $q->where('status', 'Active')->orWhere('id', $item?->account_id))
+                ->orderBy('id')->get(['id', DB::raw('(concat(ifnull(bank_name, title), ifnull(concat(\' - \', account_number), \'\'))) as label')])
+                ->mapWithKeys(fn ($r) => [$r->id => $r->label]),
         ];
     }
 

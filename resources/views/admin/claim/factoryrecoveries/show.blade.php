@@ -46,6 +46,10 @@
                         <dt>@lang('Recovered On')</dt>
                         <dd>{{ optional($factoryrecovery->recovered_on)->format('d M Y') }}</dd>
                     </div>
+                    <div class="col-12 col-md-4">
+                        <dt>@lang('Paid Into (if paid by bank)')</dt>
+                        <dd>{{ optional($factoryrecovery->account)->title }}</dd>
+                    </div>
                     <div class="col-12">
                         <dt>@lang('Remarks')</dt>
                         <dd>{!! nl2br(e($factoryrecovery->remarks)) !!}</dd>

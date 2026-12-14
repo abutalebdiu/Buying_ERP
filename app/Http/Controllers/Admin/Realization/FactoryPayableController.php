@@ -29,6 +29,7 @@ class FactoryPayableController extends Controller
             'Due Date' => 'due_on',
             'Paid Direct' => 'paid_amount',
             'Paid On' => 'paid_on',
+            'Paid From Account' => 'account.title',
             'Remarks' => 'remarks',
             'Entry User' => 'entryuser.name',
             'Status' => 'status',
@@ -38,7 +39,7 @@ class FactoryPayableController extends Controller
     public function index(Request $request)
     {
         $query = FactoryPayable::query()
-            ->with(['entryuser:id,name', 'factory', 'order', 'realization'])
+            ->with(['entryuser:id,name', 'factory', 'order', 'realization', 'account'])
             ->latest();
 
         $this->applySearch($request, $query, []);
@@ -129,6 +130,11 @@ class FactoryPayableController extends Controller
                 ->whereNull('deleted_at')
                 ->where(fn ($q) => $q->where('status', 'Active')->orWhere('id', $item?->realization_id))
                 ->orderBy('id')->get(['id', DB::raw('(concat(code, ifnull(concat(\' - \', (select code from commercial_invoices where commercial_invoices.id = realizations.commercial_invoice_id)), \'\'))) as label')])
+                ->mapWithKeys(fn ($r) => [$r->id => $r->label]),
+            'accountOptions' => DB::table('accounts')
+                ->whereNull('deleted_at')
+                ->where(fn ($q) => $q->where('status', 'Active')->orWhere('id', $item?->account_id))
+                ->orderBy('id')->get(['id', DB::raw('(concat(ifnull(bank_name, title), ifnull(concat(\' - \', account_number), \'\'))) as label')])
                 ->mapWithKeys(fn ($r) => [$r->id => $r->label]),
         ];
     }

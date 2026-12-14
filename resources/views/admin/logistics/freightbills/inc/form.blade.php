@@ -65,7 +65,7 @@
 
     <x-form-field label="Bill No." name="bill_no" width="col-12 col-md-4" required>
         <input type="text" id="bill_no" name="bill_no" class="form-control {{ $invalid('bill_no') }}"
-               value="{{ old('bill_no', $item?->bill_no ?? null) }}" required maxlength="191">
+               value="{{ old('bill_no', $item?->bill_no ?? request()->query('bill_no', null)) }}" required maxlength="191">
     </x-form-field>
 
 
@@ -83,7 +83,7 @@
 
     <x-form-field label="Bill Amount" name="amount" width="col-12 col-md-4" required>
         <input type="number" id="amount" name="amount" class="form-control {{ $invalid('amount') }}"
-               value="{{ old('amount', $item?->amount ?? '0.0000') }}" required step="0.0001" min="0.01">
+               value="{{ old('amount', $item?->amount ?? request()->query('amount', '0.0000')) }}" required step="0.0001" min="0.01">
     </x-form-field>
 
 
@@ -99,18 +99,34 @@
 
     <x-form-field label="Exchange Rate" name="exchange_rate" width="col-12 col-md-4" required>
         <input type="number" id="exchange_rate" name="exchange_rate" class="form-control {{ $invalid('exchange_rate') }}"
-               value="{{ old('exchange_rate', $item?->exchange_rate ?? '1.000000') }}" required step="0.000001" min="1.0E-6">
+               value="{{ old('exchange_rate', $item?->exchange_rate ?? request()->query('exchange_rate', '1.000000')) }}" required step="0.000001" min="1.0E-6">
     </x-form-field>
 
 
     <x-form-field label="Paid" name="paid_amount" width="col-12 col-md-4" required>
         <input type="number" id="paid_amount" name="paid_amount" class="form-control {{ $invalid('paid_amount') }}"
-               value="{{ old('paid_amount', $item?->paid_amount ?? '0.0000') }}" required step="0.0001" min="0">
+               value="{{ old('paid_amount', $item?->paid_amount ?? request()->query('paid_amount', '0.0000')) }}" required step="0.0001" min="0">
+    </x-form-field>
+
+
+    <x-form-field label="Paid On" name="paid_on" width="col-12 col-md-4">
+        <input type="date" id="paid_on" name="paid_on" class="form-control {{ $invalid('paid_on') }}"
+               value="{{ old('paid_on', optional($item?->paid_on)->format('Y-m-d')) }}">
+    </x-form-field>
+
+
+    <x-form-field label="Paid From Account" name="account_id" width="col-12 col-md-4">
+        <select id="account_id" name="account_id" class="form-select {{ $invalid('account_id') }}">
+            <option value="">@lang('Select Paid From Account')</option>
+            @foreach ($accountOptions as $optionId => $optionLabel)
+                <option value="{{ $optionId }}" @selected((string) old('account_id', $item?->account_id ?? request()->query('account_id')) === (string) $optionId)>{{ $optionLabel }}</option>
+            @endforeach
+        </select>
     </x-form-field>
 
 
     <x-form-field label="Remarks" name="remarks" width="col-12">
-        <textarea id="remarks" name="remarks" rows="3" class="form-control {{ $invalid('remarks') }}">{{ old('remarks', $item?->remarks ?? null) }}</textarea>
+        <textarea id="remarks" name="remarks" rows="3" class="form-control {{ $invalid('remarks') }}">{{ old('remarks', $item?->remarks ?? request()->query('remarks', null)) }}</textarea>
     </x-form-field>
 
 

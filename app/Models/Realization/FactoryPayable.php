@@ -48,6 +48,11 @@ class FactoryPayable extends Model
         return $this->belongsTo(\App\Models\Setting\Currency::class, 'currency_id');
     }
 
+    public function account()
+    {
+        return $this->belongsTo(\App\Models\Account\Account::class, 'account_id');
+    }
+
     public function entryuser()
     {
         return $this->belongsTo(\App\Models\Admin::class, 'entry_id');

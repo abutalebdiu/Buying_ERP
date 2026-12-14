@@ -4,12 +4,12 @@
         <thead class="table-light">
         <tr>
             <th style="width:60px">@lang('SL')</th>
-            <th>@lang('Tax Type')</th>
+            <th>@lang('Tax')</th>
             <th>@lang('Name')</th>
-            <th class="text-end">@lang('Rate')</th>
-            <th>@lang('Effective From')</th>
-            <th>@lang('Effective To')</th>
-            <th>@lang('Ledger Account')</th>
+            <th class="text-end">@lang('Rate (%)')</th>
+            <th>@lang('In Force From')</th>
+            <th>@lang('In Force To')</th>
+            <th>@lang('Ledger')</th>
             <th>@lang('Entry By')</th>
             <th>@lang('Status')</th>
             <th class="text-end" style="width:80px">@lang('Action')</th>
@@ -24,7 +24,7 @@
                 <td class="text-end">{{ \App\Lib\ErpFormat::number($item->rate, 4, 2) }}</td>
                 <td>{{ optional($item->effective_from)->format('d M Y') }}</td>
                 <td>{{ optional($item->effective_to)->format('d M Y') }}</td>
-                <td>{{ collect([optional($item->ledgerAccount)->code, optional($item->ledgerAccount)->name])->filter()->implode(' - ') }}</td>
+                <td>{{ $item->ledgerAccount ? $item->ledgerAccount->code.' '.$item->ledgerAccount->name : '' }}</td>
                 <td>{{ optional($item->entryuser)->name }}</td>
                 <td><span class="btn btn-{{ statusButton($item->status) }} btn-sm">{{ $item->status }}</span></td>
                 <td class="text-end">

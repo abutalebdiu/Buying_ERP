@@ -28,6 +28,7 @@ class FactoryPayableRequest extends FormRequest
             'due_on' => ['nullable', 'date'],
             'paid_amount' => ['required', 'numeric', 'min:0', new \App\Rules\IncomeCheck("fp_paid", $this->all(), $id)],
             'paid_on' => ['nullable', 'date', \Illuminate\Validation\Rule::requiredIf(fn () => (float) $this->input("paid_amount") > 0), 'before_or_equal:today'],
+            'account_id' => ['nullable', 'integer', 'exists:accounts,id', \Illuminate\Validation\Rule::requiredIf(fn () => (float) $this->input("paid_amount") > 0), new \App\Rules\FinanceCheck("pay_account", $this->all(), $id)],
             'remarks' => ['nullable', 'string'],
             'status' => ['sometimes', 'required', Rule::in(['Active', 'Inactive'])],
         ];
@@ -44,6 +45,7 @@ class FactoryPayableRequest extends FormRequest
             'due_on' => 'Due Date',
             'paid_amount' => 'Paid Direct',
             'paid_on' => 'Paid On',
+            'account_id' => 'Paid From Account',
             'remarks' => 'Remarks',
         ];
     }

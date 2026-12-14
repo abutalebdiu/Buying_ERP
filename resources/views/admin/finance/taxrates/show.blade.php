@@ -15,10 +15,10 @@
                 </div>
                 <div class="d-flex gap-2">
                     <a href="{{ route('admin.taxrate.index') }}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-list-ul"></i> @lang('Tax Rates')</a>
-                    @if (adminCan('admin.taxrate.edit'))
+                    @if (adminCan('admin.taxrate.edit') && ! $taxrate->record_locked)
                         <a href="{{ route('admin.taxrate.edit', $taxrate->id) }}" class="btn btn-primary btn-sm"><i class="bi bi-pencil"></i> @lang('Edit')</a>
                     @endif
-                    @if (adminCan('admin.taxrate.destroy'))
+                    @if (adminCan('admin.taxrate.destroy') && ! $taxrate->record_locked)
                         <a href="javascript:;" class="btn btn-outline-danger btn-sm"
                            onclick="return confirmDelete('{{ route('admin.taxrate.destroy', $taxrate->id) }}')"><i class="bi bi-trash"></i> @lang('Delete')</a>
                     @endif
@@ -27,7 +27,7 @@
             <div class="card-body">
                 <dl class="row erp-detail mb-0">
                     <div class="col-12 col-md-4">
-                        <dt>@lang('Tax Type')</dt>
+                        <dt>@lang('Tax')</dt>
                         <dd>{{ ['vat' => 'VAT', 'ait' => 'AIT', 'tds' => 'TDS', 'vds' => 'VDS'][$taxrate->tax_type] ?? $taxrate->tax_type }}</dd>
                     </div>
                     <div class="col-12 col-md-4">
@@ -35,20 +35,20 @@
                         <dd>{{ $taxrate->name }}</dd>
                     </div>
                     <div class="col-12 col-md-4">
-                        <dt>@lang('Rate')</dt>
+                        <dt>@lang('Rate (%)')</dt>
                         <dd>{{ \App\Lib\ErpFormat::number($taxrate->rate, 4, 2) }}</dd>
                     </div>
                     <div class="col-12 col-md-4">
-                        <dt>@lang('Effective From')</dt>
+                        <dt>@lang('In Force From')</dt>
                         <dd>{{ optional($taxrate->effective_from)->format('d M Y') }}</dd>
                     </div>
                     <div class="col-12 col-md-4">
-                        <dt>@lang('Effective To')</dt>
+                        <dt>@lang('In Force To')</dt>
                         <dd>{{ optional($taxrate->effective_to)->format('d M Y') }}</dd>
                     </div>
                     <div class="col-12 col-md-4">
-                        <dt>@lang('Ledger Account')</dt>
-                        <dd>{{ collect([optional($taxrate->ledgerAccount)->code, optional($taxrate->ledgerAccount)->name])->filter()->implode(' - ') }}</dd>
+                        <dt>@lang('Ledger')</dt>
+                        <dd>{{ $taxrate->ledgerAccount ? $taxrate->ledgerAccount->code.' '.$taxrate->ledgerAccount->name : '' }}</dd>
                     </div>
                     @isset($taxrate->status)
                         <div class="col-12 col-md-4">
@@ -65,5 +65,6 @@
                     @if (method_exists($taxrate, 'edituser') && $taxrate->edit_id) @lang('by') {{ optional($taxrate->edituser)->name }} @endif</span>
             </div>
         </div>
+
     </div>
 @endsection

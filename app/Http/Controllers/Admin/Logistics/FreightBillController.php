@@ -32,6 +32,8 @@ class FreightBillController extends Controller
             'Currency' => 'currency.code',
             'Exchange Rate' => 'exchange_rate',
             'Paid' => 'paid_amount',
+            'Paid On' => 'paid_on',
+            'Paid From Account' => 'account.title',
             'Remarks' => 'remarks',
             'Entry User' => 'entryuser.name',
             'Status' => 'status',
@@ -41,7 +43,7 @@ class FreightBillController extends Controller
     public function index(Request $request)
     {
         $query = FreightBill::query()
-            ->with(['entryuser:id,name', 'shipment', 'vendor', 'costHead', 'currency'])
+            ->with(['entryuser:id,name', 'shipment', 'vendor', 'costHead', 'currency', 'account'])
             ->latest();
 
         $this->applySearch($request, $query, ['bill_no']);
@@ -137,6 +139,11 @@ class FreightBillController extends Controller
                 ->where(fn ($q) => $q->where('status', 'Active')->orWhere('id', $item?->currency_id))
                 ->orderBy('code')->get(['id', 'code', 'name'])
                 ->mapWithKeys(fn ($r) => [$r->id => collect([$r->code, $r->name])->filter()->implode(' - ')]),
+            'accountOptions' => DB::table('accounts')
+                ->whereNull('deleted_at')
+                ->where(fn ($q) => $q->where('status', 'Active')->orWhere('id', $item?->account_id))
+                ->orderBy('id')->get(['id', DB::raw('(concat(ifnull(bank_name, title), ifnull(concat(\' - \', account_number), \'\'))) as label')])
+                ->mapWithKeys(fn ($r) => [$r->id => $r->label]),
         ];
     }
 

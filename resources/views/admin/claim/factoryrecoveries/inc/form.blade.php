@@ -75,6 +75,16 @@
     </x-form-field>
 
 
+    <x-form-field label="Paid Into (if paid by bank)" name="account_id" width="col-12 col-md-4">
+        <select id="account_id" name="account_id" class="form-select {{ $invalid('account_id') }}">
+            <option value="">@lang('Select Paid Into (if paid by bank)')</option>
+            @foreach ($accountOptions as $optionId => $optionLabel)
+                <option value="{{ $optionId }}" @selected((string) old('account_id', $item?->account_id ?? request()->query('account_id')) === (string) $optionId)>{{ $optionLabel }}</option>
+            @endforeach
+        </select>
+    </x-form-field>
+
+
     <x-form-field label="Remarks" name="remarks" width="col-12">
         <textarea id="remarks" name="remarks" rows="3" class="form-control {{ $invalid('remarks') }}">{{ old('remarks', $item?->remarks ?? request()->query('remarks', null)) }}</textarea>
     </x-form-field>

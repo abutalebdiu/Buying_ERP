@@ -21,6 +21,7 @@ class FreightBill extends Model
         'exchange_rate' => 'decimal:6',
         'base_amount' => 'decimal:2',
         'paid_amount' => 'decimal:4',
+        'paid_on' => 'date',
     ];
 
     public function scopeActive($query)
@@ -46,6 +47,11 @@ class FreightBill extends Model
     public function currency()
     {
         return $this->belongsTo(\App\Models\Setting\Currency::class, 'currency_id');
+    }
+
+    public function account()
+    {
+        return $this->belongsTo(\App\Models\Account\Account::class, 'account_id');
     }
 
     public function entryuser()

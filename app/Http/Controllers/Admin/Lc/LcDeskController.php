@@ -126,6 +126,6 @@ class LcDeskController extends Controller
             Audit::record('updated', $model, ['key' => $key, 'value' => $row->value], ['key' => $key, 'value' => $value]);
         }
 
-        return redirect()->route('admin.lc.desk')->with('success', __('Banking rules saved.'));
+        return redirect()->route('admin.lc.desk')->withNotify([['success', __('Banking rules saved.')]]);
     }
 }

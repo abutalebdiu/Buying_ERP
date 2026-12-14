@@ -66,6 +66,14 @@
                         <dt>@lang('Paid')</dt>
                         <dd>{{ \App\Lib\ErpFormat::number($freightbill->paid_amount, 4, 2) }}</dd>
                     </div>
+                    <div class="col-12 col-md-4">
+                        <dt>@lang('Paid On')</dt>
+                        <dd>{{ optional($freightbill->paid_on)->format('d M Y') }}</dd>
+                    </div>
+                    <div class="col-12 col-md-4">
+                        <dt>@lang('Paid From Account')</dt>
+                        <dd>{{ optional($freightbill->account)->title }}</dd>
+                    </div>
                     <div class="col-12">
                         <dt>@lang('Remarks')</dt>
                         <dd>{!! nl2br(e($freightbill->remarks)) !!}</dd>

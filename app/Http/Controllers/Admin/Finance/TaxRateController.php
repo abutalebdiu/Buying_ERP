@@ -22,12 +22,12 @@ class TaxRateController extends Controller
     {
         return [
             'SL' => null,
-            'Tax Type' => 'tax_type',
+            'Tax' => 'tax_type',
             'Name' => 'name',
-            'Rate' => 'rate',
-            'Effective From' => 'effective_from',
-            'Effective To' => 'effective_to',
-            'Ledger Account' => 'ledgerAccount.code',
+            'Rate (%)' => 'rate',
+            'In Force From' => 'effective_from',
+            'In Force To' => 'effective_to',
+            'Ledger' => 'ledgerAccount.code',
             'Entry User' => 'entryuser.name',
             'Status' => 'status',
         ];
@@ -67,12 +67,14 @@ class TaxRateController extends Controller
 
         $notify[] = ['success', 'Tax Rate successfully added'];
 
-        return to_route('admin.taxrate.index')->withNotify($notify);
+        return $this->backTo('admin.taxrate.index')->withNotify($notify);
     }
 
     public function show(TaxRate $taxrate)
     {
-        return view('admin.finance.taxrates.show', compact('taxrate'));
+        $related = [];
+
+        return view('admin.finance.taxrates.show', compact('taxrate', 'related'));
     }
 
     public function edit(TaxRate $taxrate)
@@ -86,7 +88,7 @@ class TaxRateController extends Controller
 
         $notify[] = ['success', 'Tax Rate successfully updated'];
 
-        return to_route('admin.taxrate.index')->withNotify($notify);
+        return $this->backTo('admin.taxrate.index')->withNotify($notify);
     }
 
     public function destroy(TaxRate $taxrate)
@@ -102,7 +104,7 @@ class TaxRateController extends Controller
 
         $notify[] = ['success', 'Tax Rate deleted successfully'];
 
-        return to_route('admin.taxrate.index')->withNotify($notify);
+        return $this->backTo('admin.taxrate.index')->withNotify($notify);
     }
 
     /** Dropdown options for the form. */
@@ -110,9 +112,22 @@ class TaxRateController extends Controller
     {
         return [
             'ledgerAccountOptions' => DB::table('ledger_accounts')
+                ->whereIn('is_group', [0])
                 ->where(fn ($q) => $q->where('status', 'Active')->orWhere('id', $item?->ledger_account_id))
-                ->orderBy('code')->get(['id', 'code', 'name'])
-                ->mapWithKeys(fn ($r) => [$r->id => collect([$r->code, $r->name])->filter()->implode(' - ')]),
+                ->orderBy('id')->get(['id', DB::raw('(concat(code, \' \', name)) as label')])
+                ->mapWithKeys(fn ($r) => [$r->id => $r->label]),
         ];
+    }
+
+    /** After saving, go back to the page the form was opened from, if it is a page of this admin panel. */
+    protected function backTo(string $route)
+    {
+        $to = (string) request('return_to');
+
+        if (str_starts_with($to, '/admin/') && ! str_contains($to, '//')) {
+            return redirect($to);
+        }
+
+        return to_route($route);
     }
 }

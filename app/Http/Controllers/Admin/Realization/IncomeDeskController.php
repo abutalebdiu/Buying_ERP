@@ -114,6 +114,7 @@ class IncomeDeskController extends Controller
     {
         $fields = collect(self::SETTINGS)->mapWithKeys(fn ($v, $k) => [str_replace('.', '_', $k) => $v]);
         $data = $request->validate($fields->map(fn ($v) => $v[1])->all(), [], $fields->map(fn ($v) => __($v[0]))->all());
+        $changed = [];
         foreach (self::SETTINGS as $key => [$label, $rules, $type]) {
             $value = (string) $data[str_replace('.', '_', $key)];
             $value = $type === 'number' ? (string) (0 + $value) : $value;
@@ -131,8 +132,19 @@ class IncomeDeskController extends Controller
             // Who changed an income rule, and from what, stays in the audit log.
             $model = (new class extends Model { protected $table = 'settings'; })->newFromBuilder((array) $row);
             Audit::record('updated', $model, ['key' => $key, 'value' => $before], ['key' => $key, 'value' => $value]);
+            $changed[] = $key;
         }
 
-        return redirect()->route('admin.income.desk')->with('success', __('Commission rules saved.'));
+        $msg = __('Commission rules saved.');
+        // The income rule decides how commission posts (D05): restate the export entries under the new one.
+        if (in_array('commission.income_policy', $changed, true)) {
+            $r = \App\Support\Posting::rebuild();
+            $msg .= ' '.__('Journal entries restated: :p.', ['p' => $r['posted']]);
+            if ($r['refused']) {
+                $msg .= ' '.__(':n left as they stand (closed year or locked month).', ['n' => count($r['refused'])]);
+            }
+        }
+
+        return redirect()->route('admin.income.desk')->withNotify([['success', $msg]]);
     }
 }

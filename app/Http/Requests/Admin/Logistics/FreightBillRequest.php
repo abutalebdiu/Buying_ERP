@@ -31,6 +31,8 @@ class FreightBillRequest extends FormRequest
             'currency_id' => ['required', 'integer', 'exists:currencies,id'],
             'exchange_rate' => ['required', 'numeric', 'min:1.0E-6', new \App\Rules\BaseCurrencyRate($this->input("currency_id"))],
             'paid_amount' => ['required', 'numeric', 'min:0', 'lte:amount'],
+            'paid_on' => ['nullable', 'date', \Illuminate\Validation\Rule::requiredIf(fn () => (float) $this->input("paid_amount") > 0), 'before_or_equal:today', 'after_or_equal:bill_on'],
+            'account_id' => ['nullable', 'integer', 'exists:accounts,id', \Illuminate\Validation\Rule::requiredIf(fn () => (float) $this->input("paid_amount") > 0), new \App\Rules\FinanceCheck("pay_account", $this->all(), $id)],
             'remarks' => ['nullable', 'string'],
             'status' => ['sometimes', 'required', Rule::in(['Active', 'Inactive'])],
         ];
@@ -50,6 +52,8 @@ class FreightBillRequest extends FormRequest
             'currency_id' => 'Currency',
             'exchange_rate' => 'Exchange Rate',
             'paid_amount' => 'Paid',
+            'paid_on' => 'Paid On',
+            'account_id' => 'Paid From Account',
             'remarks' => 'Remarks',
         ];
     }

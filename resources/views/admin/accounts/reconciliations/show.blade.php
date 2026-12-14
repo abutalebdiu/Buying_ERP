@@ -211,6 +211,9 @@
             @endunless
         </form>
     @endunless
+
+    {{-- Statement lines matched to the ledger, export postings included (design 7.13). --}}
+    @include('admin.finance.partials.statement-lines', ['reconciliation' => $reconciliation, 'closed' => $closed])
 @endsection
 
 @push('script')

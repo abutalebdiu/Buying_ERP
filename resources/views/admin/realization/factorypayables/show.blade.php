@@ -54,6 +54,10 @@
                         <dt>@lang('Paid On')</dt>
                         <dd>{{ optional($factorypayable->paid_on)->format('d M Y') }}</dd>
                     </div>
+                    <div class="col-12 col-md-4">
+                        <dt>@lang('Paid From Account')</dt>
+                        <dd>{{ optional($factorypayable->account)->title }}</dd>
+                    </div>
                     <div class="col-12">
                         <dt>@lang('Remarks')</dt>
                         <dd>{!! nl2br(e($factorypayable->remarks)) !!}</dd>

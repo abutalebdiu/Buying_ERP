@@ -179,3 +179,20 @@ Route::resource('claimline', \App\Http\Controllers\Admin\Claim\ClaimLineControll
 Route::resource('factoryrecovery', \App\Http\Controllers\Admin\Claim\FactoryRecoveryController::class);
 Route::resource('creditdebitnote', \App\Http\Controllers\Admin\Claim\CreditDebitNoteController::class);
 Route::resource('buyerclaim', \App\Http\Controllers\Admin\Claim\BuyerClaimController::class);
+Route::resource('postingrule', \App\Http\Controllers\Admin\Finance\PostingRuleController::class);
+Route::resource('periodlock', \App\Http\Controllers\Admin\Finance\PeriodLockController::class);
+Route::resource('fxrevaluation', \App\Http\Controllers\Admin\Finance\FxRevaluationController::class);
+Route::resource('postcosting', \App\Http\Controllers\Admin\Finance\PostCostingController::class);
+Route::resource('bankstatementline', \App\Http\Controllers\Admin\Finance\BankStatementLineController::class);
+// Finance & accounting (design 7.13): the desk, order profit and matching bank statements to the ledger.
+Route::controller(\App\Http\Controllers\Admin\Finance\FinanceDeskController::class)->group(function () {
+    Route::get('finance-desk', 'desk')->name('finance.desk');
+    Route::post('finance-desk/settings', 'settings')->name('finance.desk.settings');
+    Route::post('finance-desk/repost', 'repost')->name('finance.desk.repost');
+    Route::get('finance/order-profit', 'orderProfit')->name('finance.orderprofit');
+    Route::post('finance/order/{order}/fill-costing', 'fillCosting')->whereNumber('order')->name('finance.fillcosting');
+});
+Route::controller(\App\Http\Controllers\Admin\Finance\StatementMatchController::class)->group(function () {
+    Route::post('reconciliation/{reconciliation}/statement/match', 'match')->whereNumber('reconciliation')->name('finance.statement.match');
+    Route::post('statement-line/{line}/unmatch', 'unmatch')->whereNumber('line')->name('finance.statement.unmatch');
+});

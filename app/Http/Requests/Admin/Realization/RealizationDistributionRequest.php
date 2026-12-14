@@ -22,7 +22,7 @@ class RealizationDistributionRequest extends FormRequest
 
         return [
             'realization_id' => ['required', 'integer', 'exists:realizations,id'],
-            'head' => ['required', Rule::in(array_keys(['erq' => 'ERQ (retention quota) account', 'btb' => 'BTB bill paid', 'pc' => 'Packing credit repaid', 'margin' => 'BTB margin', 'factory' => 'Paid to the factory', 'commission' => 'Our commission', 'fx' => 'Exchange difference', 'own' => 'Our account (balance)'])), new \App\Rules\IncomeCheck("dist_head", $this->all(), $id)],
+            'head' => ['required', Rule::in(array_keys(['erq' => 'ERQ (retention quota) account', 'btb' => 'BTB bill paid', 'pc' => 'Packing credit repaid', 'margin' => 'BTB margin', 'factory' => 'Paid to the factory', 'commission' => 'Our commission', 'ait' => 'AIT deducted at source', 'fx' => 'Exchange difference', 'own' => 'Our account (balance)'])), new \App\Rules\IncomeCheck("dist_head", $this->all(), $id)],
             'account_id' => ['nullable', 'integer', 'exists:accounts,id', \Illuminate\Validation\Rule::requiredIf(fn () => in_array($this->input("head"), ["erq", "margin", "own"], true))],
             'amount' => ['required', 'numeric', 'min:0.01', new \App\Rules\IncomeCheck("dist_amount", $this->all(), $id)],
             'commission_invoice_id' => ['nullable', 'integer', 'exists:commission_invoices,id', \Illuminate\Validation\Rule::requiredIf(fn () => $this->input("head") === "commission"), new \App\Rules\IncomeCheck("dist_ref", $this->all(), $id)],

@@ -46,7 +46,7 @@
     <x-form-field label="Goes To" name="head" width="col-12 col-md-4" required>
         <select id="head" name="head" class="form-select {{ $invalid('head') }}" required>
             <option value="">@lang('Select Goes To')</option>
-            @foreach (['erq' => 'ERQ (retention quota) account', 'btb' => 'BTB bill paid', 'pc' => 'Packing credit repaid', 'margin' => 'BTB margin', 'factory' => 'Paid to the factory', 'commission' => 'Our commission', 'fx' => 'Exchange difference', 'own' => 'Our account (balance)'] as $option => $optionLabel)
+            @foreach (['erq' => 'ERQ (retention quota) account', 'btb' => 'BTB bill paid', 'pc' => 'Packing credit repaid', 'margin' => 'BTB margin', 'factory' => 'Paid to the factory', 'commission' => 'Our commission', 'ait' => 'AIT deducted at source', 'fx' => 'Exchange difference', 'own' => 'Our account (balance)'] as $option => $optionLabel)
                 <option value="{{ $option }}" @selected((string) old('head', $item?->head ?? request()->query('head', null)) === (string) $option)>@lang($optionLabel)</option>
             @endforeach
         </select>

@@ -198,9 +198,19 @@ return [
         ],
     ],
     'Finance' => [
-        'label' => 'Finance Setup',
+        'label' => 'Finance & Accounting',
         'icon' => 'bi bi-journal-text',
         'items' => [
+            [
+                'route' => 'admin.finance.desk',
+                'label' => 'Finance Desk',
+                'icon' => 'bi bi-circle',
+            ],
+            [
+                'route' => 'admin.finance.orderprofit',
+                'label' => 'Order Profit',
+                'icon' => 'bi bi-circle',
+            ],
             [
                 'route' => 'admin.taxrate.index',
                 'label' => 'Tax Rates',
@@ -209,6 +219,31 @@ return [
             [
                 'route' => 'admin.assetcategory.index',
                 'label' => 'Asset Categories',
+                'icon' => 'bi bi-circle',
+            ],
+            [
+                'route' => 'admin.postingrule.index',
+                'label' => 'Posting Rules',
+                'icon' => 'bi bi-circle',
+            ],
+            [
+                'route' => 'admin.periodlock.index',
+                'label' => 'Month Locks',
+                'icon' => 'bi bi-circle',
+            ],
+            [
+                'route' => 'admin.fxrevaluation.index',
+                'label' => 'FX Revaluations',
+                'icon' => 'bi bi-circle',
+            ],
+            [
+                'route' => 'admin.postcosting.index',
+                'label' => 'Post Costing',
+                'icon' => 'bi bi-circle',
+            ],
+            [
+                'route' => 'admin.bankstatementline.index',
+                'label' => 'Bank Statement Lines',
                 'icon' => 'bi bi-circle',
             ],
         ],
