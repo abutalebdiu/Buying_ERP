@@ -3,7 +3,10 @@
     <div class="card">
         <div class="card-header d-flex justify-content-between align-items-center">
             <h6 class="mb-0">@lang('Who changed what')</h6>
-            <a href="{{ route('admin.auditlog.logins') }}" class="btn btn-outline-primary btn-sm">@lang('Login History')</a>
+            <div class="d-flex gap-2">
+                @include('admin.board.partials.views', ['code' => 'auditlog.index'])
+                <a href="{{ route('admin.auditlog.logins') }}" class="btn btn-outline-primary btn-sm">@lang('Login History')</a>
+            </div>
         </div>
         <div class="card-body">
             <x-ajax-table :url="route('admin.auditlog.index')" id="auditTable" exports dateRange

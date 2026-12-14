@@ -31,6 +31,7 @@
                     </div>
                 </div>
                 <div class="d-flex gap-2 no-print">
+                    @include('admin.board.partials.views', ['code' => 'hrdesk.custody'])
                     @if (adminCan('admin.assetcustody.create'))<a class="btn btn-outline-primary btn-sm" href="{{ route('admin.assetcustody.create') }}"><i class="bi bi-box-arrow-right"></i> @lang('Give Asset')</a>@endif
                     <button type="button" class="btn btn-outline-secondary btn-sm" onclick="window.print()"><i class="bi bi-printer"></i> @lang('Print')</button>
                 </div>

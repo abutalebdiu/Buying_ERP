@@ -27,6 +27,14 @@ class AdminPermissionMiddleware {
         'admin.password',
         'admin.password.update',
         'admin.logout',
+        // My Security: my own two-step sign-in, my sign-ins open now, my sign-in history (design 7.16).
+        'admin.mysecurity.index',
+        'admin.mysecurity.mfastart',
+        'admin.mysecurity.mfaconfirm',
+        'admin.mysecurity.mfacodes',
+        'admin.mysecurity.mfaoff',
+        'admin.mysecurity.endsession',
+        'admin.mysecurity.endothers',
     ];
 
     /**

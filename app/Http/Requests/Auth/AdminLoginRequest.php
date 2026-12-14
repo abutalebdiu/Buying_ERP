@@ -59,6 +59,24 @@ class AdminLoginRequest extends FormRequest
     }
 
     /**
+     * The admin whose password is right and who has two-step sign-in on (design 7.16), or null.
+     * Nobody is signed in yet: the code comes next. A wrong password falls through to authenticate().
+     */
+    public function twoStepUser(): ?\App\Models\Admin
+    {
+        $this->ensureIsNotRateLimited();
+        $guard = auth()->guard('admin');
+        $credentials = $this->only($this->username(), 'password');
+        $user = $guard->getProvider()->retrieveByCredentials($credentials);
+        if (! $user || ! $guard->getProvider()->validateCredentials($user, $credentials) || ! \App\Support\Security::needsChallenge($user)) {
+            return null;
+        }
+        RateLimiter::clear($this->throttleKey());
+
+        return $user;
+    }
+
+    /**
      * Ensure the login request is not rate limited.
      *
      * @throws \Illuminate\Validation\ValidationException

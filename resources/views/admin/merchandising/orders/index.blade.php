@@ -17,9 +17,12 @@
                         <div class="erp-sub">@lang('Every order with its merchandising state: terms, deliveries, T&A and commission.')</div>
                     </div>
                 </div>
-                @if (adminCan('admin.order.create'))
-                    <a href="{{ route('admin.order.create') }}" class="btn btn-primary btn-sm"><i class="bi bi-plus-lg"></i> @lang('New Order')</a>
-                @endif
+                <div class="d-flex flex-wrap gap-2">
+                    @include('admin.board.partials.views', ['code' => 'ordermerch.index'])
+                    @if (adminCan('admin.order.create'))
+                        <a href="{{ route('admin.order.create') }}" class="btn btn-primary btn-sm"><i class="bi bi-plus-lg"></i> @lang('New Order')</a>
+                    @endif
+                </div>
             </div>
             <div class="card-body border-bottom">
                 <form method="GET" class="row g-2 align-items-end">

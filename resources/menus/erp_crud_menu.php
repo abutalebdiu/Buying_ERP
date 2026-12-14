@@ -724,4 +724,56 @@ return [
             ],
         ],
     ],
+    'Dashboard' => [
+        'label' => 'Dashboard & Reports',
+        'icon' => 'bi bi-speedometer2',
+        'items' => [
+            [
+                'route' => 'admin.board.index',
+                'label' => 'Management Dashboard',
+                'icon' => 'bi bi-circle',
+            ],
+            [
+                'route' => 'admin.kpitarget.index',
+                'label' => 'KPI Targets',
+                'icon' => 'bi bi-circle',
+            ],
+            [
+                'route' => 'admin.reportschedule.index',
+                'label' => 'Report Emails',
+                'icon' => 'bi bi-circle',
+            ],
+            [
+                'route' => 'admin.savedview.index',
+                'label' => 'Saved Views',
+                'icon' => 'bi bi-circle',
+            ],
+        ],
+    ],
+    'System' => [
+        'label' => 'Security & System',
+        'icon' => 'bi bi-shield-lock',
+        'items' => [
+            [
+                'route' => 'admin.security.desk',
+                'label' => 'Security Desk',
+                'icon' => 'bi bi-circle',
+            ],
+            [
+                'route' => 'admin.dataimport.index',
+                'label' => 'Data Imports',
+                'icon' => 'bi bi-circle',
+            ],
+            [
+                'route' => 'admin.integrationlog.index',
+                'label' => 'Integration Log',
+                'icon' => 'bi bi-circle',
+            ],
+            [
+                'route' => 'admin.backup.index',
+                'label' => 'Backups',
+                'icon' => 'bi bi-circle',
+            ],
+        ],
+    ],
 ];

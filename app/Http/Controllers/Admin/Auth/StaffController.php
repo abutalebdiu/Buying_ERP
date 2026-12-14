@@ -114,7 +114,7 @@ class StaffController extends Controller
             'name' => 'required',
             'email' => 'required|unique:admins,email,' . $id,
             'role_id' => 'required|integer|gt:0',
-            'password' => !$id ? ['required', \Illuminate\Validation\Rules\Password::defaults()] : ['nullable', \Illuminate\Validation\Rules\Password::defaults()],
+            'password' => !$id ? ['required', \Illuminate\Validation\Rules\Password::defaults()] : ['nullable', \Illuminate\Validation\Rules\Password::defaults(), \App\Support\Security::notReused(\App\Models\Admin::find($id))],
         ]);
     }
 

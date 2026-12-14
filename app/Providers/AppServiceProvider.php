@@ -55,9 +55,9 @@ class AppServiceProvider extends ServiceProvider
             fn ($e) => \App\Lib\Audit::login('locked out', 'admin', null,
                 $e->request->input('username') ?: $e->request->input('email')));
 
-        // One password rule for every screen that sets one.
+        // One password rule for every screen that sets one; its length and the rest are set on the Security Desk.
         \Illuminate\Validation\Rules\Password::defaults(
-            fn () => \Illuminate\Validation\Rules\Password::min(10)->letters()->numbers()
+            fn () => \App\Support\Security::passwordRule()
         );
 
         $viewShare['general'] = gs();

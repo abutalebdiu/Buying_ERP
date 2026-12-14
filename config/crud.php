@@ -46,6 +46,8 @@ return [
 
     // Sidebar heading per module. Used by erp:make-crud.
     'module_labels' => [
+        'Dashboard' => 'Dashboard & Reports',
+        'System' => 'Security & System',
         'Asset' => 'Admin & Assets',
         'Realization' => 'Commission & Export Money',
         'Claim' => 'Claims & Notes',
@@ -65,6 +67,8 @@ return [
 
     // Icon per module in the sidebar (Bootstrap Icons). Used by erp:make-crud.
     'module_icons' => [
+        'Dashboard' => 'bi bi-speedometer2',
+        'System' => 'bi bi-shield-lock',
         'Asset' => 'bi bi-pc-display',
         'Setting' => 'bi bi-gear',
         'Crm' => 'bi bi-person-lines-fill',
@@ -91,6 +95,9 @@ return [
     | the form even when the table allows null.
     */
     'required_columns' => [
+        // Dashboard, security & integration (design 7.16).
+        'kpi_targets.kpi_code', 'kpi_targets.period', 'report_schedules.name', 'report_schedules.report_code', 'report_schedules.frequency',
+        'report_schedules.send_at', 'report_schedules.recipients', 'saved_reports.name',
         // HR & admin (design 7.15).
         'job_posts.title', 'job_posts.department_id', 'job_posts.employment_type', 'job_posts.vacancies', 'job_posts.opens_on', 'job_posts.closes_on',
         'applicants.job_post_id', 'applicants.applied_on', 'applicants.name', 'applicants.phone', 'applicants.source',
@@ -216,6 +223,15 @@ return [
         'buyer_claims.agreed_amount', 'buyer_claims.factory_share', 'buyer_claims.own_share'],
 
     'form_exclude' => [
+        // Dashboard, security & integration: a schedule's last run, a saved view's owner, page and filters, and every
+        // field of an import, an integration log row and a backup come from the system.
+        'report_schedules.last_run_at', 'report_schedules.last_result', 'report_schedules.last_error',
+        'saved_reports.admin_id', 'saved_reports.report_code', 'saved_reports.filters',
+        'data_imports.type', 'data_imports.file_path', 'data_imports.original_name', 'data_imports.rows_total', 'data_imports.rows_ok', 'data_imports.errors',
+        'data_imports.stage', 'data_imports.imported_at', 'data_imports.imported_by',
+        'integration_logs.service', 'integration_logs.direction', 'integration_logs.endpoint', 'integration_logs.http_status', 'integration_logs.error',
+        'backup_logs.backup_type', 'backup_logs.file', 'backup_logs.size_mb', 'backup_logs.offsite_ok', 'backup_logs.started_at', 'backup_logs.finished_at',
+        'backup_logs.stage', 'backup_logs.checksum', 'backup_logs.error', 'backup_logs.run_by',
         // HR & admin: numbers, stages moved by buttons, the CV upload, the employee made on hiring, the rating from the score.
         'job_posts.code', 'applicants.cv_path', 'applicants.employee_id', 'performance_reviews.rating', 'performance_reviews.stage', 'performance_reviews.finalised_at',
         'travel_requests.code', 'travel_requests.stage', 'travel_requests.approved_by', 'travel_requests.approved_at', 'travel_requests.reject_reason',
@@ -467,6 +483,12 @@ return [
     | The columns a list (and a child table on a show page) shows, in order, for tables too wide to show whole.
     */
     'list_columns' => [
+        'kpi_targets' => ['kpi_code', 'period', 'branch_id', 'target'],
+        'report_schedules' => ['name', 'report_code', 'frequency', 'send_at', 'recipients', 'last_run_at', 'last_result'],
+        'saved_reports' => ['name', 'report_code', 'admin_id', 'is_shared'],
+        'data_imports' => ['created_at', 'type', 'original_name', 'rows_total', 'rows_ok', 'stage', 'imported_by'],
+        'integration_logs' => ['created_at', 'service', 'direction', 'endpoint', 'http_status', 'error'],
+        'backup_logs' => ['started_at', 'backup_type', 'file', 'size_mb', 'stage', 'offsite_ok', 'run_by'],
         'job_posts' => ['code', 'title', 'department_id', 'designation_id', 'vacancies', 'closes_on', 'stage'],
         'applicants' => ['name', 'job_post_id', 'phone', 'applied_on', 'source', 'stage', 'interview_at'],
         'performance_reviews' => ['employee_id', 'period', 'reviewer_id', 'score', 'rating', 'stage'],
@@ -602,6 +624,24 @@ return [
     | Rules a column type cannot say: table => [column => [rule ...]]. "php:" writes the rule as code.
     */
     'extra_rules' => [
+        // Dashboard, security & integration (design 7.16).
+        'kpi_targets' => [
+            'kpi_code' => ['php:new \\App\\Rules\\DashCheck("kpi_unique", $this->all(), $id)'],
+            'period' => ['php:new \\App\\Rules\\DashCheck("kpi_period", $this->all(), $id)'],
+            'target' => ['php:new \\App\\Rules\\DashCheck("kpi_target", $this->all(), $id)'],
+            'branch_id' => ['php:new \\App\\Rules\\DashCheck("kpi_branch", $this->all(), $id)'],
+        ],
+        'report_schedules' => [
+            'name' => ['min:3'],
+            'send_at' => ['php:new \\App\\Rules\\DashCheck("send_at", $this->all(), $id)'],
+            'weekday' => ['php:new \\App\\Rules\\DashCheck("weekday", $this->all(), $id)'],
+            'month_day' => ['php:new \\App\\Rules\\DashCheck("month_day", $this->all(), $id)'],
+            'recipients' => ['php:new \\App\\Rules\\DashCheck("recipients", $this->all(), $id)'],
+        ],
+        'saved_reports' => [
+            'name' => ['min:2', 'php:new \\App\\Rules\\DashCheck("view_name", $this->all(), $id)'],
+            'is_shared' => ['php:new \\App\\Rules\\DashCheck("view_owner", $this->all(), $id)'],
+        ],
         // HR & admin (design 7.15).
         'job_posts' => [
             'designation_id' => ['php:new \\App\\Rules\\HrCheck("post_designation", $this->all(), $id)'],
@@ -1118,6 +1158,22 @@ return [
     | Field names where the column name reads badly: table => [column => title].
     */
     'titles' => [
+        'kpi_targets' => ['kpi_code' => 'KPI', 'branch_id' => 'Branch (blank: whole company)', 'period' => 'Period', 'target' => 'Target'],
+        'report_schedules' => [
+            'name' => 'Schedule Name', 'report_code' => 'Report', 'frequency' => 'How Often', 'send_at' => 'Send At (24-hour, Dhaka time)',
+            'weekday' => 'Day of the Week (weekly)', 'month_day' => 'Day of the Month (monthly)', 'recipients' => 'Send To (emails)',
+            'last_run_at' => 'Last Sent', 'last_result' => 'Last Result', 'last_error' => 'Last Error',
+        ],
+        'saved_reports' => ['name' => 'View Name', 'report_code' => 'Page', 'filters' => 'Filters', 'is_shared' => 'Shared with Everyone', 'admin_id' => 'Saved By'],
+        'data_imports' => [
+            'type' => 'What', 'file_path' => 'Stored File', 'original_name' => 'File', 'rows_total' => 'Rows', 'rows_ok' => 'Rows Imported', 'errors' => 'Problems Found',
+            'stage' => 'Stage', 'imported_at' => 'Imported At', 'imported_by' => 'By', 'created_at' => 'Uploaded At',
+        ],
+        'integration_logs' => ['service' => 'Service', 'direction' => 'Direction', 'endpoint' => 'What / To', 'http_status' => 'Result Code', 'error' => 'Error', 'created_at' => 'Time'],
+        'backup_logs' => [
+            'backup_type' => 'Type', 'file' => 'File', 'size_mb' => 'Size (MB)', 'offsite_ok' => 'Copied Off the Server', 'started_at' => 'Started',
+            'finished_at' => 'Finished', 'stage' => 'Result', 'checksum' => 'Checksum (SHA-256)', 'error' => 'Error', 'run_by' => 'Run By',
+        ],
         'job_posts' => [
             'code' => 'Post No.', 'title' => 'Job Title', 'department_id' => 'Department', 'designation_id' => 'Designation', 'employment_type' => 'Employment Type',
             'location' => 'Work Place', 'vacancies' => 'Vacancies', 'opens_on' => 'Opens On', 'closes_on' => 'Closes On', 'salary_from' => 'Salary From (BDT/month)',
@@ -1342,6 +1398,17 @@ return [
     | How a column reads in lists and show pages where its raw value means nothing: table => [column => expression].
     */
     'display' => [
+        'kpi_targets' => ['kpi_code' => "\\App\\Support\\Board::kpiLabel({var}->kpi_code)", 'target' => "\\App\\Support\\Board::show(\\App\\Support\\Board::KPIS[{var}->kpi_code][1] ?? 'money', {var}->target)"],
+        'report_schedules' => [
+            'report_code' => "__(\\App\\Support\\Board::MAIL_REPORTS[{var}->report_code][0] ?? {var}->report_code)",
+            'frequency' => "__(\\App\\Support\\Board::FREQUENCIES[{var}->frequency] ?? {var}->frequency)",
+            'weekday' => "{var}->weekday ? __(\\App\\Support\\Board::WEEKDAYS[{var}->weekday] ?? '') : ''",
+            'last_result' => "{var}->last_result ? __(ucfirst({var}->last_result)) : __('Not sent yet')",
+        ],
+        'saved_reports' => ['report_code' => "__(\\App\\Support\\Board::VIEWS[{var}->report_code] ?? {var}->report_code)", 'is_shared' => "{var}->is_shared ? __('Yes') : __('Only me')"],
+        'data_imports' => ['type' => "__(\\App\\Support\\Import::TYPES[{var}->type][0] ?? {var}->type)", 'stage' => "__(\\App\\Support\\Import::STAGES[{var}->stage] ?? {var}->stage)"],
+        'integration_logs' => ['direction' => "{var}->direction === 'in' ? __('Coming in') : __('Going out')"],
+        'backup_logs' => ['stage' => "__(\\App\\Support\\Backup::STAGES[{var}->stage] ?? {var}->stage)", 'offsite_ok' => "{var}->offsite_ok ? __('Yes') : __('No')"],
         'job_posts' => ['stage' => "\App\Support\Hr::label(\App\Support\Hr::POST_STAGES, {var}->stage)", 'employment_type' => "\App\Support\Hr::label(\App\Support\Hr::EMPLOYMENT_TYPES, {var}->employment_type)"],
         'applicants' => ['stage' => "\App\Support\Hr::label(\App\Support\Hr::APPLICANT_STAGES, {var}->stage)"],
         'performance_reviews' => ['stage' => "\App\Support\Hr::label(\App\Support\Hr::REVIEW_STAGES, {var}->stage)", 'rating' => '__({var}->rating)'],
@@ -1523,6 +1590,8 @@ return [
     | Number limits beyond "not below zero": table => [column => value].
     */
     'min_values' => [
+        'kpi_targets' => ['target' => 0],
+        'report_schedules' => ['month_day' => 1],
         'job_posts' => ['vacancies' => 1],
         'asset_custodies' => ['qty' => 1],
         'cash_forecasts' => ['amount' => 0.01, 'exchange_rate' => 0.000001, 'probability' => 1],
@@ -1585,6 +1654,8 @@ return [
         'factory_evaluations' => ['capacity_pcs_month' => 1, 'lines' => 1],
     ],
     'max_values' => [
+        'report_schedules' => ['month_day' => 28],
+        'kpi_targets' => ['target' => 999999999999],
         'job_posts' => ['vacancies' => 500],
         'applicants' => ['experience_years' => 60, 'interview_score' => 100],
         'performance_reviews' => ['score' => 100],
@@ -1646,6 +1717,7 @@ return [
     | Extra traits for a generated model.
     */
     'model_traits' => [
+        'kpi_targets' => ['App\\Traits\\KpiPeriod'],
         'job_posts' => ['App\\Traits\\HrRecord'],
         'applicants' => ['App\\Traits\\HrRecord'],
         'performance_reviews' => ['App\\Traits\\HrRecord'],
@@ -1811,6 +1883,12 @@ return [
     | The form shows a dropdown and the request accepts only these values.
     */
     'column_options' => [
+        'kpi_targets' => ['kpi_code' => array_map(fn ($k) => $k[0], \App\Support\Board::KPIS)],
+        'report_schedules' => [
+            'report_code' => array_map(fn ($r) => $r[0], \App\Support\Board::MAIL_REPORTS),
+            'frequency' => \App\Support\Board::FREQUENCIES,
+            'weekday' => \App\Support\Board::WEEKDAYS,
+        ],
         'job_posts' => ['employment_type' => \App\Support\Hr::EMPLOYMENT_TYPES, 'stage' => \App\Support\Hr::POST_STAGES],
         'applicants' => ['source' => \App\Support\Hr::SOURCES, 'stage' => ['applied' => 'Applied', 'shortlisted' => 'Shortlisted', 'interview' => 'Interview', 'offered' => 'Offered', 'rejected' => 'Rejected', 'withdrawn' => 'Withdrawn']],
         'asset_custodies' => ['condition_out' => \App\Support\Hr::CONDITIONS, 'condition_in' => \App\Support\Hr::RETURN_CONDITIONS],

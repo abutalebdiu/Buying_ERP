@@ -26,6 +26,7 @@ class RedirectIfNotAdmin
         $known = $request->session()->get($key);
 
         if ($known !== null && !hash_equals($known, (string) $admin->password)) {
+            \App\Support\Security::endCurrent($request, 'password');
             Auth::guard('admin')->logout();
             $request->session()->invalidate();
             $request->session()->regenerateToken();
@@ -34,6 +35,11 @@ class RedirectIfNotAdmin
         }
 
         $request->session()->put($key, (string) $admin->password);
+
+        // Sign-ins open now, sign-out after no use, a password change or two-step setup that is owed (design 7.16).
+        if ($stop = \App\Support\Security::guard($request, $admin)) {
+            return $stop;
+        }
 
         return $next($request);
     }

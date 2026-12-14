@@ -29,6 +29,8 @@
                         <div class="erp-sub">@lang('Each approved budget: the whole company, a branch, or a department (cost center). Expense used over 100% is over budget. Actual also counts spending on ledgers a budget does not list.')</div>
                     </div>
                 </div>
+                <div class="d-flex flex-wrap gap-2 align-items-center">
+                @include('admin.board.partials.views', ['code' => 'budgetdesk.report'])
                 <form method="GET" class="d-flex flex-wrap gap-2 align-items-center">
                     <select name="year" class="form-select form-select-sm" style="width:auto" aria-label="@lang('Financial Year')" onchange="this.form.upto.value=''; this.form.submit()">
                         @foreach ($years as $y)<option value="{{ $y->id }}" @selected($year && $y->id === $year->id)>{{ $y->name }}</option>@endforeach
@@ -40,6 +42,7 @@
                         <a href="{{ route('admin.budget.create', ['financial_year_id' => $year->id ?? null]) }}" class="btn btn-primary btn-sm"><i class="bi bi-plus-lg"></i> @lang('New Budget')</a>
                     @endif
                 </form>
+                </div>
             </div>
             <div class="card-body">
                 @if (! $budgets)

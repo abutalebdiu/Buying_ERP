@@ -83,8 +83,9 @@ class Audit
                 'admin_id'    => $admin?->id,
                 'employee_id' => $employee?->id,
                 'actor'       => mb_substr((string) ($admin?->name ?: $admin?->username ?: $employee?->name), 0, 120),
-                'event'       => $event,
-                'model'       => class_basename($model),
+                'event'       => mb_substr($event, 0, 20),   // the column holds 20 characters
+                // A plain table row wrapped in an anonymous model (settings, desks) is named by its table.
+                'model'       => (new \ReflectionClass($model))->isAnonymous() ? \Illuminate\Support\Str::studly(\Illuminate\Support\Str::singular($model->getTable())) : class_basename($model),
                 'record_id'   => is_numeric($model->getKey()) ? $model->getKey() : null,
                 'old_values'  => self::encode($old),
                 'new_values'  => self::encode($new),

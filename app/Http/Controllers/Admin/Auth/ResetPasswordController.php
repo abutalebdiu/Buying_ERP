@@ -40,6 +40,8 @@ class ResetPasswordController extends Controller
         if (!$admin) {
             return $this->expired();
         }
+        // Not one of the last passwords, when the Security Desk says so (design 7.16).
+        $request->validate(['password' => [\App\Support\Security::notReused($admin)]]);
 
         $admin->password = Hash::make($request->password);
         $admin->remember_token = Str::random(60); // signs out "keep me signed in" sessions

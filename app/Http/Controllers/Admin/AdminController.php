@@ -38,6 +38,11 @@ class AdminController extends Controller
      */
     public function dashboard()
     {
+        // The management dashboard opens first when the setting says so; ?classic=1 still shows this one.
+        if (! request()->boolean('classic') && \App\Support\Board::setting('dashboard.home') === 'management' && adminCan('admin.board.index')) {
+            return to_route('admin.board.index');
+        }
+
         return view('admin.dashboard', ['board' => \App\Lib\Dashboard::build()]);
     }
 
@@ -93,7 +98,7 @@ class AdminController extends Controller
     {
         $this->validate($request, [
             'old_password' => 'required',
-            'password' => ['required', 'confirmed', \Illuminate\Validation\Rules\Password::defaults()],
+            'password' => ['required', 'confirmed', \Illuminate\Validation\Rules\Password::defaults(), \App\Support\Security::notReused(auth('admin')->user())],
         ]);
 
         $user = auth('admin')->user();

@@ -230,3 +230,38 @@ Route::controller(\App\Http\Controllers\Admin\HR\HrDeskController::class)->group
     Route::post('travelrequest/{trip}/settle', 'settle')->whereNumber('trip')->name('hrdesk.tripsettle');
     Route::post('holiday/weekly', 'weekly')->name('hrdesk.weekly');
 });
+// Dashboard, security & integration (design 7.16): the management dashboard, KPI targets, saved views, report emails,
+// the Security Desk and My Security, CSV imports, the integration log and backups.
+Route::get('management-dashboard', [\App\Http\Controllers\Admin\Dashboard\BoardController::class, 'index'])->name('board.index');
+Route::post('management-dashboard/settings', [\App\Http\Controllers\Admin\Dashboard\BoardController::class, 'settings'])->name('board.settings');
+Route::resource('kpitarget', \App\Http\Controllers\Admin\Dashboard\KpiTargetController::class);
+Route::resource('reportschedule', \App\Http\Controllers\Admin\Dashboard\ReportScheduleController::class);
+Route::post('reportschedule/{reportschedule}/send', [\App\Http\Controllers\Admin\Dashboard\ReportScheduleController::class, 'send'])->whereNumber('reportschedule')->name('reportschedule.send');
+Route::get('reportschedule/{reportschedule}/preview', [\App\Http\Controllers\Admin\Dashboard\ReportScheduleController::class, 'preview'])->whereNumber('reportschedule')->name('reportschedule.preview');
+Route::resource('savedview', \App\Http\Controllers\Admin\Dashboard\SavedReportController::class)->except(['create'])->parameters(['savedview' => 'savedreport']);
+Route::get('savedview/{savedreport}/open', [\App\Http\Controllers\Admin\Dashboard\SavedReportController::class, 'open'])->whereNumber('savedreport')->name('savedview.open');
+Route::resource('dataimport', \App\Http\Controllers\Admin\System\DataImportController::class)->only(['index', 'create', 'store', 'show', 'destroy']);
+Route::post('dataimport/{dataimport}/run', [\App\Http\Controllers\Admin\System\DataImportController::class, 'run'])->whereNumber('dataimport')->name('dataimport.run');
+Route::get('dataimport/template/{type}', [\App\Http\Controllers\Admin\System\DataImportController::class, 'template'])->name('dataimport.template');
+Route::resource('integrationlog', \App\Http\Controllers\Admin\System\IntegrationLogController::class)->only(['index', 'show']);
+Route::resource('backup', \App\Http\Controllers\Admin\System\BackupLogController::class)->only(['index', 'show'])->parameters(['backup' => 'backuplog']);
+Route::post('backup/run', [\App\Http\Controllers\Admin\System\BackupLogController::class, 'run'])->name('backup.run');
+Route::post('backup/settings', [\App\Http\Controllers\Admin\System\BackupLogController::class, 'settings'])->name('backup.settings');
+Route::get('backup/{backuplog}/download', [\App\Http\Controllers\Admin\System\BackupLogController::class, 'download'])->whereNumber('backuplog')->name('backup.download');
+Route::controller(\App\Http\Controllers\Admin\System\SecurityDeskController::class)->group(function () {
+    Route::get('security-desk', 'desk')->name('security.desk');
+    Route::post('security-desk/settings', 'settings')->name('security.settings');
+    Route::post('security-desk/session/{session}/end', 'endSession')->whereNumber('session')->name('security.endsession');
+    Route::post('security-desk/user/{admin}/sign-out', 'signOut')->whereNumber('admin')->name('security.signout');
+    Route::post('security-desk/user/{admin}/two-step-reset', 'mfaReset')->whereNumber('admin')->name('security.mfareset');
+});
+// My Security: every signed-in user, for themselves only (AdminPermissionMiddleware::ALWAYS_ALLOWED).
+Route::controller(\App\Http\Controllers\Admin\System\MySecurityController::class)->group(function () {
+    Route::get('my-security', 'index')->name('mysecurity.index');
+    Route::post('my-security/two-step/start', 'start')->name('mysecurity.mfastart');
+    Route::post('my-security/two-step/confirm', 'confirm')->name('mysecurity.mfaconfirm');
+    Route::post('my-security/two-step/new-codes', 'codes')->name('mysecurity.mfacodes');
+    Route::post('my-security/two-step/off', 'off')->name('mysecurity.mfaoff');
+    Route::post('my-security/session/{session}/end', 'endSession')->whereNumber('session')->name('mysecurity.endsession');
+    Route::post('my-security/sessions/end-others', 'endOthers')->name('mysecurity.endothers');
+});

@@ -124,7 +124,15 @@
                             <a class="dropdown-item" href="{{ route('admin.password') }}">
                                 <div class="d-flex align-items-center">
                                     <div class=""><i class="bi bi-key"></i></div>
-                                    <div class="ms-3"><span>@lang('Passowrd')</span></div>
+                                    <div class="ms-3"><span>@lang('Password')</span></div>
+                                </div>
+                            </a>
+                        </li>
+                        <li>
+                            <a class="dropdown-item" href="{{ route('admin.mysecurity.index') }}">
+                                <div class="d-flex align-items-center">
+                                    <div class=""><i class="bi bi-shield-lock"></i></div>
+                                    <div class="ms-3"><span>@lang('My Security')</span></div>
                                 </div>
                             </a>
                         </li>

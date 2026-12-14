@@ -1,0 +1,56 @@
+@extends('admin.layouts.app', ['title' => 'Saved Report Details'])
+@push('style-lib')
+    @once <link rel="stylesheet" href="{{ assetv('assets/admin/css/erp-crud.css') }}"> @endonce
+@endpush
+@section('panel')
+    <div class="erp-crud erp-style-{{ config('crud.style', 'a') }}">
+        <div class="card">
+            <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
+                <div class="d-flex align-items-center gap-3">
+                    <span class="erp-icon"><i class="bi bi-card-text"></i></span>
+                    <div>
+                        <h5 class="erp-title">@lang('Saved Report Details')</h5>
+                        <div class="erp-sub">#{{ $savedreport->id }}</div>
+                    </div>
+                </div>
+                <div class="d-flex gap-2">
+                    <a href="{{ route('admin.savedview.index') }}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-list-ul"></i> @lang('Saved Views')</a>
+                    @if (adminCan('admin.savedview.open'))<a href="{{ route('admin.savedview.open', $savedreport->id) }}" class="btn btn-success btn-sm"><i class="bi bi-box-arrow-up-right"></i> @lang('Open')</a>@endif
+                    @php $mine = (int) $savedreport->admin_id === (int) auth('admin')->id() || (int) auth('admin')->id() === 1; @endphp
+                    @if ($mine && adminCan('admin.savedview.edit'))
+                        <a href="{{ route('admin.savedview.edit', $savedreport->id) }}" class="btn btn-primary btn-sm"><i class="bi bi-pencil"></i> @lang('Edit')</a>
+                    @endif
+                    @if ($mine && adminCan('admin.savedview.destroy'))
+                        <a href="javascript:;" class="btn btn-outline-danger btn-sm"
+                           onclick="return confirmDelete('{{ route('admin.savedview.destroy', $savedreport->id) }}')"><i class="bi bi-trash"></i> @lang('Delete')</a>
+                    @endif
+                </div>
+            </div>
+            <div class="card-body">
+                <dl class="row erp-detail mb-0">
+                    <div class="col-12 col-md-4">
+                        <dt>@lang('View Name')</dt>
+                        <dd>{{ $savedreport->name }}</dd>
+                    </div>
+                    <div class="col-12 col-md-4">
+                        <dt>@lang('Shared with Everyone')</dt>
+                        <dd>{{ $savedreport->is_shared ? __('Yes') : __('Only me') }}</dd>
+                    </div>
+                    @isset($savedreport->status)
+                        <div class="col-12 col-md-4">
+                            <dt>@lang('Status')</dt>
+                            <dd><span class="badge bg-{{ statusButton($savedreport->status) }}">{{ $savedreport->status }}</span></dd>
+                        </div>
+                    @endisset
+                </dl>
+            </div>
+            <div class="card-footer erp-audit d-flex flex-wrap gap-4">
+                <span><i class="bi bi-person-plus"></i> @lang('Added') {{ optional($savedreport->created_at)->format('d M Y h:i A') }}
+                    @if (method_exists($savedreport, 'entryuser')) @lang('by') {{ optional($savedreport->entryuser)->name ?? '-' }} @endif</span>
+                <span><i class="bi bi-pencil-square"></i> @lang('Last updated') {{ optional($savedreport->updated_at)->format('d M Y h:i A') }}
+                    @if (method_exists($savedreport, 'edituser') && $savedreport->edit_id) @lang('by') {{ optional($savedreport->edituser)->name }} @endif</span>
+            </div>
+        </div>
+
+    </div>
+@endsection

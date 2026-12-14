@@ -47,7 +47,8 @@
 
                         <div class="mb-3 form-group">
                             <label class="form-label" for="password">@lang('New Password')</label>
-                            <input id="password" class="form-control" type="password" name="password" required>
+                            <input id="password" class="form-control" type="password" name="password" required autocomplete="new-password" maxlength="100">
+                            <div class="form-text">{{ \App\Support\Security::passwordHint() }}</div>
                         </div>
 
                         <div class="mb-3 form-group">

@@ -28,6 +28,9 @@ Route::get('/login', [LoginController::class, 'showLogin'])->name('login');
 // Named, because an unnamed route inside a name('admin.') group is
 // called `admin.` exactly — a trap for anybody who later writes route('admin.').
 Route::post('/login', [LoginController::class, 'Login'])->middleware('throttle:login-ip')->name('login.post');
+// Two-step sign-in: the code after the password (design 7.16). Only for a password step from the last ten minutes.
+Route::get('/login/verify', [LoginController::class, 'challenge'])->name('mfa.challenge');
+Route::post('/login/verify', [LoginController::class, 'verify'])->middleware('throttle:login-ip')->name('mfa.verify');
 // POST: a GET logout can be fired by any page with an <img> tag.
 Route::post('logout', [LoginController::class, 'logout'])->name('logout');
 

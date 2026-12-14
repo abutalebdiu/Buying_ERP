@@ -20,6 +20,11 @@
             <p class="text-muted mb-0">{{ now()->format('l, d F Y') }}</p>
         </div>
         <div class="ms-auto d-flex gap-2 flex-wrap">
+            @if (adminCan('admin.board.index'))
+                <a href="{{ route('admin.board.index') }}" class="btn btn-outline-dark btn-sm">
+                    <i class="bi bi-speedometer2"></i> @lang('Management Dashboard')
+                </a>
+            @endif
             <a href="{{ route('admin.order.create') }}" class="btn btn-primary btn-sm">
                 <i class="bi bi-plus-lg"></i> @lang('New Order')
             </a>
