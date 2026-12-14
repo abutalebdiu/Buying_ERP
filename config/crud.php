@@ -86,6 +86,15 @@ return [
     | the form even when the table allows null.
     */
     'required_columns' => [
+        // LC & banking (design 7.11).
+        'lcs.kind', 'lcs.buyer_id', 'lcs.issuing_bank', 'lcs.lc_type', 'lcs.currency_id', 'lcs.issued_on', 'lcs.expires_on', 'lcs.last_ship_on',
+        'lc_orders.order_id', 'lc_amendments.amended_on', 'lc_amendments.changes',
+        'btb_lcs.supplier_id', 'btb_lcs.currency_id', 'btb_lcs.issued_on', 'btb_lcs.expires_on',
+        'btb_acceptances.bill_no', 'btb_acceptances.docs_received_on',
+        'lc_document_submissions.lc_id', 'lc_document_submissions.commercial_invoice_id', 'lc_document_submissions.submitted_on',
+        'discrepancies.kind', 'discrepancies.description',
+        'bank_facilities.bank_name', 'bank_facilities.facility_type', 'bank_facilities.currency_id', 'bank_facilities.valid_until',
+        'export_loans.bank_facility_id', 'export_loans.currency_id', 'export_loans.disbursed_on', 'export_loans.due_on',
         // Logistics & shipment tracking (design 7.10).
         'bookings.shipment_id', 'bookings.forwarder_id', 'bookings.booking_no', 'bookings.booked_on',
         'containers.shipment_id', 'containers.container_no', 'containers.seal_no', 'containers.size', 'containers.cbm',
@@ -172,6 +181,10 @@ return [
     'optional_columns' => ['grn_lines.unit_cost', 'grn_lines.uom_id', 'ci_lines.unit_price', 'proforma_invoices.total', 'proforma_invoices.exchange_rate'],
 
     'form_exclude' => [
+        // LC & banking: codes, BDT values, the margin, the amendment number and the system's own discrepancies come from the system;
+        // documents at the bank take the LC's currency and rate.
+        'lc_document_submissions.code', 'lc_document_submissions.currency_id', 'lc_document_submissions.exchange_rate', 'lc_document_submissions.base_amount',
+        'export_loans.code', 'btb_lcs.margin_amount', 'lc_amendments.amend_no', 'discrepancies.is_auto',
         // Logistics: a booking's number and a freight bill's BDT value come from the system.
         'bookings.code', 'freight_bills.base_amount',
         // Export (design 7.9): numbers, stages, totals, weights and EXP figures and dates come from the system.
@@ -204,6 +217,10 @@ return [
     | Columns worked out on save: column => [a, b] means a x b (BDT value = amount x rate).
     */
     'computed' => [
+        'lcs' => ['base_amount' => ['amount', 'exchange_rate']],
+        'btb_lcs' => ['base_amount' => ['amount', 'exchange_rate']],
+        'bank_facilities' => ['base_amount' => ['limit_amount', 'exchange_rate']],
+        'export_loans' => ['base_amount' => ['amount', 'exchange_rate']],
         'freight_bills' => ['base_amount' => ['amount', 'exchange_rate']],
         'opportunities' => ['base_amount' => ['expected_value', 'exchange_rate']],
         'buyer_visit_expenses' => ['base_amount' => ['amount', 'exchange_rate']],
@@ -255,6 +272,13 @@ return [
     | A dropdown label built with SQL from more than one table: table => expression.
     */
     'label_sql' => [
+        // LC & banking: an LC by its number and buyer; a bank limit by bank and kind.
+        'lcs' => "concat(lc_no, ifnull(concat(' - ', (select code from users where users.id = lcs.buyer_id)), ''), if(is_own = 1, '', ' (factory)'))",
+        'btb_lcs' => "btb_no",
+        'lc_document_submissions' => "concat(code, ifnull(concat(' - ', (select lc_no from lcs where lcs.id = lc_document_submissions.lc_id)), ''))",
+        'bank_facilities' => "concat(ifnull(bank_name, ''), ' - ', upper(ifnull(facility_type, '')))",
+        'export_loans' => "code",
+        'accounts' => "concat(ifnull(bank_name, title), ifnull(concat(' - ', account_number), ''))",
         // Export: a shipment by its number, buyer and B/L; its papers by their number and shipment.
         'shipments' => "concat(code, ifnull(concat(' - ', (select code from users where users.id = shipments.buyer_id)), ''), ifnull(concat(' (', bl_no, ')'), ''))",
         'commercial_invoices' => "concat(code, ifnull(concat(' - ', (select code from shipments where shipments.id = commercial_invoices.shipment_id)), ''))",
@@ -294,6 +318,8 @@ return [
     | "any" applies to every table. Parties live in users, told apart by type.
     */
     'fk_filters' => [
+        // LC & banking: the beneficiary of a factory's LC is a factory.
+        'lcs' => ['beneficiary_id' => ['type' => ['factory']]],
         // Logistics: freight bills come from forwarders, C&F agents and transporters, under a freight cost head.
         'freight_bills' => ['vendor_id' => ['type' => ['forwarder', 'cnf', 'transport']], 'cost_head_id' => ['group' => ['freight', 'other']]],
         'inspections' => ['third_party_id' => ['type' => ['inspection', 'lab']]],
@@ -343,6 +369,15 @@ return [
     | The columns a list (and a child table on a show page) shows, in order, for tables too wide to show whole.
     */
     'list_columns' => [
+        'lcs' => ['lc_no', 'kind', 'is_own', 'buyer_id', 'beneficiary_id', 'lc_type', 'currency_id', 'amount', 'issued_on', 'last_ship_on', 'expires_on'],
+        'lc_orders' => ['lc_id', 'order_id', 'value'],
+        'lc_amendments' => ['lc_id', 'amend_no', 'amended_on', 'new_amount', 'new_last_ship_on', 'new_expires_on', 'accepted_on'],
+        'btb_lcs' => ['btb_no', 'master_lc_id', 'sales_contract_id', 'supplier_id', 'currency_id', 'amount', 'issued_on', 'expires_on', 'usance_days'],
+        'btb_acceptances' => ['btb_lc_id', 'bill_no', 'docs_received_on', 'accepted_on', 'amount', 'maturity_on', 'paid_on'],
+        'lc_document_submissions' => ['code', 'lc_id', 'commercial_invoice_id', 'submitted_on', 'bill_no', 'amount', 'accepted_on', 'maturity_on'],
+        'discrepancies' => ['lc_document_submission_id', 'kind', 'is_auto', 'description', 'fee', 'resolved_on'],
+        'bank_facilities' => ['bank_name', 'facility_type', 'currency_id', 'limit_amount', 'base_amount', 'valid_until'],
+        'export_loans' => ['code', 'bank_facility_id', 'lc_id', 'sales_contract_id', 'disbursed_on', 'amount', 'currency_id', 'due_on', 'adjusted_amount'],
         'bookings' => ['code', 'shipment_id', 'forwarder_id', 'booking_no', 'booked_on', 'cut_off', 'container_type', 'container_qty', 'etd'],
         'containers' => ['container_no', 'shipment_id', 'seal_no', 'size', 'cbm'],
         'shipment_events' => ['shipment_id', 'event', 'happened_at', 'location', 'note'],
@@ -403,6 +438,9 @@ return [
     | Unique checks with no database index: table => [[columns, the one the user types last at the end]].
     */
     'unique_rules' => [
+        'lc_orders' => [['lc_id', 'order_id']],
+        'btb_acceptances' => [['btb_lc_id', 'bill_no']],
+        'lc_document_submissions' => [['bill_no']],
         'bookings' => [['forwarder_id', 'booking_no']],
         'freight_bills' => [['vendor_id', 'bill_no']],
         'shipment_lines' => [['shipment_id', 'order_detail_id']],
@@ -429,6 +467,80 @@ return [
     | Rules a column type cannot say: table => [column => [rule ...]]. "php:" writes the rule as code.
     */
     'extra_rules' => [
+        // LC & banking (design 7.11): UCP 600, Bangladesh Bank foreign exchange rules and D08.
+        'lcs' => [
+            'kind' => ['php:new \App\Rules\LcCheck("lc_kind", $this->all(), $id)'],
+            'is_own' => ['php:new \App\Rules\LcCheck("lc_own", $this->all(), $id)'],
+            'buyer_id' => ["php:new \\App\\Rules\\FixedOnceLines('lcs', \$id, 'lc_orders', 'lc_id')"],
+            'beneficiary_id' => ['php:\Illuminate\Validation\Rule::requiredIf(fn () => ! $this->boolean("is_own"))'],
+            'account_id' => ['php:\Illuminate\Validation\Rule::requiredIf(fn () => $this->boolean("is_own"))'],
+            'currency_id' => ["php:new \\App\\Rules\\FixedOnceLines('lcs', \$id, 'lc_orders', 'lc_id')"],
+            'exchange_rate' => ['php:new \App\Rules\BaseCurrencyRate($this->input("currency_id"))'],
+            'amount' => ['php:new \App\Rules\LcCheck("lc_amount", $this->all(), $id)'],
+            'commission_amount' => ['php:new \App\Rules\LcCheck("lc_costs", $this->all(), $id)'],
+            'issued_on' => ['before_or_equal:today'],
+            'usance_days' => [
+                'php:\Illuminate\Validation\Rule::requiredIf(fn () => \App\Support\Lc::isUsance($this->input("lc_type")))',
+                'php:new \App\Rules\LcCheck("lc_usance", $this->all(), $id)',
+            ],
+        ],
+        'lc_orders' => [
+            'order_id' => ['php:new \App\Rules\LcOrder($this->input("lc_id"), null, $id)'],
+            'value' => ['php:new \App\Rules\LcOrder($this->input("lc_id"), $this->input("order_id"), $id)'],
+        ],
+        'lc_amendments' => [
+            'amended_on' => ['before_or_equal:today', 'php:new \App\Rules\LcCheck("amend_date", $this->all(), $id)'],
+            'new_amount' => ['php:new \App\Rules\LcCheck("amend_amount", $this->all(), $id)'],
+            'new_last_ship_on' => ['php:new \App\Rules\LcCheck("amend_ship", $this->all(), $id)'],
+            'new_expires_on' => ['php:new \App\Rules\LcCheck("amend_expiry", $this->all(), $id)'],
+            'changes' => ['min:10'],
+            'accepted_on' => ['before_or_equal:today'],
+        ],
+        'btb_lcs' => [
+            'master_lc_id' => ['required_without:sales_contract_id', 'prohibits:sales_contract_id', 'php:new \App\Rules\LcCheck("btb_base", $this->all(), $id)'],
+            'sales_contract_id' => ['php:new \App\Rules\LcCheck("btb_base", $this->all(), $id)'],
+            'account_id' => ['php:\Illuminate\Validation\Rule::requiredIf(fn () => \App\Support\Lc::ownBase($this->input("master_lc_id"), $this->input("sales_contract_id")))'],
+            'exchange_rate' => ['php:new \App\Rules\BaseCurrencyRate($this->input("currency_id"))'],
+            'amount' => [
+                'php:new \App\Rules\BtbEntitlement($this->input("master_lc_id"), $this->input("sales_contract_id"), $this->input("exchange_rate"), $id)',
+                'php:new \App\Rules\LcCheck("btb_amount", $this->all(), $id)',
+            ],
+            'issued_on' => ['before_or_equal:today', 'php:new \App\Rules\LcCheck("btb_issued", $this->all(), $id)'],
+            'usance_days' => ['php:new \App\Rules\LcCheck("btb_usance", $this->all(), $id)'],
+        ],
+        'btb_acceptances' => [
+            'docs_received_on' => ['before_or_equal:today', 'php:new \App\Rules\LcCheck("acc_docs", $this->all(), $id)'],
+            'accepted_on' => ['before_or_equal:today'],
+            'amount' => ['php:new \App\Rules\LcCheck("acc_amount", $this->all(), $id)'],
+            'maturity_on' => ['php:new \App\Rules\LcCheck("needs_accepted", $this->all(), $id)'],
+            'paid_on' => ['before_or_equal:today', 'php:new \App\Rules\LcCheck("needs_accepted", $this->all(), $id)'],
+        ],
+        'lc_document_submissions' => [
+            'commercial_invoice_id' => ['php:new \App\Rules\LcSubmissionInvoice($this->input("lc_id"), $id)'],
+            'account_id' => ['php:\Illuminate\Validation\Rule::requiredIf(fn () => \App\Support\Lc::ownBase($this->input("lc_id"), null))'],
+            'submitted_on' => ['before_or_equal:today', 'php:new \App\Rules\LcCheck("sub_date", $this->all(), $id)'],
+            'amount' => ['php:new \App\Rules\LcCheck("sub_amount", $this->all(), $id)'],
+            'accepted_on' => ['before_or_equal:today'],
+            'maturity_on' => ['php:new \App\Rules\LcCheck("needs_accepted", $this->all(), $id)'],
+        ],
+        'discrepancies' => [
+            'kind' => ['php:new \App\Rules\LcCheck("disc_kind", $this->all(), $id)'],
+            'description' => ['min:5'],
+            'resolved_on' => ['before_or_equal:today', 'php:new \App\Rules\LcCheck("resolved", $this->all(), $id)'],
+        ],
+        'bank_facilities' => [
+            'exchange_rate' => ['php:new \App\Rules\BaseCurrencyRate($this->input("currency_id"))'],
+            'limit_amount' => ['php:new \App\Rules\LcCheck("fac_limit", $this->all(), $id)'],
+            'valid_until' => ['php:new \App\Rules\LcCheck("fac_valid", $this->all(), $id)'],
+        ],
+        'export_loans' => [
+            'bank_facility_id' => ['php:new \App\Rules\LcCheck("loan_facility", $this->all(), $id)'],
+            'lc_id' => ['required_without:sales_contract_id', 'prohibits:sales_contract_id', 'php:new \App\Rules\LcCheck("loan_base", $this->all(), $id)'],
+            'exchange_rate' => ['php:new \App\Rules\BaseCurrencyRate($this->input("currency_id"))'],
+            'disbursed_on' => ['before_or_equal:today'],
+            'amount' => ['php:new \App\Rules\LcCheck("loan_amount", $this->all(), $id)'],
+            'adjusted_amount' => ['lte:amount'],
+        ],
         // Logistics & shipment tracking (design 7.10).
         'bookings' => [
             'shipment_id' => ['php:new \App\Rules\ShipmentOpen'],
@@ -686,6 +798,46 @@ return [
     | Field names where the column name reads badly: table => [column => title].
     */
     'titles' => [
+        'lcs' => [
+            'lc_no' => 'LC No.', 'kind' => 'LC Kind', 'is_own' => 'Own LC (in our books)', 'buyer_id' => 'Buyer (Applicant)', 'beneficiary_id' => 'Beneficiary Factory',
+            'issuing_bank' => 'Issuing Bank', 'account_id' => 'Our Bank Account (Lien)', 'lc_type' => 'Payment', 'exchange_rate' => 'Rate to BDT',
+            'base_amount' => 'In BDT', 'amount' => 'LC Amount', 'freight_amount' => 'Freight in LC Value', 'insurance_amount' => 'Insurance in LC Value',
+            'commission_amount' => 'Commission in LC Value', 'tolerance_pct' => 'Tolerance %', 'issued_on' => 'Issue Date', 'expires_on' => 'Expiry Date',
+            'last_ship_on' => 'Last Shipment Date', 'presentation_days' => 'Presentation Days', 'partial_allowed' => 'Partial Shipment Allowed',
+            'transship_allowed' => 'Transhipment Allowed', 'payment_term_id' => 'Payment Term', 'usance_days' => 'Usance Days',
+        ],
+        'lc_orders' => ['lc_id' => 'LC', 'order_id' => 'Order', 'value' => 'Value on LC'],
+        'lc_amendments' => [
+            'lc_id' => 'LC', 'amend_no' => 'Amendment No.', 'amended_on' => 'Amendment Date', 'new_amount' => 'New LC Amount', 'new_expires_on' => 'New Expiry Date',
+            'new_last_ship_on' => 'New Last Shipment Date', 'changes' => 'What Changed', 'accepted_on' => 'Accepted On',
+        ],
+        'btb_lcs' => [
+            'btb_no' => 'BTB LC No.', 'master_lc_id' => 'Master LC', 'sales_contract_id' => 'Sales Contract', 'supplier_id' => 'Supplier (Beneficiary)',
+            'account_id' => 'Our Bank Account', 'exchange_rate' => 'Rate to BDT', 'base_amount' => 'In BDT', 'amount' => 'BTB Amount', 'margin_pct' => 'Margin %',
+            'margin_amount' => 'Margin', 'issued_on' => 'Opening Date', 'expires_on' => 'Expiry Date', 'usance_days' => 'Usance Days',
+        ],
+        'btb_acceptances' => [
+            'btb_lc_id' => 'BTB LC', 'bill_no' => 'Supplier Bill No.', 'docs_received_on' => 'Documents Received', 'accepted_on' => 'Accepted On',
+            'amount' => 'Bill Amount', 'maturity_on' => 'Maturity Date', 'paid_on' => 'Paid On',
+        ],
+        'lc_document_submissions' => [
+            'code' => 'Ref.', 'lc_id' => 'LC', 'commercial_invoice_id' => 'Commercial Invoice', 'account_id' => 'Negotiating Bank Account',
+            'submitted_on' => 'Submitted On', 'bill_no' => 'Bank Bill No. (FDBC)', 'amount' => 'Bill Amount', 'exchange_rate' => 'Rate to BDT',
+            'base_amount' => 'In BDT', 'accepted_on' => 'Accepted On', 'maturity_on' => 'Maturity Date',
+        ],
+        'discrepancies' => [
+            'lc_document_submission_id' => 'Documents', 'kind' => 'Discrepancy', 'is_auto' => 'Found by System', 'description' => 'Details',
+            'fee' => 'Discrepancy Fee', 'resolved_on' => 'Settled On',
+        ],
+        'bank_facilities' => [
+            'bank_name' => 'Bank', 'account_id' => 'Our Bank Account', 'facility_type' => 'Limit Type', 'limit_amount' => 'Limit',
+            'exchange_rate' => 'Rate to BDT', 'base_amount' => 'In BDT', 'valid_until' => 'Valid Until',
+        ],
+        'export_loans' => [
+            'code' => 'Loan Ref.', 'bank_facility_id' => 'Bank Limit', 'lc_id' => 'Export LC', 'sales_contract_id' => 'Sales Contract',
+            'disbursed_on' => 'Disbursed On', 'amount' => 'Loan Amount', 'exchange_rate' => 'Rate to BDT', 'base_amount' => 'In BDT',
+            'interest_rate' => 'Interest %', 'due_on' => 'Due On', 'adjusted_amount' => 'Adjusted from Proceeds',
+        ],
         'bookings' => [
             'code' => 'Booking Ref.', 'forwarder_id' => 'Forwarder', 'booking_no' => 'Booking No.', 'booked_on' => 'Booked On', 'cut_off' => 'Cargo Cut-off',
             'container_type' => 'Container Type', 'container_qty' => 'Containers', 'vessel' => 'Vessel / Flight', 'etd' => 'ETD',
@@ -765,6 +917,18 @@ return [
     | How a column reads in lists and show pages where its raw value means nothing: table => [column => expression].
     */
     'display' => [
+        'lcs' => [
+            'kind' => "__(\\App\\Support\\Lc::KINDS[{var}->kind] ?? (string) {var}->kind)", 'lc_type' => "__(\\App\\Support\\Lc::TYPES[{var}->lc_type] ?? (string) {var}->lc_type)",
+            'currency_id' => '{var}->currency?->code',
+        ],
+        'btb_lcs' => ['currency_id' => '{var}->currency?->code', 'master_lc_id' => '{var}->masterLc?->lc_no'],
+        'lc_document_submissions' => ['currency_id' => '{var}->currency?->code', 'lc_id' => '{var}->lc?->lc_no', 'commercial_invoice_id' => '{var}->commercialInvoice?->code'],
+        'discrepancies' => ['kind' => "__(\\App\\Support\\Lc::DISCREPANCY_KINDS[{var}->kind] ?? (string) {var}->kind)", 'lc_document_submission_id' => '{var}->lcDocumentSubmission?->code'],
+        'bank_facilities' => ['facility_type' => "__(\\App\\Support\\Lc::FACILITY_TYPES[{var}->facility_type] ?? (string) {var}->facility_type)", 'currency_id' => '{var}->currency?->code'],
+        'export_loans' => ['currency_id' => '{var}->currency?->code', 'lc_id' => '{var}->lc?->lc_no', 'bank_facility_id' => "collect([{var}->bankFacility?->bank_name, strtoupper((string) {var}->bankFacility?->facility_type)])->filter()->implode(' - ')"],
+        'lc_orders' => ['lc_id' => '{var}->lc?->lc_no', 'order_id' => "{var}->order ? ({var}->order->oid ?: __('Order #') . {var}->order_id) : ''"],
+        'lc_amendments' => ['lc_id' => '{var}->lc?->lc_no', 'new_amount' => "(float) {var}->new_amount > 0 ? \\App\\Lib\\ErpFormat::number({var}->new_amount, 4, 2) : __('No change')"],
+        'btb_acceptances' => ['btb_lc_id' => '{var}->btbLc?->btb_no'],
         'bookings' => ['shipment_id' => '{var}->shipment?->code', 'container_type' => "__(\\App\\Support\\Logistics::containerTypes()[{var}->container_type] ?? (string) {var}->container_type)"],
         'containers' => ['shipment_id' => '{var}->shipment?->code', 'size' => "__(\\App\\Support\\Logistics::sizeOptions()[{var}->size] ?? (string) {var}->size)"],
         'shipment_events' => ['shipment_id' => '{var}->shipment?->code', 'event' => '{var}->event_label'],
@@ -839,6 +1003,10 @@ return [
     | Extra panels on a show page, above the related lists: table => [partial ...].
     */
     'show_partials' => [
+        'lcs' => ['admin.lc.partials.lc-summary'],
+        'btb_lcs' => ['admin.lc.partials.btb-summary'],
+        'lc_document_submissions' => ['admin.lc.partials.submission-summary'],
+        'bank_facilities' => ['admin.lc.partials.facility-summary'],
         'freight_bills' => ['admin.logistics.partials.bill-summary'],
         'shipments' => ['admin.commercial.partials.shipment-summary', 'admin.logistics.partials.shipment-tracking'],
         'commercial_invoices' => ['admin.commercial.partials.ci-summary'],
@@ -862,6 +1030,13 @@ return [
     | Number limits beyond "not below zero": table => [column => value].
     */
     'min_values' => [
+        'lcs' => ['amount' => 0.01, 'exchange_rate' => 0.000001, 'presentation_days' => 1, 'usance_days' => 1],
+        'lc_orders' => ['value' => 0.01],
+        'btb_lcs' => ['amount' => 0.01, 'exchange_rate' => 0.000001, 'usance_days' => 1],
+        'btb_acceptances' => ['amount' => 0.01],
+        'lc_document_submissions' => ['amount' => 0.01],
+        'bank_facilities' => ['limit_amount' => 0.01, 'exchange_rate' => 0.000001],
+        'export_loans' => ['amount' => 0.01, 'exchange_rate' => 0.000001],
         'bookings' => ['container_qty' => 1],
         'containers' => ['cbm' => 0.01],
         'freight_bills' => ['amount' => 0.01, 'exchange_rate' => 0.000001],
@@ -899,6 +1074,9 @@ return [
         'factory_evaluations' => ['capacity_pcs_month' => 1, 'lines' => 1],
     ],
     'max_values' => [
+        'lcs' => ['tolerance_pct' => 10, 'presentation_days' => 60, 'usance_days' => 360],
+        'btb_lcs' => ['margin_pct' => 100],
+        'export_loans' => ['interest_rate' => 30],
         'bookings' => ['container_qty' => 50],
         'containers' => ['cbm' => 86],
         'sales_contracts' => ['tolerance_pct' => 10],
@@ -925,6 +1103,10 @@ return [
     | Format checks: table => [column => regular expression].
     */
     'patterns' => [
+        'lcs' => ['lc_no' => '/^[A-Za-z0-9][A-Za-z0-9\\-\\/ ]{4,39}$/'],
+        'btb_lcs' => ['btb_no' => '/^[A-Za-z0-9][A-Za-z0-9\\-\\/ ]{4,39}$/'],
+        'btb_acceptances' => ['bill_no' => '/^[A-Za-z0-9][A-Za-z0-9\\-\\/ ]{2,39}$/'],
+        'lc_document_submissions' => ['bill_no' => '/^[A-Za-z0-9][A-Za-z0-9\\-\\/ ]{2,39}$/'],
         'bookings' => ['booking_no' => '/^[A-Za-z0-9][A-Za-z0-9\\-\\/ ]{3,39}$/', 'vessel' => '/^[A-Za-z0-9][A-Za-z0-9 .\\-\\/]{1,59}$/'],
         'containers' => ['seal_no' => '/^[A-Za-z0-9][A-Za-z0-9\\-\\/]{3,19}$/'],
         'freight_bills' => ['bill_no' => '/^[A-Za-z0-9][A-Za-z0-9\\-\\/ ]{2,39}$/'],
@@ -939,6 +1121,15 @@ return [
     | Extra traits for a generated model.
     */
     'model_traits' => [
+        'lcs' => ['App\\Traits\\LcRecord'],
+        'lc_orders' => ['App\\Traits\\LcRecord'],
+        'lc_amendments' => ['App\\Traits\\LcRecord'],
+        'btb_lcs' => ['App\\Traits\\LcRecord'],
+        'btb_acceptances' => ['App\\Traits\\LcRecord'],
+        'lc_document_submissions' => ['App\\Traits\\LcRecord'],
+        'discrepancies' => ['App\\Traits\\LcRecord'],
+        'bank_facilities' => ['App\\Traits\\LcRecord'],
+        'export_loans' => ['App\\Traits\\LcRecord'],
         'bookings' => ['App\\Traits\\LogisticsRecord'],
         'containers' => ['App\\Traits\\LogisticsRecord'],
         'shipment_events' => ['App\\Traits\\LogisticsRecord'],
@@ -980,6 +1171,13 @@ return [
     | Child lists shown on a record's page: table => [child table => foreign key].
     */
     'children' => [
+        'lcs' => [
+            'lc_orders' => 'lc_id', 'lc_amendments' => 'lc_id', 'btb_lcs' => 'master_lc_id', 'commercial_invoices' => 'lc_id',
+            'lc_document_submissions' => 'lc_id', 'export_loans' => 'lc_id',
+        ],
+        'btb_lcs' => ['btb_acceptances' => 'btb_lc_id'],
+        'lc_document_submissions' => ['discrepancies' => 'lc_document_submission_id'],
+        'bank_facilities' => ['export_loans' => 'bank_facility_id'],
         'shipments' => [
             'shipment_lines' => 'shipment_id', 'commercial_invoices' => 'shipment_id', 'packing_lists' => 'shipment_id', 'doc_checklists' => 'shipment_id',
             'coo_records' => 'shipment_id', 'shipping_instructions' => 'shipment_id', 'exp_forms' => 'shipment_id', 'export_declarations' => 'shipment_id',
@@ -1012,6 +1210,16 @@ return [
     | Date pairs: the second may not be before the first.
     */
     'date_ranges' => [
+        // LC & banking: shipment before expiry, and each step of a bill after the one before it.
+        ['last_ship_on', 'expires_on'],
+        ['issued_on', 'last_ship_on'],
+        ['new_last_ship_on', 'new_expires_on'],
+        ['amended_on', 'accepted_on'],
+        ['docs_received_on', 'accepted_on'],
+        ['submitted_on', 'accepted_on'],
+        ['accepted_on', 'maturity_on'],
+        ['accepted_on', 'paid_on'],
+        ['disbursed_on', 'due_on'],
         ['booked_on', 'cut_off'],
         ['booked_on', 'etd'],
         ['bill_on', 'due_on'],
@@ -1041,6 +1249,10 @@ return [
     | The form shows a dropdown and the request accepts only these values.
     */
     'column_options' => [
+        // LC & banking.
+        'lcs' => ['kind' => \App\Support\Lc::KINDS, 'lc_type' => \App\Support\Lc::TYPES],
+        'bank_facilities' => ['facility_type' => \App\Support\Lc::FACILITY_TYPES],
+        'discrepancies' => ['kind' => \App\Support\Lc::DISCREPANCY_KINDS],
         // Logistics & shipment tracking.
         'bookings' => ['container_type' => \App\Support\Logistics::containerTypes()],
         'containers' => ['size' => \App\Support\Logistics::sizeOptions()],
@@ -1154,5 +1366,8 @@ return [
         'Exp Forms' => 'EXP Forms', 'Exp Form' => 'EXP Form', 'Export Declarations' => 'Bills of Export', 'Export Declaration' => 'Bill of Export',
         'Doc Checklists' => 'Document Checklist', 'Doc Checklist' => 'Checklist Item',
         'Shipment Events' => 'Tracking Events', 'Shipment Event' => 'Tracking Event', 'Cbm' => 'CBM',
+        'BTB Lcs' => 'BTB LCs', 'Lcs' => 'Export LCs', 'LC Orders' => 'Orders on LC', 'LC Order' => 'Order on LC',
+        'LC Document Submissions' => 'Documents to Bank', 'LC Document Submission' => 'Documents to Bank', 'Bank Facilities' => 'Bank Limits', 'Bank Facility' => 'Bank Limit',
+        'Export Loans' => 'Packing Credit & EDF',
     ],
 ];

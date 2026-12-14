@@ -34,6 +34,7 @@ class Export
     public const PREFIXES = [
         'sales_contracts' => 'SC', 'proforma_invoices' => 'PI', 'shipments' => 'SHP',
         'commercial_invoices' => 'CI', 'packing_lists' => 'PL', 'bookings' => 'BKG',
+        'lc_document_submissions' => 'DS', 'export_loans' => 'PC',
     ];
 
     public const COO_TYPES = [
