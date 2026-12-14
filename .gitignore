@@ -19,3 +19,6 @@ yarn-error.log
 /.vscode
 
 /public/error_log
+
+# full database export with real data: keep local only
+/database/DB/buying_erp_db.sql
