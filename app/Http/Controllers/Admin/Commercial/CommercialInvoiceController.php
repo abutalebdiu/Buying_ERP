@@ -23,7 +23,7 @@ class CommercialInvoiceController extends Controller
         return [
             'SL' => null,
             'Shipment' => 'shipment.code',
-            'Export LC' => 'lc_id',
+            'Export LC' => 'lc.lc_no',
             'Sales Contract' => 'salesContract.code',
             'Invoice Date' => 'ci_date',
             'Currency' => 'currency.code',
@@ -37,7 +37,7 @@ class CommercialInvoiceController extends Controller
     public function index(Request $request)
     {
         $query = CommercialInvoice::query()
-            ->with(['entryuser:id,name', 'shipment', 'salesContract', 'currency'])
+            ->with(['entryuser:id,name', 'shipment', 'lc', 'salesContract', 'currency'])
             ->latest();
 
         $this->applySearch($request, $query, []);
@@ -76,6 +76,8 @@ class CommercialInvoiceController extends Controller
         $related = [
             'ci_lines' => \App\Models\Commercial\CiLine::query()->where('commercial_invoice_id', $commercialinvoice->id)->latest('id')->get(),
             'exp_forms' => \App\Models\Commercial\ExpForm::query()->where('commercial_invoice_id', $commercialinvoice->id)->latest('id')->get(),
+            'bill_submissions' => \App\Models\Realization\BillSubmission::query()->where('commercial_invoice_id', $commercialinvoice->id)->latest('id')->get(),
+            'realizations' => \App\Models\Realization\Realization::query()->where('commercial_invoice_id', $commercialinvoice->id)->latest('id')->get(),
         ];
 
         return view('admin.commercial.commercialinvoices.show', compact('commercialinvoice', 'related'));
@@ -123,8 +125,8 @@ class CommercialInvoiceController extends Controller
             'lcOptions' => DB::table('lcs')
                 ->whereNull('deleted_at')
                 ->where(fn ($q) => $q->where('status', 'Active')->orWhere('id', $item?->lc_id))
-                ->orderBy('lc_no')->get(['id', 'lc_no'])
-                ->mapWithKeys(fn ($r) => [$r->id => $r->lc_no]),
+                ->orderBy('id')->get(['id', DB::raw('(concat(lc_no, ifnull(concat(\' - \', (select code from users where users.id = lcs.buyer_id)), \'\'), if(is_own = 1, \'\', \' (factory)\'))) as label')])
+                ->mapWithKeys(fn ($r) => [$r->id => $r->label]),
             'salesContractOptions' => DB::table('sales_contracts')
                 ->whereNull('deleted_at')
                 ->where(fn ($q) => $q->where('status', 'Active')->orWhere('id', $item?->sales_contract_id))

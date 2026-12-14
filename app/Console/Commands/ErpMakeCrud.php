@@ -842,7 +842,8 @@ class ErpMakeCrud extends GeneratorCommand
             'bool' => "(string) (int) old('{$m['name']}', \$item ? (int) \$item->{$m['name']} : " . ($m['default'] !== null ? (int) $m['default'] : 0) . ')',
             // A related record can be preselected from the address: /create?user_id=5.
             'fk' => "old('{$m['name']}', \$item?->{$m['name']} ?? request()->query('{$m['name']}'))",
-            default => "old('{$m['name']}', \$item?->{$m['name']} ?? {$default})",
+            // A choice or a number can be suggested from the address too (/create?head=commission&amount=120).
+            default => "old('{$m['name']}', \$item?->{$m['name']} ?? request()->query('{$m['name']}', {$default}))",
         };
 
         $attrs = [];

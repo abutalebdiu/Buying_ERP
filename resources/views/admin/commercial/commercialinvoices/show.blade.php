@@ -77,6 +77,7 @@
             'rows' => $related['ci_lines'] ?? collect(),
             'addQuery' => ['commercial_invoice_id' => $commercialinvoice->id],
             'locked' => (bool) (method_exists($commercialinvoice, 'childLocked') ? $commercialinvoice->childLocked('ci_lines') : $commercialinvoice->children_locked),
+            'addable' => ! method_exists($commercialinvoice, 'childAddable') || $commercialinvoice->childAddable('ci_lines'),
             'columns' => [
                 'Order Line' => fn ($r) => \App\Support\Sourcing::lineLabel($r->order_detail_id),
                 'Description' => fn ($r) => $r->description,
@@ -92,6 +93,7 @@
             'rows' => $related['exp_forms'] ?? collect(),
             'addQuery' => ['commercial_invoice_id' => $commercialinvoice->id],
             'locked' => (bool) (method_exists($commercialinvoice, 'childLocked') ? $commercialinvoice->childLocked('exp_forms') : $commercialinvoice->children_locked),
+            'addable' => ! method_exists($commercialinvoice, 'childAddable') || $commercialinvoice->childAddable('exp_forms'),
             'columns' => [
                 'EXP No.' => fn ($r) => $r->exp_no,
                 'Shipment' => fn ($r) => $r->shipment?->code,
@@ -101,6 +103,43 @@
                 'Submit to Bank By' => fn ($r) => optional($r->submit_due_on)->format('d M Y'),
                 'Submitted to Bank On' => fn ($r) => ($r->submitted_on ? \Carbon\Carbon::parse($r->submitted_on)->format('d M Y') : $r->exp_state[1]),
                 'Money Due By' => fn ($r) => optional($r->repatriation_due_on)->format('d M Y'),
+                'Status' => fn ($r) => $r->status,
+            ],
+        ])
+        @include('admin.partials.erp-related', [
+            'title' => 'Bills for Collection',
+            'route' => 'billsubmission',
+            'rows' => $related['bill_submissions'] ?? collect(),
+            'addQuery' => ['commercial_invoice_id' => $commercialinvoice->id],
+            'locked' => (bool) (method_exists($commercialinvoice, 'childLocked') ? $commercialinvoice->childLocked('bill_submissions') : $commercialinvoice->children_locked),
+            'addable' => ! method_exists($commercialinvoice, 'childAddable') || $commercialinvoice->childAddable('bill_submissions'),
+            'columns' => [
+                'Ref.' => fn ($r) => $r->code,
+                'Payment Terms' => fn ($r) => __(\App\Support\Income::PAYMENT_MODES[$r->payment_mode] ?? (string) $r->payment_mode),
+                'Sent to Bank On' => fn ($r) => optional($r->submitted_on)->format('d M Y'),
+                'Bill Amount' => fn ($r) => \App\Lib\ErpFormat::number($r->amount, 4, 2),
+                'Currency' => fn ($r) => $r->currency?->code,
+                'Payment Due' => fn ($r) => optional($r->due_on)->format('d M Y'),
+                'Bank Bill No.' => fn ($r) => $r->bank_ref,
+                'Status' => fn ($r) => $r->status,
+            ],
+        ])
+        @include('admin.partials.erp-related', [
+            'title' => 'Export Money Received',
+            'route' => 'realization',
+            'rows' => $related['realizations'] ?? collect(),
+            'addQuery' => ['commercial_invoice_id' => $commercialinvoice->id],
+            'locked' => (bool) (method_exists($commercialinvoice, 'childLocked') ? $commercialinvoice->childLocked('realizations') : $commercialinvoice->children_locked),
+            'addable' => ! method_exists($commercialinvoice, 'childAddable') || $commercialinvoice->childAddable('realizations'),
+            'columns' => [
+                'Ref.' => fn ($r) => $r->code,
+                'Value Date' => fn ($r) => optional($r->value_on)->format('d M Y'),
+                'Currency' => fn ($r) => $r->currency?->code,
+                'Money Received' => fn ($r) => \App\Lib\ErpFormat::number($r->realized_amount, 4, 2),
+                'Short (written off)' => fn ($r) => \App\Lib\ErpFormat::number($r->short_amount, 4, 2),
+                'Bank Charges' => fn ($r) => \App\Lib\ErpFormat::number($r->bank_charges, 4, 2),
+                'Rate to BDT' => fn ($r) => \App\Lib\ErpFormat::number($r->exchange_rate, 6, 2),
+                'PRC No.' => fn ($r) => $r->prc_no,
                 'Status' => fn ($r) => $r->status,
             ],
         ])

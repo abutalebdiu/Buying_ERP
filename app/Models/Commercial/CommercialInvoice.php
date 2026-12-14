@@ -37,6 +37,11 @@ class CommercialInvoice extends Model
         return $this->belongsTo(\App\Models\User::class, 'buyer_id');
     }
 
+    public function lc()
+    {
+        return $this->belongsTo(\App\Models\Lc\Lc::class, 'lc_id');
+    }
+
     public function salesContract()
     {
         return $this->belongsTo(\App\Models\Commercial\SalesContract::class, 'sales_contract_id');

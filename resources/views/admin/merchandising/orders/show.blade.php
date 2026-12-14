@@ -323,6 +323,7 @@
 
             {{-- ------------------------------------------------ shipments & export papers (design 7.9) --}}
             @include('admin.commercial.partials.order-shipments', ['order' => $order])
+            @include('admin.realization.partials.order-money', ['order' => $order])
 
             {{-- ------------------------------------------------ commission shares --}}
             @if ($agency)

@@ -545,4 +545,76 @@ return [
             ],
         ],
     ],
+    'Realization' => [
+        'label' => 'Commission & Export Money',
+        'icon' => 'bi bi-cash-coin',
+        'items' => [
+            [
+                'route' => 'admin.income.desk',
+                'label' => 'Commission Desk',
+                'icon' => 'bi bi-circle',
+            ],
+            [
+                'route' => 'admin.commissionreceiptallocation.index',
+                'label' => 'Invoices Paid',
+                'icon' => 'bi bi-circle',
+            ],
+            [
+                'route' => 'admin.realizationdistribution.index',
+                'label' => 'Money Shared Out',
+                'icon' => 'bi bi-circle',
+            ],
+            [
+                'route' => 'admin.factorypayable.index',
+                'label' => 'Factory Payables',
+                'icon' => 'bi bi-circle',
+            ],
+            [
+                'route' => 'admin.commissioninvoice.index',
+                'label' => 'Commission Invoices',
+                'icon' => 'bi bi-circle',
+            ],
+            [
+                'route' => 'admin.commissionreceipt.index',
+                'label' => 'Commission Received',
+                'icon' => 'bi bi-circle',
+            ],
+            [
+                'route' => 'admin.billsubmission.index',
+                'label' => 'Bills for Collection',
+                'icon' => 'bi bi-circle',
+            ],
+            [
+                'route' => 'admin.realization.index',
+                'label' => 'Export Money Received',
+                'icon' => 'bi bi-circle',
+            ],
+        ],
+    ],
+    'Claim' => [
+        'label' => 'Claims & Notes',
+        'icon' => 'bi bi-arrow-return-left',
+        'items' => [
+            [
+                'route' => 'admin.claimline.index',
+                'label' => 'Claim Lines',
+                'icon' => 'bi bi-circle',
+            ],
+            [
+                'route' => 'admin.factoryrecovery.index',
+                'label' => 'Recoveries from Factory',
+                'icon' => 'bi bi-circle',
+            ],
+            [
+                'route' => 'admin.creditdebitnote.index',
+                'label' => 'Credit & Debit Notes',
+                'icon' => 'bi bi-circle',
+            ],
+            [
+                'route' => 'admin.buyerclaim.index',
+                'label' => 'Buyer Claims',
+                'icon' => 'bi bi-circle',
+            ],
+        ],
+    ],
 ];

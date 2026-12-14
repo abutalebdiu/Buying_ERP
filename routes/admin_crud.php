@@ -166,3 +166,16 @@ Route::resource('lcdocumentsubmission', \App\Http\Controllers\Admin\Lc\LcDocumen
 Route::resource('discrepancy', \App\Http\Controllers\Admin\Lc\DiscrepancyController::class);
 Route::resource('bankfacility', \App\Http\Controllers\Admin\Lc\BankFacilityController::class);
 Route::resource('exportloan', \App\Http\Controllers\Admin\Lc\ExportLoanController::class);
+Route::get('commission-desk', [\App\Http\Controllers\Admin\Realization\IncomeDeskController::class, 'desk'])->name('income.desk');
+Route::post('commission-desk/settings', [\App\Http\Controllers\Admin\Realization\IncomeDeskController::class, 'settings'])->name('income.desk.settings');
+Route::resource('commissionreceiptallocation', \App\Http\Controllers\Admin\Realization\CommissionReceiptAllocationController::class);
+Route::resource('realizationdistribution', \App\Http\Controllers\Admin\Realization\RealizationDistributionController::class);
+Route::resource('factorypayable', \App\Http\Controllers\Admin\Realization\FactoryPayableController::class);
+Route::resource('commissioninvoice', \App\Http\Controllers\Admin\Realization\CommissionInvoiceController::class);
+Route::resource('commissionreceipt', \App\Http\Controllers\Admin\Realization\CommissionReceiptController::class);
+Route::resource('billsubmission', \App\Http\Controllers\Admin\Realization\BillSubmissionController::class);
+Route::resource('realization', \App\Http\Controllers\Admin\Realization\RealizationController::class);
+Route::resource('claimline', \App\Http\Controllers\Admin\Claim\ClaimLineController::class);
+Route::resource('factoryrecovery', \App\Http\Controllers\Admin\Claim\FactoryRecoveryController::class);
+Route::resource('creditdebitnote', \App\Http\Controllers\Admin\Claim\CreditDebitNoteController::class);
+Route::resource('buyerclaim', \App\Http\Controllers\Admin\Claim\BuyerClaimController::class);
