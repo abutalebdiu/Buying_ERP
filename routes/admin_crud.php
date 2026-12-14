@@ -30,3 +30,6 @@ Route::resource('defectcode', \App\Http\Controllers\Admin\Quality\DefectCodeCont
 Route::resource('aqlplan', \App\Http\Controllers\Admin\Quality\AqlPlanController::class);
 Route::resource('taxrate', \App\Http\Controllers\Admin\Finance\TaxRateController::class);
 Route::resource('assetcategory', \App\Http\Controllers\Admin\Finance\AssetCategoryController::class);
+Route::resource('designation', \App\Http\Controllers\Admin\HR\DesignationController::class);
+Route::resource('holiday', \App\Http\Controllers\Admin\HR\HolidayController::class);
+Route::resource('vehicle', \App\Http\Controllers\Admin\HR\VehicleController::class);
