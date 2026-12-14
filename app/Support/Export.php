@@ -33,7 +33,7 @@ class Export
     /** Document number prefix per table. */
     public const PREFIXES = [
         'sales_contracts' => 'SC', 'proforma_invoices' => 'PI', 'shipments' => 'SHP',
-        'commercial_invoices' => 'CI', 'packing_lists' => 'PL',
+        'commercial_invoices' => 'CI', 'packing_lists' => 'PL', 'bookings' => 'BKG',
     ];
 
     public const COO_TYPES = [

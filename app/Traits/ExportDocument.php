@@ -21,7 +21,11 @@ trait ExportDocument
 
     /** Rows that belong to a document and go with it when a draft is deleted. */
     protected static array $documentParts = [
-        'shipments' => [['shipment_lines', 'shipment_id'], ['doc_checklists', 'shipment_id'], ['shipping_instructions', 'shipment_id'], ['coo_records', 'shipment_id']],
+        'shipments' => [
+            ['shipment_lines', 'shipment_id'], ['doc_checklists', 'shipment_id'], ['shipping_instructions', 'shipment_id'], ['coo_records', 'shipment_id'],
+            // Logistics (design 7.10): a draft's booking, containers and tracking go with it; its freight bills do not (see deleting).
+            ['bookings', 'shipment_id'], ['containers', 'shipment_id'], ['shipment_events', 'shipment_id'],
+        ],
         'commercial_invoices' => [['ci_lines', 'commercial_invoice_id']],
         'packing_lists' => [['cartons', 'packing_list_id']],
         'sales_contracts' => [['sales_contract_orders', 'sales_contract_id']],
@@ -94,7 +98,7 @@ trait ExportDocument
                 throw ValidationException::withMessages(['stage' => __('Only a draft can be deleted.')]);
             }
             if ($table === 'shipments') {
-                foreach (['commercial_invoices' => 'invoices', 'packing_lists' => 'packing lists', 'exp_forms' => 'EXP forms', 'export_declarations' => 'bills of export'] as $t => $what) {
+                foreach (['commercial_invoices' => 'invoices', 'packing_lists' => 'packing lists', 'exp_forms' => 'EXP forms', 'export_declarations' => 'bills of export', 'freight_bills' => 'freight bills'] as $t => $what) {
                     if (DB::table($t)->whereNull('deleted_at')->where('shipment_id', $doc->id)->exists()) {
                         throw ValidationException::withMessages(['stage' => __('This shipment has :what. Delete those first.', ['what' => __($what)])]);
                     }
@@ -131,6 +135,11 @@ trait ExportDocument
     public function childLocked(string $child): bool
     {
         if ($this->getTable() === 'shipments') {
+            if ($child === 'freight_bills') {
+                // Charges come in even for a cancelled shipment (dead freight, storage), so its bills stay open.
+                return false;
+            }
+
             return $child === 'shipment_lines' ? ($this->stage ?: 'draft') !== 'draft' : ($this->stage ?: 'draft') === 'cancelled';
         }
 

@@ -46,6 +46,7 @@ return [
 
     // Sidebar heading per module. Used by erp:make-crud.
     'module_labels' => [
+        'Logistics' => 'Logistics & Tracking',
         'Commercial' => 'Export Documents & Customs',
         'Inventory' => 'Inventory & Warehouse',
         'Setting' => 'ERP Setup',
@@ -85,6 +86,12 @@ return [
     | the form even when the table allows null.
     */
     'required_columns' => [
+        // Logistics & shipment tracking (design 7.10).
+        'bookings.shipment_id', 'bookings.forwarder_id', 'bookings.booking_no', 'bookings.booked_on',
+        'containers.shipment_id', 'containers.container_no', 'containers.seal_no', 'containers.size', 'containers.cbm',
+        'shipment_events.shipment_id', 'shipment_events.event', 'shipment_events.happened_at',
+        'freight_bills.shipment_id', 'freight_bills.vendor_id', 'freight_bills.cost_head_id', 'freight_bills.bill_no', 'freight_bills.bill_on',
+        'freight_bills.amount', 'freight_bills.currency_id', 'freight_bills.exchange_rate',
         // Export documents, EXP & customs (design 7.9).
         'sales_contracts.buyer_id', 'sales_contracts.contract_on', 'sales_contracts.currency_id', 'sales_contracts.exchange_rate', 'sales_contracts.value', 'sales_contracts.expires_on',
         'sales_contract_orders.order_id', 'sales_contract_orders.value',
@@ -165,6 +172,8 @@ return [
     'optional_columns' => ['grn_lines.unit_cost', 'grn_lines.uom_id', 'ci_lines.unit_price', 'proforma_invoices.total', 'proforma_invoices.exchange_rate'],
 
     'form_exclude' => [
+        // Logistics: a booking's number and a freight bill's BDT value come from the system.
+        'bookings.code', 'freight_bills.base_amount',
         // Export (design 7.9): numbers, stages, totals, weights and EXP figures and dates come from the system.
         'sales_contracts.code', 'sales_contracts.base_amount', 'proforma_invoices.code', 'proforma_invoices.base_amount',
         'shipments.code', 'shipments.stage', 'shipments.shipped_by', 'shipments.shipped_at', 'shipments.cancel_reason', 'shipment_lines.fob_value',
@@ -195,6 +204,7 @@ return [
     | Columns worked out on save: column => [a, b] means a x b (BDT value = amount x rate).
     */
     'computed' => [
+        'freight_bills' => ['base_amount' => ['amount', 'exchange_rate']],
         'opportunities' => ['base_amount' => ['expected_value', 'exchange_rate']],
         'buyer_visit_expenses' => ['base_amount' => ['amount', 'exchange_rate']],
         'cost_sheet_items' => ['amount' => ['consumption', 'unit_price']],
@@ -208,6 +218,7 @@ return [
     | How a row of a related table is named in dropdowns, where the default (code, name ...) is not right.
     */
     'label_columns' => [
+        'bookings' => ['code'],
         'shipments' => ['code'],
         'commercial_invoices' => ['code'],
         'packing_lists' => ['code'],
@@ -283,6 +294,8 @@ return [
     | "any" applies to every table. Parties live in users, told apart by type.
     */
     'fk_filters' => [
+        // Logistics: freight bills come from forwarders, C&F agents and transporters, under a freight cost head.
+        'freight_bills' => ['vendor_id' => ['type' => ['forwarder', 'cnf', 'transport']], 'cost_head_id' => ['group' => ['freight', 'other']]],
         'inspections' => ['third_party_id' => ['type' => ['inspection', 'lab']]],
         'any' => [
             'buyer_id' => ['type' => ['buyer', 'customer']],
@@ -330,6 +343,10 @@ return [
     | The columns a list (and a child table on a show page) shows, in order, for tables too wide to show whole.
     */
     'list_columns' => [
+        'bookings' => ['code', 'shipment_id', 'forwarder_id', 'booking_no', 'booked_on', 'cut_off', 'container_type', 'container_qty', 'etd'],
+        'containers' => ['container_no', 'shipment_id', 'seal_no', 'size', 'cbm'],
+        'shipment_events' => ['shipment_id', 'event', 'happened_at', 'location', 'note'],
+        'freight_bills' => ['bill_no', 'shipment_id', 'vendor_id', 'cost_head_id', 'bill_on', 'currency_id', 'amount', 'paid_amount', 'base_amount'],
         'shipments' => ['code', 'buyer_id', 'factory_id', 'ship_mode', 'discharge_port_id', 'ex_factory_on', 'etd', 'bl_no', 'stage'],
         'shipment_lines' => ['order_detail_id', 'order_delivery_id', 'qty', 'cartons', 'fob_value'],
         'commercial_invoices' => ['code', 'shipment_id', 'buyer_id', 'ci_date', 'currency_id', 'total', 'stage'],
@@ -386,6 +403,8 @@ return [
     | Unique checks with no database index: table => [[columns, the one the user types last at the end]].
     */
     'unique_rules' => [
+        'bookings' => [['forwarder_id', 'booking_no']],
+        'freight_bills' => [['vendor_id', 'bill_no']],
         'shipment_lines' => [['shipment_id', 'order_detail_id']],
         'ci_lines' => [['commercial_invoice_id', 'order_detail_id']],
         'coo_records' => [['shipment_id', 'type']],
@@ -410,6 +429,40 @@ return [
     | Rules a column type cannot say: table => [column => [rule ...]]. "php:" writes the rule as code.
     */
     'extra_rules' => [
+        // Logistics & shipment tracking (design 7.10).
+        'bookings' => [
+            'shipment_id' => ['php:new \App\Rules\ShipmentOpen'],
+            'booked_on' => ['before_or_equal:today'],
+            'cut_off' => ['php:function ($attribute, $value, $fail) { $etd = $this->input("etd") ?: \Illuminate\Support\Facades\DB::table("shipments")->where("id", $this->input("shipment_id"))->value("etd"); if ($etd && strtotime((string) $value) && substr((string) \Carbon\Carbon::parse($value)->toDateString(), 0, 10) > substr((string) $etd, 0, 10)) { $fail(__("The cargo cut-off has to be on or before the ETD (:d).", ["d" => \Carbon\Carbon::parse($etd)->format("d M Y")])); } }'],
+            'container_type' => [
+                'php:\Illuminate\Validation\Rule::requiredIf(fn () => \App\Support\Logistics::usesContainers($this->input("shipment_id")))',
+                'php:function ($attribute, $value, $fail) { if (! \App\Support\Logistics::usesContainers($this->input("shipment_id"))) { $fail(__("This shipment does not go by sea, so it has no container. Leave this blank.")); } }',
+            ],
+            'container_qty' => [
+                'php:\Illuminate\Validation\Rule::requiredIf(fn () => filled($this->input("container_type")) && $this->input("container_type") !== "LCL")',
+                'php:function ($attribute, $value, $fail) { if (! filled($this->input("container_type")) || $this->input("container_type") === "LCL") { $fail(__("Give a number of containers only for a full-container (FCL) booking.")); } }',
+            ],
+        ],
+        'containers' => [
+            'shipment_id' => [
+                'php:new \App\Rules\ShipmentOpen',
+                'php:function ($attribute, $value, $fail) { if (! \App\Support\Logistics::usesContainers($value)) { $fail(__("Only a sea or sea-air shipment goes in containers.")); } }',
+            ],
+            'container_no' => ['php:new \App\Rules\ContainerNumber($this->input("shipment_id"), $this->route("container"))'],
+            'cbm' => ['php:function ($attribute, $value, $fail) { $cap = \App\Support\Logistics::capacity($this->input("size")); if ($cap && is_numeric($value) && (float) $value > $cap) { $fail(__("A :s container holds at most :c CBM.", ["s" => $this->input("size"), "c" => $cap])); } }'],
+        ],
+        'shipment_events' => [
+            'shipment_id' => ['php:new \App\Rules\ShipmentOpen'],
+            'event' => ['php:new \App\Rules\ShipmentEvent("event", $this->input("shipment_id"), null, $this->route("shipmentevent"))'],
+            'happened_at' => ['before_or_equal:now', 'php:new \App\Rules\ShipmentEvent("time", $this->input("shipment_id"), $this->input("event"), $this->route("shipmentevent"))'],
+            'location' => ['required_if:event,departed,transshipment,arrived'],
+            'note' => ['required_if:event,delay'],
+        ],
+        'freight_bills' => [
+            'bill_on' => ['before_or_equal:today'],
+            'exchange_rate' => ['php:new \App\Rules\BaseCurrencyRate($this->input("currency_id"))'],
+            'paid_amount' => ['lte:amount'],
+        ],
         // Export (design 7.9, D07): a shipment carries no more than its orders allow, its papers stay inside
         // what it carries, an EXP carries the whole final invoice, and nothing changes once the goods have left.
         'sales_contracts' => [
@@ -633,6 +686,16 @@ return [
     | Field names where the column name reads badly: table => [column => title].
     */
     'titles' => [
+        'bookings' => [
+            'code' => 'Booking Ref.', 'forwarder_id' => 'Forwarder', 'booking_no' => 'Booking No.', 'booked_on' => 'Booked On', 'cut_off' => 'Cargo Cut-off',
+            'container_type' => 'Container Type', 'container_qty' => 'Containers', 'vessel' => 'Vessel / Flight', 'etd' => 'ETD',
+        ],
+        'containers' => ['container_no' => 'Container No.', 'seal_no' => 'Seal No.', 'size' => 'Size', 'cbm' => 'Loaded Volume (CBM)'],
+        'shipment_events' => ['event' => 'Event', 'happened_at' => 'Date & Time', 'location' => 'Place', 'note' => 'Note'],
+        'freight_bills' => [
+            'vendor_id' => 'Billed By', 'cost_head_id' => 'Charge', 'bill_no' => 'Bill No.', 'bill_on' => 'Bill Date', 'due_on' => 'Due On',
+            'amount' => 'Bill Amount', 'paid_amount' => 'Paid', 'base_amount' => 'In BDT',
+        ],
         'sales_contracts' => ['code' => 'Contract No.', 'contract_on' => 'Contract Date', 'value' => 'Contract Value', 'tolerance_pct' => 'Tolerance (%)', 'expires_on' => 'Expires On', 'base_amount' => 'Value in BDT'],
         'sales_contract_orders' => ['sales_contract_id' => 'Sales Contract', 'value' => 'Value on Contract'],
         'proforma_invoices' => ['code' => 'PI No.', 'pi_date' => 'PI Date', 'valid_until' => 'Valid Until', 'total' => 'PI Total', 'base_amount' => 'In BDT'],
@@ -702,6 +765,10 @@ return [
     | How a column reads in lists and show pages where its raw value means nothing: table => [column => expression].
     */
     'display' => [
+        'bookings' => ['shipment_id' => '{var}->shipment?->code', 'container_type' => "__(\\App\\Support\\Logistics::containerTypes()[{var}->container_type] ?? (string) {var}->container_type)"],
+        'containers' => ['shipment_id' => '{var}->shipment?->code', 'size' => "__(\\App\\Support\\Logistics::sizeOptions()[{var}->size] ?? (string) {var}->size)"],
+        'shipment_events' => ['shipment_id' => '{var}->shipment?->code', 'event' => '{var}->event_label'],
+        'freight_bills' => ['shipment_id' => '{var}->shipment?->code', 'currency_id' => '{var}->currency?->code', 'cost_head_id' => '{var}->costHead?->name'],
         'shipments' => [
             'stage' => '{var}->stage_label', 'business_model' => "__(\\App\\Support\\OrderMerch::MODELS[{var}->business_model] ?? (string) {var}->business_model)",
             'ship_mode' => "__(\\App\\Support\\OrderMerch::SHIP_MODES[{var}->ship_mode] ?? (string) {var}->ship_mode)",
@@ -772,7 +839,8 @@ return [
     | Extra panels on a show page, above the related lists: table => [partial ...].
     */
     'show_partials' => [
-        'shipments' => ['admin.commercial.partials.shipment-summary'],
+        'freight_bills' => ['admin.logistics.partials.bill-summary'],
+        'shipments' => ['admin.commercial.partials.shipment-summary', 'admin.logistics.partials.shipment-tracking'],
         'commercial_invoices' => ['admin.commercial.partials.ci-summary'],
         'packing_lists' => ['admin.commercial.partials.pl-summary'],
         'proforma_invoices' => ['admin.commercial.partials.pi-summary'],
@@ -794,6 +862,9 @@ return [
     | Number limits beyond "not below zero": table => [column => value].
     */
     'min_values' => [
+        'bookings' => ['container_qty' => 1],
+        'containers' => ['cbm' => 0.01],
+        'freight_bills' => ['amount' => 0.01, 'exchange_rate' => 0.000001],
         'sales_contracts' => ['value' => 0.01, 'exchange_rate' => 0.000001],
         'sales_contract_orders' => ['value' => 0.01],
         'shipment_lines' => ['qty' => 1],
@@ -828,6 +899,8 @@ return [
         'factory_evaluations' => ['capacity_pcs_month' => 1, 'lines' => 1],
     ],
     'max_values' => [
+        'bookings' => ['container_qty' => 50],
+        'containers' => ['cbm' => 86],
         'sales_contracts' => ['tolerance_pct' => 10],
         'cartons' => ['carton_from' => 99999, 'carton_to' => 99999, 'pcs_per_carton' => 9999, 'net_kg' => 500, 'gross_kg' => 500],
         'shipment_lines' => ['cartons' => 99999],
@@ -852,6 +925,9 @@ return [
     | Format checks: table => [column => regular expression].
     */
     'patterns' => [
+        'bookings' => ['booking_no' => '/^[A-Za-z0-9][A-Za-z0-9\\-\\/ ]{3,39}$/', 'vessel' => '/^[A-Za-z0-9][A-Za-z0-9 .\\-\\/]{1,59}$/'],
+        'containers' => ['seal_no' => '/^[A-Za-z0-9][A-Za-z0-9\\-\\/]{3,19}$/'],
+        'freight_bills' => ['bill_no' => '/^[A-Za-z0-9][A-Za-z0-9\\-\\/ ]{2,39}$/'],
         'exp_forms' => ['exp_no' => '/^[A-Za-z0-9][A-Za-z0-9\\-\\/ ]{4,39}$/'],
         'shipments' => ['bl_no' => '/^[A-Za-z0-9][A-Za-z0-9\\-\\/ ]{3,39}$/'],
         'cartons' => ['dims' => '/^\\s*\\d+(\\.\\d+)?\\s*[xX*]\\s*\\d+(\\.\\d+)?\\s*[xX*]\\s*\\d+(\\.\\d+)?\\s*(cm)?\\s*$/'],
@@ -863,6 +939,10 @@ return [
     | Extra traits for a generated model.
     */
     'model_traits' => [
+        'bookings' => ['App\\Traits\\LogisticsRecord'],
+        'containers' => ['App\\Traits\\LogisticsRecord'],
+        'shipment_events' => ['App\\Traits\\LogisticsRecord'],
+        'freight_bills' => ['App\\Traits\\LogisticsRecord'],
         'shipments' => ['App\\Traits\\ExportDocument'],
         'commercial_invoices' => ['App\\Traits\\ExportDocument'],
         'packing_lists' => ['App\\Traits\\ExportDocument'],
@@ -903,6 +983,7 @@ return [
         'shipments' => [
             'shipment_lines' => 'shipment_id', 'commercial_invoices' => 'shipment_id', 'packing_lists' => 'shipment_id', 'doc_checklists' => 'shipment_id',
             'coo_records' => 'shipment_id', 'shipping_instructions' => 'shipment_id', 'exp_forms' => 'shipment_id', 'export_declarations' => 'shipment_id',
+            'bookings' => 'shipment_id', 'containers' => 'shipment_id', 'shipment_events' => 'shipment_id', 'freight_bills' => 'shipment_id',
         ],
         'commercial_invoices' => ['ci_lines' => 'commercial_invoice_id', 'exp_forms' => 'commercial_invoice_id'],
         'packing_lists' => ['cartons' => 'packing_list_id'],
@@ -931,6 +1012,9 @@ return [
     | Date pairs: the second may not be before the first.
     */
     'date_ranges' => [
+        ['booked_on', 'cut_off'],
+        ['booked_on', 'etd'],
+        ['bill_on', 'due_on'],
         ['contract_on', 'expires_on'],
         ['pi_date', 'valid_until'],
         ['etd', 'eta'],
@@ -957,6 +1041,10 @@ return [
     | The form shows a dropdown and the request accepts only these values.
     */
     'column_options' => [
+        // Logistics & shipment tracking.
+        'bookings' => ['container_type' => \App\Support\Logistics::containerTypes()],
+        'containers' => ['size' => \App\Support\Logistics::sizeOptions()],
+        'shipment_events' => ['event' => \App\Support\Logistics::eventOptions()],
         // Export documents & customs.
         'shipments' => ['business_model' => \App\Support\OrderMerch::MODELS, 'ship_mode' => \App\Support\OrderMerch::SHIP_MODES],
         'coo_records' => ['type' => \App\Support\Export::COO_TYPES],
@@ -1065,5 +1153,6 @@ return [
         'Ci Lines' => 'Invoice Lines', 'Ci Line' => 'Invoice Line', 'Coo Records' => 'Certificates of Origin', 'Coo Record' => 'Certificate of Origin', 'COO Records' => 'Certificates of Origin', 'COO Record' => 'Certificate of Origin',
         'Exp Forms' => 'EXP Forms', 'Exp Form' => 'EXP Form', 'Export Declarations' => 'Bills of Export', 'Export Declaration' => 'Bill of Export',
         'Doc Checklists' => 'Document Checklist', 'Doc Checklist' => 'Checklist Item',
+        'Shipment Events' => 'Tracking Events', 'Shipment Event' => 'Tracking Event', 'Cbm' => 'CBM',
     ],
 ];
