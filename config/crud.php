@@ -90,6 +90,13 @@ return [
         'inquiries.buyer_id', 'inquiries.received_on', 'inquiry_items.style_id', 'inquiry_items.qty', 'inquiry_items.uom_id',
         'commission_agreements.buyer_id', 'commission_agreements.money_path', 'commission_agreements.basis', 'commission_agreements.rate', 'commission_agreements.currency_id', 'commission_agreements.valid_from',
         'commission_rules.scope', 'commission_rules.basis', 'commission_rules.rate', 'commission_rules.priority',
+        // Merchandising & order.
+        'order_deliveries.order_id', 'order_deliveries.delivery_no', 'order_deliveries.ex_factory_on', 'order_deliveries.qty', 'order_deliveries.ship_mode',
+        'order_size_breakdowns.color_id', 'order_size_breakdowns.size_id', 'order_size_breakdowns.qty',
+        'ta_templates.business_model', 'ta_templates.lead_days',
+        'ta_template_tasks.base', 'ta_template_tasks.offset_days', 'ta_template_tasks.sort',
+        'ta_tasks.order_id', 'ta_tasks.planned_on',
+        'commission_shares.order_id', 'commission_shares.party_type', 'commission_shares.party_id', 'commission_shares.basis', 'commission_shares.rate',
         // Party & CRM: a contact, address or bank account always belongs to a party.
         'party_contacts.user_id', 'party_addresses.user_id', 'party_addresses.type', 'party_addresses.address',
         'party_bank_accounts.user_id', 'party_bank_accounts.bank_name', 'party_bank_accounts.account_name', 'party_bank_accounts.account_no',
@@ -111,7 +118,11 @@ return [
     /*
     | Columns left off the form (filled by the system or by a later step).
     */
-    'form_exclude' => ['party_bank_accounts.verified_by', 'buyer_visit_expenses.expense_id', 'cost_sheets.revision'],
+    'form_exclude' => [
+        'party_bank_accounts.verified_by', 'buyer_visit_expenses.expense_id', 'cost_sheets.revision',
+        // A commission share's amount, currency and BDT value come from its order (App\Traits\ComputesCommissionShare).
+        'commission_shares.amount', 'commission_shares.currency_id', 'commission_shares.exchange_rate', 'commission_shares.base_amount',
+    ],
 
     /*
     | Columns worked out on save: column => [a, b] means a x b (BDT value = amount x rate).
@@ -139,12 +150,17 @@ return [
         'inquiries' => ['code'],
         'cost_sheets' => ['code'],
         'commission_agreements' => ['code'],
+        'ta_templates' => ['name'],
+        'delay_reasons' => ['code', 'name'],
     ],
 
     /*
     | A dropdown label built with SQL from more than one table: table => expression.
     */
     'label_sql' => [
+        // An order reads by its number and buyer; an order line by its order and style (or product).
+        'orders' => "concat(ifnull(oid, concat('Order #', id)), ifnull(concat(' - ', (select code from users where users.id = orders.customer_id)), ''))",
+        'order_details' => "concat((select ifnull(oid, concat('Order #', orders.id)) from orders where orders.id = order_details.order_id), ' - ', ifnull((select style_no from styles where styles.id = order_details.style_id), (select name from products where products.id = order_details.product_id)))",
         'styles' => "concat(style_no, ifnull(concat(' - ', (select code from users where users.id = styles.buyer_id)), ''))",
         'boms' => "concat((select style_no from styles where styles.id = boms.style_id), ' - BOM v', ifnull(version, ''))",
         'samples' => "concat(code, ifnull(concat(' - ', (select style_no from styles where styles.id = samples.style_id)), ''))",
@@ -187,6 +203,8 @@ return [
         'styles' => ['buyer_brand_id' => ['buyer_id' => 'buyer_id']],
         // A cost sheet's style must be one of the chosen buyer's styles.
         'cost_sheets' => ['style_id' => ['buyer_id' => 'buyer_id']],
+        // A delivery line must be a line of the same order.
+        'order_deliveries' => ['order_detail_id' => ['order_id' => 'order_id']],
     ],
 
     /*
@@ -201,6 +219,9 @@ return [
         'cost_sheets' => ['code', 'style_id', 'business_model', 'qty', 'final_price', 'commission_basis', 'commission_rate'],
         'commission_agreements' => ['code', 'buyer_id', 'factory_id', 'money_path', 'payer', 'basis', 'rate', 'currency_id', 'valid_from', 'valid_to'],
         'inquiries' => ['code', 'buyer_id', 'season_id', 'received_on', 'due_on', 'merchandiser_id'],
+        'order_deliveries' => ['delivery_no', 'order_detail_id', 'ex_factory_on', 'etd', 'qty', 'ship_mode', 'destination_port_id'],
+        'ta_tasks' => ['order_id', 'name', 'planned_on', 'actual_on', 'responsible_id', 'delay_reason_id'],
+        'commission_shares' => ['party_type', 'party_id', 'basis', 'rate', 'amount', 'currency_id', 'base_amount'],
     ],
 
     /*
@@ -210,12 +231,32 @@ return [
         'boms' => [['style_id', 'version']],
         'lab_dips' => [['style_id', 'color_id', 'submit_no']],
         'trims_approvals' => [['style_id', 'product_id', 'submitted_on']],
+        'order_deliveries' => [['order_id', 'delivery_no']],
+        'ta_template_tasks' => [['ta_template_id', 'name']],
     ],
 
     /*
     | Rules a column type cannot say: table => [column => [rule ...]]. "php:" writes the rule as code.
     */
     'extra_rules' => [
+        // Merchandising: quantities stay inside the order line, a late task says why, shares stay inside the commission.
+        'order_deliveries' => [
+            'order_id' => ['php:new \\App\\Rules\\OrderOpen'],
+            'qty' => ["php:new \\App\\Rules\\QtyWithinOrder('order_deliveries', \$this->input('order_id'), \$this->input('order_detail_id'), \$this->route('orderdelivery')?->id ?? \$this->route('orderdelivery'))"],
+            'destination_port_id' => ["php:new \\App\\Rules\\NotLoadingPort(\$this->input('order_id'))"],
+        ],
+        'order_size_breakdowns' => [
+            'qty' => ["php:new \\App\\Rules\\QtyWithinOrder('order_size_breakdowns', null, \$this->input('order_detail_id'), \$this->route('ordersizebreakdown')?->id ?? \$this->route('ordersizebreakdown'))"],
+        ],
+        'ta_tasks' => [
+            'order_id' => ['php:new \\App\\Rules\\OrderOpen'],
+            'delay_reason_id' => ["php:new \\App\\Rules\\DelayReasonWhenLate(\$this->input('planned_on'), \$this->input('actual_on'))"],
+        ],
+        'commission_shares' => [
+            'order_id' => ['php:new \\App\\Rules\\OrderOpen'],
+            'party_id' => ["php:new \\App\\Rules\\CommissionSharePartyExists(\$this->input('party_type'))"],
+            'rate' => ["php:\\App\\Support\\OrderMerch::shareRateRule(\$this->input('basis'))", "php:new \\App\\Rules\\SharesWithinCommission(\$this->input('order_id'), \$this->input('basis'), \$this->route('commissionshare')?->id ?? \$this->route('commissionshare'))"],
+        ],
         'cost_sheets' => [
             // Empty basis: taken from the buyer's agreement on save (D03); no agreement means it must be typed.
             'commission_basis' => ["php:new \\App\\Rules\\CommissionTermsKnown(\$this->input('business_model'), \$this->input('buyer_id'), \$this->input('style_id'), \$this->input('qty'))"],
@@ -243,6 +284,12 @@ return [
         'commission_rules' => ['scope_id' => 'Applies To', 'min_qty' => 'From Qty'],
         'commission_agreements' => ['basis' => 'Commission Basis', 'rate' => 'Commission Rate'],
         'cost_sheets' => ['qty' => 'Order Qty', 'final_price' => 'Final FOB Price', 'target_price' => 'Buyer Target Price'],
+        'order_deliveries' => ['order_detail_id' => 'Order Line', 'etd' => 'ETD', 'qty' => 'Qty', 'destination_port_id' => 'Destination Port'],
+        'order_size_breakdowns' => ['order_detail_id' => 'Order Line'],
+        'ta_tasks' => ['planned_on' => 'Planned On', 'actual_on' => 'Done On', 'responsible_id' => 'Responsible'],
+        'ta_template_tasks' => ['base' => 'Counted From', 'offset_days' => 'Days (+ after, - before)'],
+        'ta_templates' => ['lead_days' => 'Lead Time (days)'],
+        'commission_shares' => ['party_id' => 'Paid To', 'party_type' => 'Paid To (type)', 'amount' => 'Share Amount', 'base_amount' => 'In BDT'],
     ],
 
     /*
@@ -253,6 +300,7 @@ return [
         // Currency by its code (USD) so price columns stay narrow; the code is what merchandisers say.
         'cost_sheets' => ['currency_id' => '{var}->currency?->code'],
         'commission_agreements' => ['currency_id' => '{var}->currency?->code'],
+        'commission_shares' => ['party_id' => '{var}->party_label', 'currency_id' => '{var}->currency?->code'],
     ],
 
     /*
@@ -260,6 +308,9 @@ return [
     */
     'custom_fields' => [
         'commission_rules' => ['scope_id' => 'admin.costing.fields.commission-scope'],
+        'commission_shares' => ['party_id' => 'admin.merchandising.fields.share-party'],
+        'order_deliveries' => ['order_detail_id' => 'admin.merchandising.fields.order-line'],
+        'order_size_breakdowns' => ['order_detail_id' => 'admin.merchandising.fields.order-line'],
     ],
 
     /*
@@ -277,12 +328,19 @@ return [
         'cost_sheet_items' => ['consumption' => 0.001],
         'inquiry_items' => ['qty' => 1],
         'commission_rules' => ['priority' => 1],
+        'order_deliveries' => ['delivery_no' => 1, 'qty' => 0.001],
+        'order_size_breakdowns' => ['qty' => 1],
+        'ta_templates' => ['lead_days' => 1],
+        'ta_template_tasks' => ['offset_days' => -365, 'sort' => 1],
         'tech_packs' => ['version' => 1], 'boms' => ['version' => 1], 'lab_dips' => ['submit_no' => 1],
         'size_set_items' => ['sort' => 1], 'samples' => ['qty' => 1], 'bom_items' => ['consumption' => 0.001],
         'styles' => ['gsm' => 1],
     ],
     'max_values' => [
         'commission_rules' => ['priority' => 99],
+        'order_deliveries' => ['delivery_no' => 99],
+        'ta_templates' => ['lead_days' => 365],
+        'ta_template_tasks' => ['offset_days' => 365, 'sort' => 999],
         'bom_items' => ['wastage_pct' => 100], 'styles' => ['gsm' => 2000], 'lab_dips' => ['submit_no' => 99],
     ],
 
@@ -309,6 +367,7 @@ return [
         'party_bank_accounts' => ['App\Traits\ResetsBankVerification'],
         'cost_sheets' => ['App\Traits\FillsCommissionFromAgreement'],
         'commission_rules' => ['App\Traits\DescribesCommissionScope'],
+        'commission_shares' => ['App\Traits\ComputesCommissionShare'],
     ],
 
     /*
@@ -322,6 +381,7 @@ return [
         'cost_sheets' => ['cost_sheet_items' => 'cost_sheet_id'],
         'inquiries' => ['inquiry_items' => 'inquiry_id'],
         'commission_agreements' => ['commission_rules' => 'commission_agreement_id'],
+        'ta_templates' => ['ta_template_tasks' => 'ta_template_id'],
         'styles' => [
             'style_colors' => 'style_id', 'tech_packs' => 'style_id', 'boms' => 'style_id',
             'samples' => 'style_id', 'lab_dips' => 'style_id', 'trims_approvals' => 'style_id',
@@ -342,6 +402,7 @@ return [
         ['submitted_on', 'result_on'],
         ['valid_from', 'valid_to'],
         ['received_on', 'due_on'],
+        ['ex_factory_on', 'etd'],
     ],
 
     /*
@@ -349,6 +410,14 @@ return [
     | The form shows a dropdown and the request accepts only these values.
     */
     'column_options' => [
+        // Merchandising & order.
+        'order_deliveries' => ['ship_mode' => ['sea' => 'Sea', 'air' => 'Air', 'sea_air' => 'Sea-air', 'road' => 'Road', 'courier' => 'Courier']],
+        'ta_templates' => ['business_model' => ['agency' => 'Buying house commission', 'direct' => 'Direct export', 'both' => 'Both']],
+        'ta_template_tasks' => ['base' => ['order_date' => 'Order date', 'confirmed_on' => 'Order confirmation', 'ex_factory' => 'First ex-factory date']],
+        'commission_shares' => [
+            'party_type' => ['agent' => 'Agent (party)', 'employee' => 'Employee'],
+            'basis' => ['percent' => 'Percent of the order commission', 'per_piece' => 'Per piece', 'fixed' => 'Fixed amount'],
+        ],
         // D03: how commission is counted; D04: who pays it and how the money moves.
         'cost_sheets' => [
             'business_model' => ['commission' => 'Buying house commission', 'direct_export' => 'Direct export'],
