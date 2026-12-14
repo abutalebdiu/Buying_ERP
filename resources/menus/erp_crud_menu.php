@@ -115,4 +115,18 @@ return array (
       ),
     ),
   ),
+  'Merchandising' => 
+  array (
+    'label' => 'Merchandising',
+    'icon' => 'bi bi-bag',
+    'items' => 
+    array (
+      0 => 
+      array (
+        'route' => 'admin.delayreason.index',
+        'label' => 'Delay Reasons',
+        'icon' => 'bi bi-circle',
+      ),
+    ),
+  ),
 );
