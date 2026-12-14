@@ -113,6 +113,36 @@ class ErpMakeCrud extends GeneratorCommand
         foreach ($this->getColumns() as $column) {
             $this->meta[$column['name']] = $this->describeColumn($column);
         }
+
+        // Business rules kept in config/crud.php, on top of what the table itself says.
+        foreach ($this->meta as $name => &$m) {
+            if (in_array($name, config('crud.required_columns', []))) {
+                $m['nullable'] = false;
+            }
+            if ($options = config("crud.column_options.{$this->table}.{$name}")) {
+                $m['kind'] = 'enum';
+                $m['options'] = $options;
+                $m['max'] = null;
+            }
+        }
+        unset($m);
+    }
+
+    /** The column that a date column must not be before, if it ends a range (ends_on after starts_on). */
+    protected function rangeStart(string $column): ?string
+    {
+        foreach (config('crud.date_ranges', []) as [$start, $end]) {
+            if ($end === $column && $this->hasColumn($start)) {
+                return $start;
+            }
+        }
+
+        return null;
+    }
+
+    protected function exportOptions(array $options): string
+    {
+        return '[' . implode(', ', array_map(fn ($k, $v) => var_export((string) $k, true) . ' => ' . var_export((string) $v, true), array_keys($options), $options)) . ']';
     }
 
     protected function describeColumn(array $column): array
@@ -130,7 +160,7 @@ class ErpMakeCrud extends GeneratorCommand
 
         $meta = [
             'name' => $name,
-            'title' => Str::title(str_replace('_', ' ', Str::endsWith($name, '_id') ? Str::beforeLast($name, '_id') : $name)),
+            'title' => $this->nice(Str::title(str_replace('_', ' ', Str::endsWith($name, '_id') ? Str::beforeLast($name, '_id') : $name))),
             'nullable' => (bool) $column['nullable'],
             'default' => $default,
             'kind' => 'text',
@@ -152,7 +182,7 @@ class ErpMakeCrud extends GeneratorCommand
 
         if ($typeName === 'enum' && preg_match_all("/'([^']*)'/", $column['type'], $m)) {
             $meta['kind'] = 'enum';
-            $meta['options'] = $m[1];
+            $meta['options'] = collect($m[1])->mapWithKeys(fn ($v) => [$v => Str::headline($v)])->all();
         } elseif ($typeName === 'bool' || $type === 'tinyint(1)' || str_starts_with($name, 'is_') || str_starts_with($name, 'has_')) {
             $meta['kind'] = 'bool';
         } elseif (in_array($typeName, ['tinyint', 'smallint', 'mediumint', 'int', 'integer', 'bigint'])) {
@@ -240,7 +270,19 @@ class ErpMakeCrud extends GeneratorCommand
             '{{viewPath}}' => 'admin.' . Str::lower($this->module) . '.' . Str::lower($plural),
             '{{varPlural}}' => Str::lower($plural),
             '{{varSingular}}' => Str::lower($this->name),
+            '{{modelTitle}}' => $this->nice(Str::headline($this->name)),
+            '{{modelTitlePlural}}' => $this->nice(Str::headline($plural)),
         ]);
+    }
+
+    /** Short words written the way people read them (Uom -> UOM, Name Bn -> Name (Bangla)). */
+    protected function nice(string $text): string
+    {
+        foreach (config('crud.words', []) as $word => $nice) {
+            $text = preg_replace('/\\b' . preg_quote($word, '/') . '\\b/', $nice, $text);
+        }
+
+        return $text;
     }
 
     protected function fill(string $stub, array $extra = []): string
@@ -325,6 +367,7 @@ class ErpMakeCrud extends GeneratorCommand
 
         $this->put($this->_getRequestPath($this->name), $this->fill('request', [
             '{{rules}}' => implode("\n", $rules),
+            '{{attributes}}' => collect($this->formColumns())->map(fn ($m) => '            ' . var_export($m['name'], true) . ' => ' . var_export($m['title'], true) . ',')->implode("\n"),
         ]));
 
         return $this;
@@ -375,6 +418,10 @@ class ErpMakeCrud extends GeneratorCommand
             case 'fk':
                 $rules[] = "'integer'";
                 $rules[] = "'exists:{$m['foreign_table']},id'";
+                if ($m['foreign_table'] === $this->table) {
+                    // A row cannot be its own parent.
+                    $rules[] = 'Rule::notIn(array_filter([$id]))';
+                }
                 break;
             case 'bool':
                 $rules[] = "'boolean'";
@@ -394,9 +441,12 @@ class ErpMakeCrud extends GeneratorCommand
             case 'date':
             case 'datetime':
                 $rules[] = "'date'";
+                if ($start = $this->rangeStart($m['name'])) {
+                    $rules[] = "...(\$this->filled('{$start}') ? ['after_or_equal:{$start}'] : [])";
+                }
                 break;
             case 'enum':
-                $rules[] = "Rule::in(['" . implode("', '", $m['options']) . "'])";
+                $rules[] = 'Rule::in(array_keys(' . $this->exportOptions($m['options']) . '))';
                 break;
             case 'email':
                 $rules[] = "'email'";
@@ -525,6 +575,7 @@ class ErpMakeCrud extends GeneratorCommand
                     : "{{ optional({$var}->{$m['relation']})->{$m['label_columns'][0]} }}")
                 : "{{ {$col} }}",
             'bool' => "{{ {$col} ? __('Yes') : __('No') }}",
+            'enum' => '{{ ' . $this->exportOptions($m['options']) . "[{$col}] ?? {$col} }}",
             'decimal' => "{{ \\App\\Lib\\ErpFormat::number({$col}, " . ($m['scale'] ?? 2) . ', ' . min(2, $m['scale'] ?? 2) . ') }}',
             'date' => "{{ optional({$col})->format('d M Y') }}",
             'datetime' => "{{ optional({$col})->format('d M Y h:i A') }}",
@@ -584,7 +635,7 @@ class ErpMakeCrud extends GeneratorCommand
             '{{attrs}}' => $attrs ? ' ' . implode(' ', $attrs) : '',
             '{{value}}' => $value,
             '{{relation}}' => $m['relation'] ?? '',
-            '{{enumOptions}}' => "['" . implode("', '", $m['options']) . "']",
+            '{{enumOptions}}' => $this->exportOptions($m['options']),
             '{{emptyOption}}' => $required ? '' : "\n            <option value=\"\">@lang('-- None --')</option>",
         ]);
     }
@@ -632,7 +683,7 @@ class ErpMakeCrud extends GeneratorCommand
         ];
         $menu[$this->module]['items'][] = [
             'route' => $route,
-            'label' => $this->option('label') ?: Str::title(Str::snake(Str::plural($this->name), ' ')),
+            'label' => $this->option('label') ?: $this->nice(Str::title(Str::snake(Str::plural($this->name), ' '))),
             'icon' => 'bi bi-circle',
         ];
 

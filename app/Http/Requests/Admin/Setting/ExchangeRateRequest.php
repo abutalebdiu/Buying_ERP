@@ -33,8 +33,14 @@ class ExchangeRateRequest extends FormRequest
 
     public function attributes(): array
     {
-        return collect($this->rules())->keys()
-            ->mapWithKeys(fn ($field) => [$field => \Illuminate\Support\Str::of($field)->beforeLast('_id')->replace('_', ' ')->title()->toString()])
-            ->all();
+        // Field names as the form shows them, so messages read "The UOM field is required."
+        return [
+            'currency_id' => 'Currency',
+            'rate_date' => 'Rate Date',
+            'rate' => 'Rate',
+            'buy_rate' => 'Buy Rate',
+            'sell_rate' => 'Sell Rate',
+            'source' => 'Source',
+        ];
     }
 }

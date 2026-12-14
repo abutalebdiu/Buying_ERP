@@ -48,7 +48,10 @@ return [
     'module_labels' => [
         'Setting' => 'ERP Setup',
         'Lc' => 'LC & Banking',
-        'HR' => 'HR & Payroll',
+        'HR' => 'HR Setup',
+        'Sample' => 'Product & Sample',
+        'Quality' => 'QC & Compliance',
+        'Finance' => 'Finance Setup',
     ],
 
     // Icon per module in the sidebar (Bootstrap Icons). Used by erp:make-crud.
@@ -70,5 +73,56 @@ return [
         'Budget' => 'bi bi-pie-chart',
         'HR' => 'bi bi-people',
         'Admin' => 'bi bi-building-gear',
+    ],
+
+    /*
+    | Business rules on top of the table. Columns named here are required on
+    | the form even when the table allows null.
+    */
+    'required_columns' => ['name', 'title'],
+
+    /*
+    | Date pairs: the second may not be before the first.
+    */
+    'date_ranges' => [
+        ['starts_on', 'ends_on'],
+        ['effective_from', 'effective_to'],
+        ['from_on', 'to_on'],
+        ['valid_from', 'valid_until'],
+        ['given_on', 'returned_on'],
+    ],
+
+    /*
+    | Fixed choices for code columns, as table => column => [value => label].
+    | The form shows a dropdown and the request accepts only these values.
+    */
+    'column_options' => [
+        'ports' => ['type' => ['sea' => 'Sea port', 'air' => 'Airport', 'land' => 'Land port']],
+        'payment_terms' => ['type' => [
+            'lc_sight' => 'LC at sight', 'lc_usance' => 'LC usance', 'tt_advance' => 'TT in advance',
+            'tt_after' => 'TT after shipment', 'dp' => 'D/P', 'da' => 'D/A', 'cad' => 'CAD', 'open' => 'Open account',
+        ]],
+        'asset_categories' => ['depreciation_method' => ['straight_line' => 'Straight line', 'reducing_balance' => 'Reducing balance']],
+        'defect_codes' => ['severity' => ['critical' => 'Critical', 'major' => 'Major', 'minor' => 'Minor']],
+        'aql_plans' => ['inspection_level' => [
+            'I' => 'General I', 'II' => 'General II', 'III' => 'General III',
+            'S-1' => 'Special S-1', 'S-2' => 'Special S-2', 'S-3' => 'Special S-3', 'S-4' => 'Special S-4',
+        ]],
+        'tax_rates' => ['tax_type' => ['vat' => 'VAT', 'ait' => 'AIT', 'tds' => 'TDS', 'vds' => 'VDS']],
+        'holidays' => ['type' => ['public' => 'Public holiday', 'festival' => 'Festival', 'weekly' => 'Weekly off', 'company' => 'Company holiday']],
+        'cost_heads' => ['group' => [
+            'fabric' => 'Fabric', 'trims' => 'Trims & accessories', 'cm' => 'CM (making)', 'wash' => 'Washing',
+            'print' => 'Print & embroidery', 'test' => 'Testing', 'freight' => 'Freight', 'commission' => 'Commission', 'other' => 'Other',
+        ]],
+    ],
+
+    /*
+    | Words shown differently in titles, labels and menus.
+    */
+    'words' => [
+        'Uoms' => 'Units of Measure', 'Uom' => 'UOM', 'Hs' => 'HS', 'Aql' => 'AQL', 'Bn' => '(Bangla)',
+        'Pct' => '%', 'Lc' => 'LC', 'Btb' => 'BTB', 'Exp' => 'EXP', 'Grn' => 'GRN', 'Grns' => 'GRNs', 'Bom' => 'BOM',
+        'Boms' => 'BOMs', 'Rfq' => 'RFQ', 'Rfqs' => 'RFQs', 'Capa' => 'CAPA', 'Capas' => 'CAPAs', 'Coo' => 'COO',
+        'Ta' => 'T&A', 'Fx' => 'FX', 'Po' => 'PO', 'Pos' => 'POs', 'Ci' => 'CI', 'Sod' => 'SoD', 'Reg No' => 'Reg. No.', 'Holiday On' => 'Date',
     ],
 ];

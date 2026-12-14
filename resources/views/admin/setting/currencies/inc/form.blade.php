@@ -32,9 +32,9 @@
     </x-form-field>
 
 
-    <x-form-field label="Name" name="name" width="col-12 col-md-4">
+    <x-form-field label="Name" name="name" width="col-12 col-md-4" required>
         <input type="text" id="name" name="name" class="form-control {{ $invalid('name') }}"
-               value="{{ old('name', $item?->name ?? null) }}" maxlength="191">
+               value="{{ old('name', $item?->name ?? null) }}" required maxlength="191">
     </x-form-field>
 
 

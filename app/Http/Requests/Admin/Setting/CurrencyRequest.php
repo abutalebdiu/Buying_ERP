@@ -22,7 +22,7 @@ class CurrencyRequest extends FormRequest
 
         return [
             'code' => ['required', 'string', 'size:3', Rule::unique('currencies', 'code')->ignore($id)],
-            'name' => ['nullable', 'string', 'max:191'],
+            'name' => ['required', 'string', 'max:191'],
             'symbol' => ['nullable', 'string', 'max:191'],
             'decimals' => ['nullable', 'integer', 'min:0'],
             'is_base' => ['required', 'boolean'],
@@ -33,8 +33,14 @@ class CurrencyRequest extends FormRequest
 
     public function attributes(): array
     {
-        return collect($this->rules())->keys()
-            ->mapWithKeys(fn ($field) => [$field => \Illuminate\Support\Str::of($field)->beforeLast('_id')->replace('_', ' ')->title()->toString()])
-            ->all();
+        // Field names as the form shows them, so messages read "The UOM field is required."
+        return [
+            'code' => 'Code',
+            'name' => 'Name',
+            'symbol' => 'Symbol',
+            'decimals' => 'Decimals',
+            'is_base' => 'Is Base',
+            'sort' => 'Sort',
+        ];
     }
 }
