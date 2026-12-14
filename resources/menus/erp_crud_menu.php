@@ -6,21 +6,73 @@
 | module => ['label' => ..., 'icon' => ..., 'items' => [[route, label, icon], ...]]
 */
 
-return [
-    'Setting' => [
-        'label' => 'ERP Setup',
-        'icon' => 'bi bi-gear',
-        'items' => [
-            [
-                'route' => 'admin.currency.index',
-                'label' => 'Currencies',
-                'icon' => 'bi bi-circle',
-            ],
-            [
-                'route' => 'admin.exchangerate.index',
-                'label' => 'Exchange Rates',
-                'icon' => 'bi bi-circle',
-            ],
-        ],
-    ],
-];
+return array (
+  'Setting' => 
+  array (
+    'label' => 'ERP Setup',
+    'icon' => 'bi bi-gear',
+    'items' => 
+    array (
+      0 => 
+      array (
+        'route' => 'admin.currency.index',
+        'label' => 'Currencies',
+        'icon' => 'bi bi-circle',
+      ),
+      1 => 
+      array (
+        'route' => 'admin.exchangerate.index',
+        'label' => 'Exchange Rates',
+        'icon' => 'bi bi-circle',
+      ),
+      2 => 
+      array (
+        'route' => 'admin.branch.index',
+        'label' => 'Branches',
+        'icon' => 'bi bi-circle',
+      ),
+      3 => 
+      array (
+        'route' => 'admin.costcenter.index',
+        'label' => 'Cost Centers',
+        'icon' => 'bi bi-circle',
+      ),
+      4 => 
+      array (
+        'route' => 'admin.uom.index',
+        'label' => 'Units of Measure',
+        'icon' => 'bi bi-circle',
+      ),
+      5 => 
+      array (
+        'route' => 'admin.incoterm.index',
+        'label' => 'Incoterms',
+        'icon' => 'bi bi-circle',
+      ),
+      6 => 
+      array (
+        'route' => 'admin.paymentterm.index',
+        'label' => 'Payment Terms',
+        'icon' => 'bi bi-circle',
+      ),
+      7 => 
+      array (
+        'route' => 'admin.port.index',
+        'label' => 'Ports',
+        'icon' => 'bi bi-circle',
+      ),
+      8 => 
+      array (
+        'route' => 'admin.hscode.index',
+        'label' => 'HS Codes',
+        'icon' => 'bi bi-circle',
+      ),
+      9 => 
+      array (
+        'route' => 'admin.season.index',
+        'label' => 'Seasons',
+        'icon' => 'bi bi-circle',
+      ),
+    ),
+  ),
+);

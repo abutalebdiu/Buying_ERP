@@ -13,3 +13,11 @@ use Illuminate\Support\Facades\Route;
 // erp:make-crud:routes
 Route::resource('currency', \App\Http\Controllers\Admin\Setting\CurrencyController::class);
 Route::resource('exchangerate', \App\Http\Controllers\Admin\Setting\ExchangeRateController::class);
+Route::resource('branch', \App\Http\Controllers\Admin\Setting\BranchController::class);
+Route::resource('costcenter', \App\Http\Controllers\Admin\Setting\CostCenterController::class);
+Route::resource('uom', \App\Http\Controllers\Admin\Setting\UomController::class);
+Route::resource('incoterm', \App\Http\Controllers\Admin\Setting\IncotermController::class);
+Route::resource('paymentterm', \App\Http\Controllers\Admin\Setting\PaymentTermController::class);
+Route::resource('port', \App\Http\Controllers\Admin\Setting\PortController::class);
+Route::resource('hscode', \App\Http\Controllers\Admin\Setting\HsCodeController::class);
+Route::resource('season', \App\Http\Controllers\Admin\Setting\SeasonController::class);
