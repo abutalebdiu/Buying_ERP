@@ -111,6 +111,7 @@
         </div>
 
         @include('admin.commercial.partials.shipment-summary', ['item' => $shipment])
+        @include('admin.logistics.partials.shipment-tracking', ['item' => $shipment])
         @include('admin.partials.erp-related', [
             'title' => 'Shipment Lines',
             'route' => 'shipmentline',
@@ -227,6 +228,70 @@
                 'Customs Station' => fn ($r) => __(\App\Support\Export::CUSTOMS_STATIONS[$r->customs_station] ?? (string) $r->customs_station),
                 'C&F Agent' => fn ($r) => collect([optional($r->cnfAgent)->code, optional($r->cnfAgent)->company_name])->filter()->implode(' - '),
                 'Assessed Value' => fn ($r) => \App\Lib\ErpFormat::number($r->assessed_value, 4, 2),
+                'Status' => fn ($r) => $r->status,
+            ],
+        ])
+        @include('admin.partials.erp-related', [
+            'title' => 'Bookings',
+            'route' => 'booking',
+            'rows' => $related['bookings'] ?? collect(),
+            'addQuery' => ['shipment_id' => $shipment->id],
+            'locked' => (bool) (method_exists($shipment, 'childLocked') ? $shipment->childLocked('bookings') : $shipment->children_locked),
+            'columns' => [
+                'Booking Ref.' => fn ($r) => $r->code,
+                'Forwarder' => fn ($r) => collect([optional($r->forwarder)->code, optional($r->forwarder)->company_name])->filter()->implode(' - '),
+                'Booking No.' => fn ($r) => $r->booking_no,
+                'Booked On' => fn ($r) => optional($r->booked_on)->format('d M Y'),
+                'Cargo Cut-off' => fn ($r) => optional($r->cut_off)->format('d M Y h:i A'),
+                'Container Type' => fn ($r) => __(\App\Support\Logistics::containerTypes()[$r->container_type] ?? (string) $r->container_type),
+                'Containers' => fn ($r) => $r->container_qty,
+                'ETD' => fn ($r) => optional($r->etd)->format('d M Y'),
+                'Status' => fn ($r) => $r->status,
+            ],
+        ])
+        @include('admin.partials.erp-related', [
+            'title' => 'Containers',
+            'route' => 'container',
+            'rows' => $related['containers'] ?? collect(),
+            'addQuery' => ['shipment_id' => $shipment->id],
+            'locked' => (bool) (method_exists($shipment, 'childLocked') ? $shipment->childLocked('containers') : $shipment->children_locked),
+            'columns' => [
+                'Container No.' => fn ($r) => $r->container_no,
+                'Seal No.' => fn ($r) => $r->seal_no,
+                'Size' => fn ($r) => __(\App\Support\Logistics::sizeOptions()[$r->size] ?? (string) $r->size),
+                'Loaded Volume (CBM)' => fn ($r) => \App\Lib\ErpFormat::number($r->cbm, 3, 2),
+                'Status' => fn ($r) => $r->status,
+            ],
+        ])
+        @include('admin.partials.erp-related', [
+            'title' => 'Tracking Events',
+            'route' => 'shipmentevent',
+            'rows' => $related['shipment_events'] ?? collect(),
+            'addQuery' => ['shipment_id' => $shipment->id],
+            'locked' => (bool) (method_exists($shipment, 'childLocked') ? $shipment->childLocked('shipment_events') : $shipment->children_locked),
+            'columns' => [
+                'Event' => fn ($r) => $r->event_label,
+                'Date & Time' => fn ($r) => optional($r->happened_at)->format('d M Y h:i A'),
+                'Place' => fn ($r) => $r->location,
+                'Note' => fn ($r) => $r->note,
+                'Status' => fn ($r) => $r->status,
+            ],
+        ])
+        @include('admin.partials.erp-related', [
+            'title' => 'Freight Bills',
+            'route' => 'freightbill',
+            'rows' => $related['freight_bills'] ?? collect(),
+            'addQuery' => ['shipment_id' => $shipment->id],
+            'locked' => (bool) (method_exists($shipment, 'childLocked') ? $shipment->childLocked('freight_bills') : $shipment->children_locked),
+            'columns' => [
+                'Bill No.' => fn ($r) => $r->bill_no,
+                'Billed By' => fn ($r) => collect([optional($r->vendor)->code, optional($r->vendor)->company_name])->filter()->implode(' - '),
+                'Charge' => fn ($r) => $r->costHead?->name,
+                'Bill Date' => fn ($r) => optional($r->bill_on)->format('d M Y'),
+                'Currency' => fn ($r) => $r->currency?->code,
+                'Bill Amount' => fn ($r) => \App\Lib\ErpFormat::number($r->amount, 4, 2),
+                'Paid' => fn ($r) => \App\Lib\ErpFormat::number($r->paid_amount, 4, 2),
+                'In BDT' => fn ($r) => \App\Lib\ErpFormat::number($r->base_amount, 2, 2),
                 'Status' => fn ($r) => $r->status,
             ],
         ])

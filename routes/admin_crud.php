@@ -150,3 +150,8 @@ Route::get('proformainvoice/{proformainvoice}/print', [\App\Http\Controllers\Adm
 Route::get('commercialinvoice/{commercialinvoice}/print', [\App\Http\Controllers\Admin\Commercial\CommercialFlowController::class, 'printCi'])->name('commercial.printci');
 Route::get('packinglist/{packinglist}/print', [\App\Http\Controllers\Admin\Commercial\CommercialFlowController::class, 'printPl'])->name('commercial.printpl');
 Route::get('commercial/desk', [\App\Http\Controllers\Admin\Commercial\CommercialFlowController::class, 'desk'])->name('commercial.desk');
+Route::resource('booking', \App\Http\Controllers\Admin\Logistics\BookingController::class);
+Route::resource('container', \App\Http\Controllers\Admin\Logistics\ContainerController::class);
+Route::resource('shipmentevent', \App\Http\Controllers\Admin\Logistics\ShipmentEventController::class);
+Route::resource('freightbill', \App\Http\Controllers\Admin\Logistics\FreightBillController::class);
+Route::get('logistics/tracking', [\App\Http\Controllers\Admin\Logistics\TrackingController::class, 'board'])->name('logistics.tracking');

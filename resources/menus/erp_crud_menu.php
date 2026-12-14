@@ -458,4 +458,35 @@ return [
             ],
         ],
     ],
+    'Logistics' => [
+        'label' => 'Logistics & Tracking',
+        'icon' => 'bi bi-airplane',
+        'items' => [
+            [
+                'route' => 'admin.logistics.tracking',
+                'label' => 'Shipment Tracking',
+                'icon' => 'bi bi-circle',
+            ],
+            [
+                'route' => 'admin.booking.index',
+                'label' => 'Bookings',
+                'icon' => 'bi bi-circle',
+            ],
+            [
+                'route' => 'admin.container.index',
+                'label' => 'Containers',
+                'icon' => 'bi bi-circle',
+            ],
+            [
+                'route' => 'admin.shipmentevent.index',
+                'label' => 'Tracking Events',
+                'icon' => 'bi bi-circle',
+            ],
+            [
+                'route' => 'admin.freightbill.index',
+                'label' => 'Freight Bills',
+                'icon' => 'bi bi-circle',
+            ],
+        ],
+    ],
 ];

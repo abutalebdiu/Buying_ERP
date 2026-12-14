@@ -92,6 +92,10 @@ class ShipmentController extends Controller
             'shipping_instructions' => \App\Models\Commercial\ShippingInstruction::query()->where('shipment_id', $shipment->id)->latest('id')->get(),
             'exp_forms' => \App\Models\Commercial\ExpForm::query()->where('shipment_id', $shipment->id)->latest('id')->get(),
             'export_declarations' => \App\Models\Commercial\ExportDeclaration::query()->where('shipment_id', $shipment->id)->latest('id')->get(),
+            'bookings' => \App\Models\Logistics\Booking::query()->where('shipment_id', $shipment->id)->latest('id')->get(),
+            'containers' => \App\Models\Logistics\Container::query()->where('shipment_id', $shipment->id)->latest('id')->get(),
+            'shipment_events' => \App\Models\Logistics\ShipmentEvent::query()->where('shipment_id', $shipment->id)->latest('id')->get(),
+            'freight_bills' => \App\Models\Logistics\FreightBill::query()->where('shipment_id', $shipment->id)->latest('id')->get(),
         ];
 
         return view('admin.commercial.shipments.show', compact('shipment', 'related'));
