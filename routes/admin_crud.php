@@ -28,3 +28,5 @@ Route::resource('costhead', \App\Http\Controllers\Admin\Costing\CostHeadControll
 Route::resource('delayreason', \App\Http\Controllers\Admin\Merchandising\DelayReasonController::class);
 Route::resource('defectcode', \App\Http\Controllers\Admin\Quality\DefectCodeController::class);
 Route::resource('aqlplan', \App\Http\Controllers\Admin\Quality\AqlPlanController::class);
+Route::resource('taxrate', \App\Http\Controllers\Admin\Finance\TaxRateController::class);
+Route::resource('assetcategory', \App\Http\Controllers\Admin\Finance\AssetCategoryController::class);

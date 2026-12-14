@@ -149,4 +149,24 @@ return array (
       ),
     ),
   ),
+  'Finance' => 
+  array (
+    'label' => 'Finance Setup',
+    'icon' => 'bi bi-journal-text',
+    'items' => 
+    array (
+      0 => 
+      array (
+        'route' => 'admin.taxrate.index',
+        'label' => 'Tax Rates',
+        'icon' => 'bi bi-circle',
+      ),
+      1 => 
+      array (
+        'route' => 'admin.assetcategory.index',
+        'label' => 'Asset Categories',
+        'icon' => 'bi bi-circle',
+      ),
+    ),
+  ),
 );
