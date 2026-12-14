@@ -64,7 +64,7 @@ Change a rule, then run the command again with `--force` for that table.
 | Costing & Commission | cost_sheets (+ lines, revisions), inquiries (+ style lines), commission_agreements (+ rules), cost_heads |
 | Merchandising | Order Board and order page (hand-written, on `orders`), order_deliveries, order_size_breakdowns, ta_templates (+ tasks), ta_tasks, commission_shares, order_revisions, delay_reasons |
 | Sourcing & Production | rfqs (+ quotes, comparative statements), comparative_statements (approve, make PO), factory_pos (+ lines, steps), production_updates, nominations, material_bookings, factory_evaluations, compliance_audits |
-| QC & Compliance | defect_codes, aql_plans |
+| QC & Compliance | inspections (+ defects, CAPAs; Finish), lab_tests, capas, aql_plans (sampling guide), defect_codes |
 | Finance Setup | tax_rates, asset_categories |
 | HR Setup | designations, holidays, vehicles |
 | Party & CRM | parties (hand-written screen on `users`), party_contacts, party_addresses, party_bank_accounts, certificates, buyer_brands, opportunities, communications, buyer_visits (+ members and expenses on the visit page) |
@@ -104,6 +104,19 @@ Sourcing & Production (design 7.6, Decisions Master D02, D04, D06, D08):
 - New columns (migration `2026_12_16_000001_add_sourcing_workflow_columns`): comparative_statements approved_by/approved_at; factory_pos stage, issued_by, issued_at, rfq_quote_id.
 - Generator: `list_columns` can now name system-filled columns, and a parent can lock its child lists (`children_locked`), which hides Add, Edit and Delete there.
 - The old purchase screens are unchanged. The factory payable itself comes with Finance.
+
+QC & Compliance (design 7.7, Decisions Master D14):
+
+- An AQL plan has an inspection level (S-1 to S-4, I, II, III) and AQL values for critical, major and minor defects; only the standard AQL values are taken, and critical cannot be above major or major above minor. Its page shows the sampling for common lot sizes. Sample size and accept/reject numbers follow ISO 2859-1 single sampling, normal inspection (code letter from lot size and level, arrows resolved).
+- An inspection (inline, pre-final or final) is for an order that is Confirmed or In production, at a factory with a PO on that order, optionally for one delivery. The lot cannot pass that delivery's (or the order's) quantity plus ship tolerance; the date cannot be in the future. The number (INS-YYYY-NNNN) and the sample size are worked out by the system.
+- Defects (from the defect codes; severity from the code when left blank) are added while the inspection is open, once per code. "Finish Inspection" (`admin.quality.finishinspection`) counts critical, major and minor and fixes Passed or Failed against the plan; after that the inspection and its defects cannot be changed or deleted (remarks only).
+- A failed inspection takes CAPAs (corrective action, at least 10 characters, responsible, due date not before the inspection). A new final inspection of the same lot needs every CAPA of the failed one written and closed; a lot that already passed final, or has one still open, is refused.
+- Lab tests are for a style on the chosen open order, sent to a lab party; a result date is needed once there is a result, and a pending test cannot have one.
+- The order page has a "QC & Lab Tests" section: its inspections, final inspection status by delivery (cleared to ship, failed, not inspected) and lab tests. Shipping is not blocked by QC yet; this only shows it.
+- New party type: Inspection company (third-party inspectors such as QIMA); the inspection's third-party field lists inspection companies and labs.
+- New columns (migration `2026_12_17_000001_add_qc_workflow_columns`): inspections remarks, finished_by, finished_at; capas root_cause; lab_tests report_no, remarks; users.type gets inspection.
+- Generator: a parent can lock one child list at a time (`childLocked($child)`), and a record with `record_locked` hides its own Edit and Delete.
+- The old order checking models (order_checking_types, order_checking_reports) have no tables, routes or screens in this database; they are left as they are.
 
 Products (his own screen) gained Item Type (required), Unit, HS Code and SKU.
 
