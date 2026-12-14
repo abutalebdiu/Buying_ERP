@@ -318,6 +318,9 @@
             {{-- ------------------------------------------------ QC & lab tests (design 7.7) --}}
             @include('admin.quality.partials.order-qc', ['order' => $order, 'here' => $here])
 
+            {{-- ------------------------------------------------ stock held for the order (design 7.8) --}}
+            @include('admin.inventory.partials.order-stock', ['order' => $order, 'here' => $here])
+
             {{-- ------------------------------------------------ commission shares --}}
             @if ($agency)
                 <div class="col-12">

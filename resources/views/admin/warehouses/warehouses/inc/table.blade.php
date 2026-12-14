@@ -4,7 +4,9 @@
                         <tr>
                             <th>@lang('Action')</th>
                             <th>@lang('SL')</th>
+                            <th>@lang('Code')</th>
                             <th>@lang('Name')</th>
+                            <th>@lang('Kind')</th>
                             <th>@lang('Mobile')</th>
                             <th>@lang('Email')</th>
                             <th>@lang('Address')</th>
@@ -23,6 +25,13 @@
                                             <i class="fa-solid fa-ellipsis-vertical"></i>
                                         </button>
                                         <ul class="dropdown-menu dropdown-menu-end">
+                                            @if (adminCan('admin.inventory.warehouse'))
+                                            <li>
+                                                <a href="{{ route('admin.inventory.warehouse', $item->id) }}">
+                                                    <i class="bi bi-boxes"></i> @lang('Stock')
+                                                </a>
+                                            </li>
+                                            @endif
                                             <li>
                                                 <a href="{{ route('admin.warehouse.edit', $item->id) }}">
                                                     <i class="bi bi-pencil"></i> @lang('Edit')
@@ -32,7 +41,9 @@
                                     </div>
                                 </td>
                                 <td> {{ $warehouses->firstItem() + $loop->index }} </td>
+                                <td> {{ $item->code }}</td>
                                 <td> {{ $item->name }}</td>
+                                <td> {{ __(\App\Support\Inventory::WAREHOUSE_TYPES[$item->type] ?? $item->type) }}</td>
                                 <td> {{ $item->mobile }}</td>
                                 <td> {{ $item->email }}</td>
                                 <td> {{ $item->address }}</td>

@@ -341,4 +341,60 @@ return [
             ],
         ],
     ],
+    'Inventory' => [
+        'label' => 'Inventory & Warehouse',
+        'icon' => 'bi bi-box-seam',
+        'items' => [
+            [
+                'route' => 'admin.grn.index',
+                'label' => 'GRNs (Goods Received)',
+                'icon' => 'bi bi-circle',
+            ],
+            [
+                'route' => 'admin.inventory.stock',
+                'label' => 'Stock on Hand',
+                'icon' => 'bi bi-circle',
+            ],
+            [
+                'route' => 'admin.inventory.movements',
+                'label' => 'Stock Movements',
+                'icon' => 'bi bi-circle',
+            ],
+            [
+                'route' => 'admin.stocktransfer.index',
+                'label' => 'Stock Transfers',
+                'icon' => 'bi bi-circle',
+            ],
+            [
+                'route' => 'admin.stocktake.index',
+                'label' => 'Stock Counts',
+                'icon' => 'bi bi-circle',
+            ],
+            [
+                'route' => 'admin.reservation.index',
+                'label' => 'Reservations',
+                'icon' => 'bi bi-circle',
+            ],
+            [
+                'route' => 'admin.invoicematch.index',
+                'label' => 'Bill Matching (PO-GRN-Bill)',
+                'icon' => 'bi bi-circle',
+            ],
+            [
+                'route' => 'admin.warehouse.index',
+                'label' => 'Warehouses',
+                'icon' => 'bi bi-circle',
+            ],
+            [
+                'route' => 'admin.bin.index',
+                'label' => 'Bins',
+                'icon' => 'bi bi-circle',
+            ],
+            [
+                'route' => 'admin.lot.index',
+                'label' => 'Lots',
+                'icon' => 'bi bi-circle',
+            ],
+        ],
+    ],
 ];

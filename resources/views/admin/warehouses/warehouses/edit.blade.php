@@ -16,7 +16,8 @@
                     <div class="col-12 col-md-4 mb-3">
                         <div class="form-group">
                             <label  for="name">Name</label>
-                            <input id="name" type="text" name="name" value="{{ $warehouse->name }}" class="form-control name">
+                            <input id="name" type="text" name="name" value="{{ old('name', $warehouse->name) }}" class="form-control name @error('name') is-invalid @enderror" maxlength="255" required>
+                            @error('name')<div class="invalid-feedback">{{ $message }}</div>@enderror
                         </div>
                     </div>
                     <div class="col-12 col-md-4 mb-3">
@@ -32,6 +33,7 @@
                             <input id="email" type="email" name="email" value="{{ $warehouse->email }}" class="form-control email">
                         </div>
                     </div>
+                    @include('admin.warehouses.warehouses.inc.stock-fields')
                     <div class="col-12 col-md-12 mb-3">
                         <div class="form-group">
                             <label  for="address">Address</label>

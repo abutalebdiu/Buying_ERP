@@ -108,3 +108,22 @@ Route::resource('capa', \App\Http\Controllers\Admin\Quality\CapaController::clas
 Route::resource('inspectiondefect', \App\Http\Controllers\Admin\Quality\InspectionDefectController::class);
 // QC step that is not a plain form (design 7.7): finish an inspection and work out pass or fail.
 Route::post('inspection/{inspection}/finish', [\App\Http\Controllers\Admin\Quality\QcFlowController::class, 'finish'])->name('quality.finishinspection');
+Route::resource('bin', \App\Http\Controllers\Admin\Inventory\BinController::class);
+Route::resource('lot', \App\Http\Controllers\Admin\Inventory\LotController::class);
+Route::resource('grn', \App\Http\Controllers\Admin\Inventory\GrnController::class);
+Route::resource('grnline', \App\Http\Controllers\Admin\Inventory\GrnLineController::class);
+Route::resource('invoicematch', \App\Http\Controllers\Admin\Inventory\InvoiceMatchController::class);
+Route::resource('stocktransfer', \App\Http\Controllers\Admin\Inventory\StockTransferController::class);
+Route::resource('stocktransferline', \App\Http\Controllers\Admin\Inventory\StockTransferLineController::class);
+Route::resource('stocktake', \App\Http\Controllers\Admin\Inventory\StocktakeController::class);
+Route::resource('stocktakeline', \App\Http\Controllers\Admin\Inventory\StocktakeLineController::class);
+Route::resource('reservation', \App\Http\Controllers\Admin\Inventory\ReservationController::class);
+Route::post('grn/{grn}/post', [\App\Http\Controllers\Admin\Inventory\InventoryFlowController::class, 'postGrn'])->name('inventory.postgrn');
+Route::post('grn/{grn}/cancel', [\App\Http\Controllers\Admin\Inventory\InventoryFlowController::class, 'cancelGrn'])->name('inventory.cancelgrn');
+Route::post('stocktransfer/{stocktransfer}/post', [\App\Http\Controllers\Admin\Inventory\InventoryFlowController::class, 'postTransfer'])->name('inventory.posttransfer');
+Route::post('stocktake/{stocktake}/fill', [\App\Http\Controllers\Admin\Inventory\InventoryFlowController::class, 'fillStocktake'])->name('inventory.fillstocktake');
+Route::post('stocktake/{stocktake}/post', [\App\Http\Controllers\Admin\Inventory\InventoryFlowController::class, 'postStocktake'])->name('inventory.poststocktake');
+Route::post('reservation/{reservation}/release', [\App\Http\Controllers\Admin\Inventory\InventoryFlowController::class, 'releaseReservation'])->name('inventory.releasereservation');
+Route::get('inventory/stock', [\App\Http\Controllers\Admin\Inventory\InventoryFlowController::class, 'stock'])->name('inventory.stock');
+Route::get('inventory/movements', [\App\Http\Controllers\Admin\Inventory\InventoryFlowController::class, 'movements'])->name('inventory.movements');
+Route::get('warehouse/{warehouse}/stock', [\App\Http\Controllers\Admin\Inventory\InventoryFlowController::class, 'warehouse'])->name('inventory.warehouse');
