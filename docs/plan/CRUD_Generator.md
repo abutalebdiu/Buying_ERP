@@ -40,6 +40,12 @@ Two looks, switched for all generated screens at once without regenerating: `ERP
 - `fk_overrides`: a polymorphic id that points at one table for now (certificates.holder_id, communications.related_id -> users).
 - `children`: child tables listed on the parent's show page with their own Add/Edit/Delete, which come back to the parent page (only local /admin/ paths are accepted as the way back).
 - `model_traits`: extra model traits (party_bank_accounts: verification cleared when the account changes).
+- `images`: picture columns and their folder under public/ (styles.image). Upload, replace or remove; JPG/PNG/WEBP up to 4 MB, scaled down to 1200 px, saved under a random name (ErpImages trait).
+- `label_columns` / `label_sql`: what a dropdown shows. `label_sql` builds it from other tables (a BOM reads "HM-TEE-2701 - BOM v1", a sample "SMP-27-001 - HM-TEE-2701").
+- `fk_match`: a dropdown row must belong to another field on the form (styles.buyer_brand_id must be a brand of the chosen buyer).
+- `unique_rules`: unique keys the table has no index for (BOM version within a style, lab dip submit no within a style and colour). Deleted rows do not block them. A two-column key, from an index or from here, puts its message on the column typed last.
+- `min_values` / `max_values`: number limits beyond "not below zero" (versions start at 1, wastage % at most 100, GSM 1 to 2000).
+- `list_columns`: the few columns a wide table lists, in order (styles, samples, BOM items, lab dips); everything still shows on the show page.
 
 Change a rule, then run the command again with `--force` for that table.
 
@@ -48,7 +54,7 @@ Change a rule, then run the command again with `--force` for that table.
 | Menu | Tables |
 |---|---|
 | ERP Setup | currencies, exchange_rates, branches, cost_centers, uoms, incoterms, payment_terms, ports, hs_codes, seasons |
-| Product & Sample | colors, sizes, sample_types |
+| Product & Sample | styles (with photo), size_sets (+ sizes), boms (+ items), samples (+ buyer comments), lab_dips, trims_approvals, style_colors, tech_packs, colors, sizes, sample_types |
 | Costing | cost_heads |
 | Merchandising | delay_reasons |
 | QC & Compliance | defect_codes, aql_plans |
@@ -57,5 +63,9 @@ Change a rule, then run the command again with `--force` for that table.
 | Party & CRM | parties (hand-written screen on `users`), party_contacts, party_addresses, party_bank_accounts, certificates, buyer_brands, opportunities, communications, buyer_visits (+ members and expenses on the visit page) |
 
 The Party page (`admin.party.*`) shows everything about one party on one page; contacts, addresses, bank accounts, certificates, brands, opportunities, communication log and visits are added from there. A bank account is verified by a second user (`admin.party.verifybank`); whoever added or changed it cannot verify it.
+
+The Style page shows everything about one style: its colours, tech packs, BOMs, samples, lab dips and trims approvals are added from there and come back to it. A BOM page lists its items, a sample page its buyer comments, a size set page its sizes. BOM items take materials only (item type fabric, trim, accessory, packing), a style's product must be a finished good, trims approvals take trims, accessories and packing.
+
+Products (his own screen) gained Item Type (required), Unit, HS Code and SKU.
 
 New routes are not given to any role automatically: after `php artisan permission:sync`, give the new pages to roles in the role screen.
