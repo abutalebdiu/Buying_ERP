@@ -145,8 +145,23 @@ return [
         'icon' => 'bi bi-bag',
         'items' => [
             [
+                'route' => 'admin.ordermerch.index',
+                'label' => 'Order Board',
+                'icon' => 'bi bi-kanban',
+            ],
+            [
                 'route' => 'admin.delayreason.index',
                 'label' => 'Delay Reasons',
+                'icon' => 'bi bi-circle',
+            ],
+            [
+                'route' => 'admin.tatemplate.index',
+                'label' => 'T&A Templates',
+                'icon' => 'bi bi-circle',
+            ],
+            [
+                'route' => 'admin.tatask.index',
+                'label' => 'T&A Tasks',
                 'icon' => 'bi bi-circle',
             ],
         ],

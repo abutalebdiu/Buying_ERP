@@ -65,3 +65,24 @@ Route::resource('costsheetitem', \App\Http\Controllers\Admin\Costing\CostSheetIt
 Route::resource('costsheet', \App\Http\Controllers\Admin\Costing\CostSheetController::class);
 Route::post('costsheet/{costsheet}/revise', [\App\Http\Controllers\Admin\Costing\CostSheetRevisionController::class, 'store'])->name('costsheet.revise');
 Route::get('costsheet/revision/{revision}', [\App\Http\Controllers\Admin\Costing\CostSheetRevisionController::class, 'show'])->name('costsheetrevision.show');
+Route::resource('tatemplatetask', \App\Http\Controllers\Admin\Merchandising\TaTemplateTaskController::class);
+Route::resource('tatemplate', \App\Http\Controllers\Admin\Merchandising\TaTemplateController::class);
+Route::resource('ordersizebreakdown', \App\Http\Controllers\Admin\Merchandising\OrderSizeBreakdownController::class);
+Route::resource('orderdelivery', \App\Http\Controllers\Admin\Merchandising\OrderDeliveryController::class);
+Route::resource('commissionshare', \App\Http\Controllers\Admin\Merchandising\CommissionShareController::class);
+Route::resource('tatask', \App\Http\Controllers\Admin\Merchandising\TaTaskController::class);
+
+// Merchandising on an existing order (design 7.5): the order board, terms, lines, confirmation, T&A plan, revisions.
+Route::controller(\App\Http\Controllers\Admin\Merchandising\OrderMerchandisingController::class)->group(function () {
+    Route::get('order-board', 'index')->name('ordermerch.index');
+    Route::get('order/{order}/merchandising', 'show')->name('ordermerch.show');
+    Route::get('order/{order}/merchandising/edit', 'edit')->name('ordermerch.edit');
+    Route::put('order/{order}/merchandising', 'update')->name('ordermerch.update');
+    Route::get('orderline/{line}/merchandising', 'editLine')->name('ordermerch.editline');
+    Route::put('orderline/{line}/merchandising', 'updateLine')->name('ordermerch.updateline');
+    Route::post('order/{order}/confirm', 'confirm')->name('ordermerch.confirm');
+    Route::post('order/{order}/order-status', 'status')->name('ordermerch.status');
+    Route::post('order/{order}/ta-plan', 'taPlan')->name('ordermerch.taplan');
+    Route::get('orderrevision/{revision}', 'revision')->name('ordermerch.revision');
+    Route::post('orderrevision/{revision}/approve', 'approveRevision')->name('ordermerch.approverevision');
+});

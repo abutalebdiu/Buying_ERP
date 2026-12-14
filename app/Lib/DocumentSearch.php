@@ -23,13 +23,13 @@ class DocumentSearch
     public static function customers(Request $request, bool $withDue = false): JsonResponse
     {
         $query = User::query()
-            ->where('type', 'customer')
+            ->whereIn('type', ['customer', 'buyer'])
             ->where('status', 1)
             ->orderByRaw("COALESCE(NULLIF(company_name, ''), name)")
             ->orderBy('id')
             ->select(['id', 'name', 'company_name', 'mobile', 'email', 'address']);
 
-        self::match($query, $request, ['name', 'company_name', 'email', 'mobile']);
+        self::match($query, $request, ['name', 'company_name', 'email', 'mobile', 'code']);
 
         // One batch of queries for the whole page, not eight per customer.
         $dues = [];

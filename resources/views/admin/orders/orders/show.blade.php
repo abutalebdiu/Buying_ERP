@@ -17,6 +17,8 @@
                         @if ($summary['credit'] > 0)
                             <span class="badge bg-info text-dark">@lang('Customer credit') {{ $money($summary['credit']) }}</span>
                         @endif
+                        @php $merchStatus = \App\Support\OrderMerch::status($order); @endphp
+                        <span class="badge bg-light text-dark border" title="@lang('Merchandising status')"><i class="bi bi-flag"></i> {{ __($merchStatus) }}</span>
                     </h4>
                     <div class="text-muted">
                         <i class="bi bi-building"></i> {{ $customer?->company_name ?: $customer?->name }}
@@ -26,6 +28,11 @@
                 @if ($summary['due'] > 0)
                     <a href="{{ route('admin.orderpayment.create', ['order_id' => $order->id]) }}" class="btn btn-success">
                         <i class="bi bi-cash-coin"></i> @lang('Receive Payment')
+                    </a>
+                @endif
+                @if (adminCan('admin.ordermerch.show'))
+                    <a href="{{ route('admin.ordermerch.show', $order->id) }}" class="btn btn-primary">
+                        <i class="bi bi-kanban"></i> @lang('Merchandising')
                     </a>
                 @endif
                 <a href="{{ route('admin.order.invoice.print', $order->id) }}" target="_blank" class="btn btn-outline-primary">

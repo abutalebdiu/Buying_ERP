@@ -230,10 +230,16 @@ class OrderController extends Controller
 
     public function update(SalesDocumentRequest $request, Order $order)
     {
+        // A confirmed order keeps every change as a revision (design 7.5), whichever screen made it.
+        $before = \App\Support\OrderMerch::isConfirmed($order) ? \App\Support\OrderMerch::snapshot($order) : null;
+
         if ($order->isLocked()) {
             $this->assertMoneyUnchanged($request, $order);
 
             DB::transaction(fn () => $this->saveDetails($request, $order));
+            if ($before) {
+                \App\Support\OrderMerch::recordRevision($order, $before, 'Changed on the order form');
+            }
 
             return to_route('admin.order.show', $order->id)
                 ->withNotify([['success', 'Order details updated. Amounts are locked by the payment or return.']]);
@@ -264,6 +270,9 @@ class OrderController extends Controller
                 CustomerBalance::refresh($previousCustomer);
             }
         });
+        if ($before) {
+            \App\Support\OrderMerch::recordRevision($order, $before, 'Changed on the order form');
+        }
 
         return to_route('admin.order.show', $order->id)
             ->withNotify([['success', 'Order updated successfully']]);
@@ -347,6 +356,14 @@ class OrderController extends Controller
             throw ValidationException::withMessages(['items' => 'An item with a recorded return cannot be removed.']);
         }
 
+        // A line that merchandising has already planned (deliveries, a size breakdown) is kept until those go.
+        $planned = $removed->isEmpty() ? false
+            : \Illuminate\Support\Facades\DB::table('order_deliveries')->whereIn('order_detail_id', $removed->pluck('id'))->whereNull('deleted_at')->exists()
+              || \Illuminate\Support\Facades\DB::table('order_size_breakdowns')->whereIn('order_detail_id', $removed->pluck('id'))->exists();
+        if ($planned) {
+            throw ValidationException::withMessages(['items' => 'An item with planned deliveries or a size breakdown cannot be removed. Remove those on the merchandising page first.']);
+        }
+
         $order->fill(DocumentTotals::calculate($subTotal, $request->all()) + [
             'date'          => $request->date,
             'customer_id'   => $request->customer_id,
@@ -417,10 +434,13 @@ class OrderController extends Controller
 
         if ($removed->isNotEmpty()) {
             $removed->each(fn ($line) => \App\Lib\Audit::record('deleted', $line, $line->getAttributes(), null));
+            // Deleted deliveries keep their history against the order, not the line that goes.
+            \Illuminate\Support\Facades\DB::table('order_deliveries')->whereIn('order_detail_id', $removed->pluck('id'))->whereNotNull('deleted_at')->update(['order_detail_id' => null]);
             $order->orderdetail()->whereIn('id', $removed->pluck('id'))->delete();
         }
 
         OrderBalance::refreshAfterEdit($order);
+        \App\Support\OrderMerch::refresh($order);
 
         return $order;
     }
@@ -431,10 +451,22 @@ class OrderController extends Controller
         if ($order->orderpayments()->exists() || $order->orderreturn()->exists()) {
             return back()->withNotify([['error', 'This order has payments or returns. Remove those first.']]);
         }
+        if (\App\Support\OrderMerch::isConfirmed($order)) {
+            return back()->withNotify([['error', 'A confirmed order is not deleted. Cancel it on its merchandising page.']]);
+        }
+        foreach (['order_deliveries' => 'deliveries', 'ta_tasks' => 'T&A tasks', 'commission_shares' => 'commission shares'] as $table => $what) {
+            if (DB::table($table)->where('order_id', $order->id)->whereNull('deleted_at')->exists()) {
+                return back()->withNotify([['error', "This order has {$what}. Remove those on its merchandising page first."]]);
+            }
+        }
 
         DB::transaction(function () use ($order) {
             $order->orderdetail()->get()
                 ->each(fn ($line) => \App\Lib\Audit::record('deleted', $line, $line->getAttributes(), null));
+            // Rows already deleted on the merchandising page would otherwise hold the order in place.
+            foreach (['order_deliveries', 'ta_tasks', 'commission_shares'] as $table) {
+                DB::table($table)->where('order_id', $order->id)->whereNotNull('deleted_at')->delete();
+            }
             $order->orderdetail()->delete();
             $order->delete();
 

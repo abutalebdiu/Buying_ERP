@@ -22,7 +22,8 @@ class SalesDocumentRequest extends FormRequest
         $current = $this->route('order') ?? $this->route('quotation');
 
         $customer = Rule::exists('users', 'id')->where(function ($query) use ($current) {
-            $query->where('type', 'customer')->where(function ($inner) use ($current) {
+            // A buyer (the buying house's customer, design 7.5) takes orders as well as a trading customer.
+            $query->whereIn('type', ['customer', 'buyer'])->where(function ($inner) use ($current) {
                 $inner->where('status', 1)->orWhere('id', $current?->customer_id ?? 0);
             });
         });
