@@ -65,6 +65,7 @@ Change a rule, then run the command again with `--force` for that table.
 | Merchandising | Order Board and order page (hand-written, on `orders`), order_deliveries, order_size_breakdowns, ta_templates (+ tasks), ta_tasks, commission_shares, order_revisions, delay_reasons |
 | Sourcing & Production | rfqs (+ quotes, comparative statements), comparative_statements (approve, make PO), factory_pos (+ lines, steps), production_updates, nominations, material_bookings, factory_evaluations, compliance_audits |
 | QC & Compliance | inspections (+ defects, CAPAs; Finish), lab_tests, capas, aql_plans (sampling guide), defect_codes |
+| Inventory & Warehouse | grns (+ lines, bill matches; Post, Cancel), Stock on Hand, Stock Movements, stock_transfers (+ lines; Post), stocktakes / Stock Counts (+ lines; Fill, Post), reservations (Release), invoice_matches / Bill Matching, warehouses (old screen + Stock page), bins, lots |
 | Finance Setup | tax_rates, asset_categories |
 | HR Setup | designations, holidays, vehicles |
 | Party & CRM | parties (hand-written screen on `users`), party_contacts, party_addresses, party_bank_accounts, certificates, buyer_brands, opportunities, communications, buyer_visits (+ members and expenses on the visit page) |
@@ -117,6 +118,20 @@ QC & Compliance (design 7.7, Decisions Master D14):
 - New columns (migration `2026_12_17_000001_add_qc_workflow_columns`): inspections remarks, finished_by, finished_at; capas root_cause; lab_tests report_no, remarks; users.type gets inspection.
 - Generator: a parent can lock one child list at a time (`childLocked($child)`), and a record with `record_locked` hides its own Edit and Delete.
 - The old order checking models (order_checking_types, order_checking_reports) have no tables, routes or screens in this database; they are left as they are.
+
+Inventory & Warehouse (design 7.8):
+
+- Two kinds of stock. `stock_movements` is the physical stock in each warehouse, by product, lot and bin, written only by posting a GRN, a transfer or a count. Book stock and stock value in accounts still come from the old purchase and sale screens (product_stocks, the valuation report); nothing here posts to the ledger.
+- A GRN (GRN-YYYY-NNNN) receives goods into a warehouse against a purchase, a material booking (direct export) or nothing (buyer-supplied goods, samples), not both. Each line must be the purchase line's or booking's product, and all GRNs that are not cancelled stay within what was bought or booked. Unit, colour and unit cost in BDT come from the purchase line or the booking when left blank. Warehouse and purchase are fixed once lines exist; a bin must be in that warehouse and a lot must be of that product.
+- "Post to Stock" writes the goods in; the GRN is then fixed (remarks only) and cannot be deleted. "Cancel GRN" needs a reason (10+ characters) and takes the goods out again, only while they are still at that lot and bin, not reserved, and no supplier bill is matched to it.
+- A stock transfer moves goods between two different warehouses; each line takes only what is at that lot and bin of the source, less other lines and less reserved stock. Posting writes an out and an in at the received average cost.
+- A stock count (CNT-YYYY-NNNN) is filled from the system (one line per product, lot and bin held), then each counted qty is typed; extra lines can be added. Another user than the one who made the count posts it, every line must be counted, and the system qty is read again at posting so later moves are not adjusted twice. Each difference goes in or out of stock.
+- A reservation holds free stock (on hand less other reservations) of a product in a warehouse for an order that is Confirmed or In production, until it is released; a released reservation is fixed. Reserved stock cannot be transferred or taken out by a GRN cancel. The order page shows the stock held for it.
+- Bill matching puts a supplier bill (number, date, amount) against a posted GRN of the same purchase: one bill per GRN and one bill number per purchase. GRN value and the difference are worked out; within the tolerance (setting `inventory.match_tolerance`, default 1 BDT) it reads as matched, otherwise the GRN page warns before payment.
+- Bins and lots with stock history cannot be deleted. The old warehouse screen gains Code (unique), Kind of store (office, sample room, trims, fabric, finished goods, other) and Branch, a Stock link to the warehouse page, and refuses deleting a warehouse that has bins or stock records (set it Inactive instead).
+- New columns (migration `2026_12_18_000001_add_inventory_workflow_columns`): grns, stock_transfers, stocktakes stage, remarks, posted_by, posted_at; grns challan_no, cancel_reason; grn_lines color_id; stock_transfer_lines bin_id, to_bin_id; stocktake_lines lot_id, bin_id (counted_qty and difference may be blank until counted); reservations remarks, released_by; invoice_matches bill_on, grn_value, remarks.
+- Generator: `optional_columns` lets a form leave a not-null column blank when the model fills it (a GRN line's unit cost and unit). New words: Stock Count(s), Bill Match(es).
+- The stocks table still moves into warehouses and is dropped only in B10, which is not approved yet; the old Stocks, Product Stock and Warehouse screens keep working.
 
 Products (his own screen) gained Item Type (required), Unit, HS Code and SKU.
 
