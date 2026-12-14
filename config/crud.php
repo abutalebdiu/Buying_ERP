@@ -46,6 +46,7 @@ return [
 
     // Sidebar heading per module. Used by erp:make-crud.
     'module_labels' => [
+        'Commercial' => 'Export Documents & Customs',
         'Inventory' => 'Inventory & Warehouse',
         'Setting' => 'ERP Setup',
         'Lc' => 'LC & Banking',
@@ -84,6 +85,22 @@ return [
     | the form even when the table allows null.
     */
     'required_columns' => [
+        // Export documents, EXP & customs (design 7.9).
+        'sales_contracts.buyer_id', 'sales_contracts.contract_on', 'sales_contracts.currency_id', 'sales_contracts.exchange_rate', 'sales_contracts.value', 'sales_contracts.expires_on',
+        'sales_contract_orders.order_id', 'sales_contract_orders.value',
+        'proforma_invoices.buyer_id', 'proforma_invoices.order_id', 'proforma_invoices.pi_date',
+        'shipments.buyer_id', 'shipments.business_model', 'shipments.ship_mode', 'shipments.loading_port_id', 'shipments.discharge_port_id', 'shipments.ex_factory_on',
+        'shipment_lines.order_detail_id', 'shipment_lines.qty',
+        'commercial_invoices.shipment_id', 'commercial_invoices.ci_date', 'commercial_invoices.currency_id', 'commercial_invoices.exchange_rate',
+        'ci_lines.order_detail_id', 'ci_lines.qty',
+        'packing_lists.shipment_id',
+        'cartons.carton_from', 'cartons.carton_to', 'cartons.order_detail_id', 'cartons.pcs_per_carton', 'cartons.net_kg', 'cartons.gross_kg', 'cartons.dims',
+        'coo_records.shipment_id', 'coo_records.type', 'coo_records.number', 'coo_records.issued_on',
+        'shipping_instructions.shipment_id', 'shipping_instructions.sent_on', 'shipping_instructions.consignee',
+        'doc_checklists.shipment_id', 'doc_checklists.doc_type',
+        'exp_forms.shipment_id', 'exp_forms.commercial_invoice_id', 'exp_forms.issued_on',
+        'export_declarations.shipment_id', 'export_declarations.number', 'export_declarations.declared_on', 'export_declarations.customs_station', 'export_declarations.assessed_value',
+        'permits.permit_type', 'permits.number', 'permits.related_type', 'permits.issued_on',
         // Inventory & warehouse.
         'bins.warehouse_id', 'bins.code', 'lots.product_id', 'lots.code', 'lots.received_on',
         'grns.warehouse_id', 'grns.supplier_id', 'grns.received_on', 'grn_lines.product_id', 'grn_lines.qty',
@@ -145,9 +162,17 @@ return [
     | Columns left off the form (filled by the system or by a later step).
     */
     // Not null in the table, but the form may leave them blank: the model fills them in.
-    'optional_columns' => ['grn_lines.unit_cost', 'grn_lines.uom_id'],
+    'optional_columns' => ['grn_lines.unit_cost', 'grn_lines.uom_id', 'ci_lines.unit_price', 'proforma_invoices.total', 'proforma_invoices.exchange_rate'],
 
     'form_exclude' => [
+        // Export (design 7.9): numbers, stages, totals, weights and EXP figures and dates come from the system.
+        'sales_contracts.code', 'sales_contracts.base_amount', 'proforma_invoices.code', 'proforma_invoices.base_amount',
+        'shipments.code', 'shipments.stage', 'shipments.shipped_by', 'shipments.shipped_at', 'shipments.cancel_reason', 'shipment_lines.fob_value',
+        'commercial_invoices.code', 'commercial_invoices.buyer_id', 'commercial_invoices.total', 'commercial_invoices.base_total',
+        'commercial_invoices.stage', 'commercial_invoices.finalized_by', 'commercial_invoices.finalized_at', 'ci_lines.amount',
+        'packing_lists.code', 'packing_lists.total_cartons', 'packing_lists.net_kg', 'packing_lists.gross_kg', 'packing_lists.cbm',
+        'doc_checklists.attachment_id',
+        'exp_forms.value', 'exp_forms.currency_id', 'exp_forms.exchange_rate', 'exp_forms.base_amount', 'exp_forms.submit_due_on', 'exp_forms.repatriation_due_on',
         // Inventory: numbers, stage and posting come from the system; a count line's system qty and difference too.
         'grns.code', 'grns.stage', 'grns.posted_by', 'grns.posted_at', 'grns.cancel_reason',
         'stock_transfers.code', 'stock_transfers.stage', 'stock_transfers.posted_by', 'stock_transfers.posted_at',
@@ -183,6 +208,13 @@ return [
     | How a row of a related table is named in dropdowns, where the default (code, name ...) is not right.
     */
     'label_columns' => [
+        'shipments' => ['code'],
+        'commercial_invoices' => ['code'],
+        'packing_lists' => ['code'],
+        'sales_contracts' => ['code'],
+        'proforma_invoices' => ['code'],
+        'lcs' => ['lc_no'],
+        'hs_codes' => ['code', 'description'],
         'grns' => ['code'],
         'stock_transfers' => ['code'],
         'stocktakes' => ['code'],
@@ -212,6 +244,11 @@ return [
     | A dropdown label built with SQL from more than one table: table => expression.
     */
     'label_sql' => [
+        // Export: a shipment by its number, buyer and B/L; its papers by their number and shipment.
+        'shipments' => "concat(code, ifnull(concat(' - ', (select code from users where users.id = shipments.buyer_id)), ''), ifnull(concat(' (', bl_no, ')'), ''))",
+        'commercial_invoices' => "concat(code, ifnull(concat(' - ', (select code from shipments where shipments.id = commercial_invoices.shipment_id)), ''))",
+        'packing_lists' => "concat(code, ifnull(concat(' - ', (select code from shipments where shipments.id = packing_lists.shipment_id)), ''))",
+        'sales_contracts' => "concat(code, ifnull(concat(' - ', (select code from users where users.id = sales_contracts.buyer_id)), ''))",
         // Inventory: a bin by its warehouse, a lot by its product, a purchase by its number and supplier.
         'bins' => "concat(ifnull((select ifnull(code, name) from warehouses where warehouses.id = bins.warehouse_id), ''), ' / ', code, ifnull(concat(' - ', name), ''))",
         'lots' => "concat(ifnull((select ifnull(code, name) from products where products.id = lots.product_id), ''), ' / ', code)",
@@ -267,6 +304,10 @@ return [
     | A dropdown row must belong to another field on the same form: table => [column => [their column => form field]].
     */
     'fk_match' => [
+        // Export: a PI's order is the buyer's; an EXP's or packing list's invoice is of the same shipment.
+        'proforma_invoices' => ['order_id' => ['customer_id' => 'buyer_id']],
+        'exp_forms' => ['commercial_invoice_id' => ['shipment_id' => 'shipment_id']],
+        'packing_lists' => ['commercial_invoice_id' => ['shipment_id' => 'shipment_id']],
         // Inventory: a GRN's purchase or booking is from its supplier; a lot is a lot of the chosen product;
         // a bill is matched to a GRN of the same purchase.
         'grns' => ['purchase_id' => ['supplier_id' => 'supplier_id'], 'material_booking_id' => ['supplier_id' => 'supplier_id']],
@@ -289,6 +330,21 @@ return [
     | The columns a list (and a child table on a show page) shows, in order, for tables too wide to show whole.
     */
     'list_columns' => [
+        'shipments' => ['code', 'buyer_id', 'factory_id', 'ship_mode', 'discharge_port_id', 'ex_factory_on', 'etd', 'bl_no', 'stage'],
+        'shipment_lines' => ['order_detail_id', 'order_delivery_id', 'qty', 'cartons', 'fob_value'],
+        'commercial_invoices' => ['code', 'shipment_id', 'buyer_id', 'ci_date', 'currency_id', 'total', 'stage'],
+        'ci_lines' => ['order_detail_id', 'description', 'hs_code_id', 'qty', 'unit_price', 'amount'],
+        'packing_lists' => ['code', 'shipment_id', 'commercial_invoice_id', 'total_cartons', 'net_kg', 'gross_kg', 'cbm'],
+        'cartons' => ['carton_from', 'carton_to', 'order_detail_id', 'color_id', 'size_ratio', 'pcs_per_carton', 'net_kg', 'gross_kg', 'dims'],
+        'exp_forms' => ['exp_no', 'shipment_id', 'commercial_invoice_id', 'issued_on', 'value', 'currency_id', 'submit_due_on', 'submitted_on', 'repatriation_due_on'],
+        'export_declarations' => ['number', 'shipment_id', 'declared_on', 'customs_station', 'cnf_agent_id', 'assessed_value'],
+        'proforma_invoices' => ['code', 'buyer_id', 'order_id', 'pi_date', 'valid_until', 'currency_id', 'total'],
+        'sales_contracts' => ['code', 'buyer_id', 'contract_on', 'expires_on', 'currency_id', 'value', 'tolerance_pct'],
+        'sales_contract_orders' => ['order_id', 'value'],
+        'doc_checklists' => ['doc_type', 'required', 'ready_on', 'remarks'],
+        'permits' => ['permit_type', 'number', 'related_type', 'related_id', 'issued_on', 'expires_on'],
+        'coo_records' => ['shipment_id', 'type', 'number', 'issued_on', 'issued_by'],
+        'shipping_instructions' => ['shipment_id', 'sent_on', 'consignee'],
         'grns' => ['code', 'received_on', 'warehouse_id', 'supplier_id', 'purchase_id', 'challan_no', 'stage'],
         'grn_lines' => ['product_id', 'color_id', 'lot_id', 'bin_id', 'qty', 'uom_id', 'unit_cost'],
         'invoice_matches' => ['grn_id', 'bill_no', 'bill_on', 'bill_amount', 'grn_value', 'difference'],
@@ -330,6 +386,12 @@ return [
     | Unique checks with no database index: table => [[columns, the one the user types last at the end]].
     */
     'unique_rules' => [
+        'shipment_lines' => [['shipment_id', 'order_detail_id']],
+        'ci_lines' => [['commercial_invoice_id', 'order_detail_id']],
+        'coo_records' => [['shipment_id', 'type']],
+        'export_declarations' => [['customs_station', 'number']],
+        'exp_forms' => [['commercial_invoice_id']],
+        'permits' => [['permit_type', 'number']],
         'invoice_matches' => [['grn_id'], ['purchase_id', 'bill_no']],
         'stocktake_lines' => [['stocktake_id', 'lot_id', 'bin_id', 'product_id']],
         'stock_transfer_lines' => [['stock_transfer_id', 'lot_id', 'bin_id', 'to_bin_id', 'product_id']],
@@ -348,6 +410,78 @@ return [
     | Rules a column type cannot say: table => [column => [rule ...]]. "php:" writes the rule as code.
     */
     'extra_rules' => [
+        // Export (design 7.9, D07): a shipment carries no more than its orders allow, its papers stay inside
+        // what it carries, an EXP carries the whole final invoice, and nothing changes once the goods have left.
+        'sales_contracts' => [
+            'buyer_id' => ["php:new \\App\\Rules\\FixedOnceLines('sales_contracts', \$this->route('salescontract'), 'sales_contract_orders', 'sales_contract_id')"],
+            'currency_id' => ["php:new \\App\\Rules\\FixedOnceLines('sales_contracts', \$this->route('salescontract'), 'sales_contract_orders', 'sales_contract_id')"],
+            'contract_on' => ['before_or_equal:today'],
+            'value' => ["php:function (\$attribute, \$value, \$fail) { \$id = is_object(\$this->route('salescontract')) ? \$this->route('salescontract')->id : \$this->route('salescontract'); \$used = \$id ? (float) \Illuminate\Support\Facades\DB::table('sales_contract_orders')->where('sales_contract_id', \$id)->sum('value') : 0; if (is_numeric(\$value) && (float) \$value * (1 + (float) \$this->input('tolerance_pct') / 100) + 0.005 < \$used) { \$fail(__('The orders on this contract already come to :v.', ['v' => number_format(\$used, 2)])); } }"],
+        ],
+        'sales_contract_orders' => [
+            'order_id' => ["php:new \\App\\Rules\\ContractOrder(\$this->input('sales_contract_id'))"],
+            'value' => ["php:new \\App\\Rules\\ContractOrder(\$this->input('sales_contract_id'), \$this->input('order_id'), \$this->route('salescontractorder'))"],
+        ],
+        'proforma_invoices' => [
+            'order_id' => ["php:function (\$attribute, \$value, \$fail) { if (\Illuminate\Support\Facades\DB::table('orders')->where('id', \$value)->value('order_status') === 'Cancelled') { \$fail(__('This order is cancelled.')); } }"],
+            'pi_date' => ['before_or_equal:today'],
+            'valid_until' => ['after_or_equal:pi_date'],
+        ],
+        'shipments' => [
+            'buyer_id' => ["php:new \\App\\Rules\\FixedOnceLines('shipments', \$this->route('shipment'), 'shipment_lines', 'shipment_id')"],
+            'business_model' => ["php:new \\App\\Rules\\FixedOnceLines('shipments', \$this->route('shipment'), 'shipment_lines', 'shipment_id')"],
+            'factory_id' => ["php:new \\App\\Rules\\FixedOnceLines('shipments', \$this->route('shipment'), 'shipment_lines', 'shipment_id')"],
+            'discharge_port_id' => ['different:loading_port_id'],
+            'eta' => ['after_or_equal:etd'],
+            'bl_no' => ['required_with:bl_date'],
+            'bl_date' => ['required_with:bl_no', 'after_or_equal:ex_factory_on', 'before_or_equal:today'],
+        ],
+        'shipment_lines' => [
+            'shipment_id' => ['php:new \\App\\Rules\\ShipmentOpen(true)'],
+            'order_detail_id' => ["php:new \\App\\Rules\\ShipmentLineOrder(\$this->input('shipment_id'))"],
+            'order_delivery_id' => ["php:new \\App\\Rules\\DeliveryOfLine(\$this->input('order_detail_id'))"],
+            'qty' => ["php:new \\App\\Rules\\ShipQty(\$this->input('order_detail_id'), \$this->route('shipmentline'))"],
+        ],
+        'commercial_invoices' => [
+            'shipment_id' => ['php:new \\App\\Rules\\ShipmentOpen', "php:new \\App\\Rules\\FixedOnceLines('commercial_invoices', \$this->route('commercialinvoice'), 'ci_lines', 'commercial_invoice_id')"],
+            'ci_date' => ['before_or_equal:today'],
+            'currency_id' => ["php:new \\App\\Rules\\CiTerms('currency', \$this->input('shipment_id'))"],
+            'sales_contract_id' => ['prohibits:lc_id', "php:new \\App\\Rules\\CiTerms('contract', \$this->input('shipment_id'), \$this->input('ci_date'))"],
+            'lc_id' => ["php:new \\App\\Rules\\CiTerms('lc', \$this->input('shipment_id'))"],
+        ],
+        'ci_lines' => [
+            'commercial_invoice_id' => ["php:new \\App\\Rules\\DraftDocument('commercial_invoices')"],
+            'order_detail_id' => ["php:new \\App\\Rules\\OnShipment('ci', \$this->input('commercial_invoice_id'))"],
+            'qty' => ["php:new \\App\\Rules\\OnShipment('ci', \$this->input('commercial_invoice_id'), \$this->input('order_detail_id'), \$this->route('ciline'))"],
+        ],
+        'packing_lists' => [
+            'shipment_id' => ['php:new \\App\\Rules\\ShipmentOpen(true)', "php:new \\App\\Rules\\FixedOnceLines('packing_lists', \$this->route('packinglist'), 'cartons', 'packing_list_id')"],
+        ],
+        'cartons' => [
+            'packing_list_id' => ["php:function (\$attribute, \$value, \$fail) { \$stage = \Illuminate\Support\Facades\DB::table('packing_lists as p')->join('shipments as s', 's.id', '=', 'p.shipment_id')->where('p.id', \$value)->value('s.stage'); if (\$stage && \$stage !== 'draft') { \$fail(__('The shipment has left or is cancelled, so its cartons are fixed.')); } }"],
+            'carton_to' => ['gte:carton_from', "php:new \\App\\Rules\\CartonRange(\$this->input('packing_list_id'), \$this->input('carton_from'), \$this->route('carton'))"],
+            'order_detail_id' => ["php:new \\App\\Rules\\OnShipment('carton', \$this->input('packing_list_id'))"],
+            'pcs_per_carton' => [
+                "php:new \\App\\Rules\\OnShipment('carton', \$this->input('packing_list_id'), \$this->input('order_detail_id'), \$this->route('carton'), \$this->input('carton_from'), \$this->input('carton_to'))",
+                "php:function (\$attribute, \$value, \$fail) { \$ratio = \\App\\Support\\Export::parseRatio(\$this->input('size_ratio')); if (\$ratio && is_numeric(\$value) && array_sum(\$ratio) !== (int) \$value) { \$fail(__('The size ratio adds up to :n pcs a carton.', ['n' => array_sum(\$ratio)])); } }",
+            ],
+            'size_ratio' => ["php:function (\$attribute, \$value, \$fail) { if (\\App\\Support\\Export::parseRatio(\$value) === null) { \$fail(__('Write the ratio as size:pieces, for example S:2, M:4, L:4, XL:2.')); } }"],
+            'gross_kg' => ['gte:net_kg'],
+        ],
+        'coo_records' => ['shipment_id' => ['php:new \\App\\Rules\\ShipmentOpen'], 'issued_on' => ['before_or_equal:today']],
+        'shipping_instructions' => ['shipment_id' => ['php:new \\App\\Rules\\ShipmentOpen'], 'sent_on' => ['before_or_equal:today'], 'consignee' => ['min:10']],
+        'doc_checklists' => ['shipment_id' => ['php:new \\App\\Rules\\ShipmentOpen'], 'ready_on' => ['before_or_equal:today']],
+        'exp_forms' => [
+            'shipment_id' => ['php:new \\App\\Rules\\ShipmentOpen'],
+            'commercial_invoice_id' => ['php:new \\App\\Rules\\CiForExp'],
+            'issued_on' => ['before_or_equal:today'],
+            'submitted_on' => ['after_or_equal:issued_on', 'before_or_equal:today'],
+        ],
+        'export_declarations' => ['shipment_id' => ['php:new \\App\\Rules\\ShipmentOpen'], 'declared_on' => ['before_or_equal:today']],
+        'permits' => [
+            'related_id' => ['required_if:related_type,shipment,sales_contract', 'prohibited_if:related_type,company', "php:new \\App\\Rules\\PermitTarget(\$this->input('related_type'))"],
+            'issued_on' => ['before_or_equal:today'],
+        ],
         // Inventory (design 7.8): receive no more than bought or booked, move or hold no more than is there,
         // and change a GRN, transfer or count only while it is a draft.
         'lots' => ['received_on' => ['before_or_equal:today']],
@@ -401,7 +535,7 @@ return [
         'inspections' => [
             'order_id' => ['php:new \\App\\Rules\\OrderReadyForQc'],
             'factory_id' => ["php:new \\App\\Rules\\FactoryHasPo(\$this->input('order_id'))"],
-            'type' => ["php:new \\App\\Rules\\FinalInspectionAllowed(\$this->input('order_id'), \$this->input('order_delivery_id'), \$this->route('inspection')?->id ?? \$this->route('inspection'))"],
+            'type' => ["php:new \\App\\Rules\\FinalInspectionAllowed(\$this->input('order_id'), \$this->input('order_delivery_id'), \$this->route('inspection'))"],
             'inspected_on' => ['before_or_equal:today'],
             'lot_qty' => ["php:new \\App\\Rules\\LotWithinOrder(\$this->input('order_id'), \$this->input('order_delivery_id'))"],
         ],
@@ -435,15 +569,15 @@ return [
         ],
         'nominations' => [
             'order_detail_id' => ['php:new \\App\\Rules\\OrderReadyForSourcing(true)'],
-            'qty' => ["php:new \\App\\Rules\\NominationQty(\$this->input('order_detail_id'), \$this->route('nomination')?->id ?? \$this->route('nomination'))"],
+            'qty' => ["php:new \\App\\Rules\\NominationQty(\$this->input('order_detail_id'), \$this->route('nomination'))"],
         ],
         'factory_pos' => [
-            'order_id' => ['php:new \\App\\Rules\\OrderReadyForSourcing', "php:new \\App\\Rules\\FactoryPoDraft(\$this->route('factorypo')?->id ?? \$this->route('factorypo'))", "php:\\App\\Support\\Sourcing::keepOrderRule(\$this->route('factorypo'))"],
+            'order_id' => ['php:new \\App\\Rules\\OrderReadyForSourcing', "php:new \\App\\Rules\\FactoryPoDraft(\$this->route('factorypo'))", "php:\\App\\Support\\Sourcing::keepOrderRule(\$this->route('factorypo'))"],
         ],
         'factory_po_lines' => [
             'factory_po_id' => ['php:new \\App\\Rules\\FactoryPoDraft'],
             'order_detail_id' => ["php:Rule::exists('order_details', 'id')->whereNull('deleted_at')->where('order_id', \\App\\Models\\Sourcing\\FactoryPo::find(\$this->input('factory_po_id'))?->order_id)"],
-            'qty' => ["php:new \\App\\Rules\\PoLineQty(\$this->input('order_detail_id'), \$this->route('factorypoline')?->id ?? \$this->route('factorypoline'))"],
+            'qty' => ["php:new \\App\\Rules\\PoLineQty(\$this->input('order_detail_id'), \$this->route('factorypoline'))"],
         ],
         'material_bookings' => [
             'order_id' => ['php:new \\App\\Rules\\OrderReadyForSourcing', 'php:new \\App\\Rules\\DirectExportOrder'],
@@ -453,18 +587,18 @@ return [
             'factory_id' => ["php:new \\App\\Rules\\FactoryHasPo(\$this->input('order_id'))"],
             'report_on' => ['before_or_equal:today'],
             'defect_qty' => ['lte:qty'],
-            'qty' => ["php:new \\App\\Rules\\ProductionWithinOrder(\$this->input('order_id'), \$this->input('stage'), \$this->route('productionupdate')?->id ?? \$this->route('productionupdate'))"],
+            'qty' => ["php:new \\App\\Rules\\ProductionWithinOrder(\$this->input('order_id'), \$this->input('stage'), \$this->route('productionupdate'))"],
         ],
         'factory_evaluations' => ['evaluated_on' => ['before_or_equal:today']],
         'compliance_audits' => ['audited_on' => ['before_or_equal:today']],
         // Merchandising: quantities stay inside the order line, a late task says why, shares stay inside the commission.
         'order_deliveries' => [
             'order_id' => ['php:new \\App\\Rules\\OrderOpen'],
-            'qty' => ["php:new \\App\\Rules\\QtyWithinOrder('order_deliveries', \$this->input('order_id'), \$this->input('order_detail_id'), \$this->route('orderdelivery')?->id ?? \$this->route('orderdelivery'))"],
+            'qty' => ["php:new \\App\\Rules\\QtyWithinOrder('order_deliveries', \$this->input('order_id'), \$this->input('order_detail_id'), \$this->route('orderdelivery'))"],
             'destination_port_id' => ["php:new \\App\\Rules\\NotLoadingPort(\$this->input('order_id'))"],
         ],
         'order_size_breakdowns' => [
-            'qty' => ["php:new \\App\\Rules\\QtyWithinOrder('order_size_breakdowns', null, \$this->input('order_detail_id'), \$this->route('ordersizebreakdown')?->id ?? \$this->route('ordersizebreakdown'))"],
+            'qty' => ["php:new \\App\\Rules\\QtyWithinOrder('order_size_breakdowns', null, \$this->input('order_detail_id'), \$this->route('ordersizebreakdown'))"],
         ],
         'ta_tasks' => [
             'order_id' => ['php:new \\App\\Rules\\OrderOpen'],
@@ -473,7 +607,7 @@ return [
         'commission_shares' => [
             'order_id' => ['php:new \\App\\Rules\\OrderOpen'],
             'party_id' => ["php:new \\App\\Rules\\CommissionSharePartyExists(\$this->input('party_type'))"],
-            'rate' => ["php:\\App\\Support\\OrderMerch::shareRateRule(\$this->input('basis'))", "php:new \\App\\Rules\\SharesWithinCommission(\$this->input('order_id'), \$this->input('basis'), \$this->route('commissionshare')?->id ?? \$this->route('commissionshare'))"],
+            'rate' => ["php:\\App\\Support\\OrderMerch::shareRateRule(\$this->input('basis'))", "php:new \\App\\Rules\\SharesWithinCommission(\$this->input('order_id'), \$this->input('basis'), \$this->route('commissionshare'))"],
         ],
         'cost_sheets' => [
             // Empty basis: taken from the buyer's agreement on save (D03); no agreement means it must be typed.
@@ -499,6 +633,31 @@ return [
     | Field names where the column name reads badly: table => [column => title].
     */
     'titles' => [
+        'sales_contracts' => ['code' => 'Contract No.', 'contract_on' => 'Contract Date', 'value' => 'Contract Value', 'tolerance_pct' => 'Tolerance (%)', 'expires_on' => 'Expires On', 'base_amount' => 'Value in BDT'],
+        'sales_contract_orders' => ['sales_contract_id' => 'Sales Contract', 'value' => 'Value on Contract'],
+        'proforma_invoices' => ['code' => 'PI No.', 'pi_date' => 'PI Date', 'valid_until' => 'Valid Until', 'total' => 'PI Total', 'base_amount' => 'In BDT'],
+        'shipments' => [
+            'code' => 'Shipment No.', 'business_model' => 'Model', 'ship_mode' => 'Ship Mode', 'loading_port_id' => 'Port of Loading', 'discharge_port_id' => 'Port of Discharge',
+            'destination' => 'Final Destination', 'forwarder_id' => 'Forwarder', 'ex_factory_on' => 'Ex-Factory', 'etd' => 'ETD', 'eta' => 'ETA',
+            'bl_no' => 'B/L or AWB No.', 'bl_date' => 'B/L or AWB Date', 'vessel' => 'Vessel / Flight',
+        ],
+        'shipment_lines' => ['order_detail_id' => 'Order Line', 'order_delivery_id' => 'Delivery', 'qty' => 'Qty (pcs)', 'fob_value' => 'FOB Value'],
+        'commercial_invoices' => ['code' => 'Invoice No.', 'ci_date' => 'Invoice Date', 'lc_id' => 'Export LC', 'sales_contract_id' => 'Sales Contract', 'total' => 'Invoice Total', 'base_total' => 'In BDT'],
+        'ci_lines' => ['commercial_invoice_id' => 'Commercial Invoice', 'order_detail_id' => 'Order Line', 'hs_code_id' => 'HS Code', 'uom_id' => 'Unit', 'unit_price' => 'Unit Price', 'qty' => 'Qty'],
+        'packing_lists' => ['code' => 'Packing List No.', 'commercial_invoice_id' => 'Commercial Invoice', 'total_cartons' => 'Cartons', 'net_kg' => 'Net Weight (kg)', 'gross_kg' => 'Gross Weight (kg)', 'cbm' => 'Volume (CBM)'],
+        'cartons' => [
+            'packing_list_id' => 'Packing List', 'carton_from' => 'Carton From', 'carton_to' => 'Carton To', 'order_detail_id' => 'Order Line', 'color_id' => 'Colour',
+            'size_ratio' => 'Size Ratio', 'pcs_per_carton' => 'Pcs / Carton', 'net_kg' => 'Net kg / Carton', 'gross_kg' => 'Gross kg / Carton', 'dims' => 'Carton Size (L x W x H cm)',
+        ],
+        'coo_records' => ['type' => 'Certificate', 'number' => 'Certificate No.', 'issued_on' => 'Issued On', 'issued_by' => 'Issued By'],
+        'shipping_instructions' => ['sent_on' => 'Sent On', 'notify_party' => 'Notify Party', 'consignee' => 'Consignee', 'marks' => 'Shipping Marks'],
+        'doc_checklists' => ['doc_type' => 'Document', 'required' => 'Required by Bank', 'ready_on' => 'Ready On'],
+        'exp_forms' => [
+            'exp_no' => 'EXP No.', 'commercial_invoice_id' => 'Commercial Invoice', 'account_id' => 'AD Bank Account', 'issued_on' => 'Issued On', 'value' => 'EXP Value',
+            'submit_due_on' => 'Submit to Bank By', 'submitted_on' => 'Submitted to Bank On', 'repatriation_due_on' => 'Money Due By', 'base_amount' => 'In BDT',
+        ],
+        'export_declarations' => ['number' => 'Bill of Export No.', 'declared_on' => 'Declared On', 'customs_station' => 'Customs Station', 'cnf_agent_id' => 'C&F Agent', 'assessed_value' => 'Assessed Value'],
+        'permits' => ['permit_type' => 'Permit', 'number' => 'Permit No.', 'related_type' => 'For', 'related_id' => 'Record', 'issued_on' => 'Issued On', 'expires_on' => 'Expires On'],
         'bins' => ['code' => 'Bin Code', 'name' => 'Bin Name'],
         'lots' => ['code' => 'Lot No.', 'received_on' => 'Received On', 'expires_on' => 'Expires On'],
         'grns' => ['code' => 'GRN No.', 'received_on' => 'Received On', 'challan_no' => 'Supplier Challan No.', 'purchase_id' => 'Purchase', 'material_booking_id' => 'Material Booking', 'remarks' => 'Remarks'],
@@ -543,6 +702,30 @@ return [
     | How a column reads in lists and show pages where its raw value means nothing: table => [column => expression].
     */
     'display' => [
+        'shipments' => [
+            'stage' => '{var}->stage_label', 'business_model' => "__(\\App\\Support\\OrderMerch::MODELS[{var}->business_model] ?? (string) {var}->business_model)",
+            'ship_mode' => "__(\\App\\Support\\OrderMerch::SHIP_MODES[{var}->ship_mode] ?? (string) {var}->ship_mode)",
+        ],
+        'shipment_lines' => ['order_detail_id' => '\\App\\Support\\Sourcing::lineLabel({var}->order_detail_id)', 'order_delivery_id' => '\\App\\Support\\Qc::deliveryLabel({var}->order_delivery_id)'],
+        'commercial_invoices' => ['stage' => '{var}->stage_label', 'currency_id' => '{var}->currency?->code', 'shipment_id' => '{var}->shipment?->code', 'lc_id' => "\\Illuminate\\Support\\Facades\\DB::table('lcs')->where('id', {var}->lc_id)->value('lc_no')", 'sales_contract_id' => '{var}->salesContract?->code'],
+        'ci_lines' => ['order_detail_id' => '\\App\\Support\\Sourcing::lineLabel({var}->order_detail_id)', 'hs_code_id' => '{var}->hsCode?->code', 'commercial_invoice_id' => '{var}->commercialInvoice?->code'],
+        'packing_lists' => ['shipment_id' => '{var}->shipment?->code', 'commercial_invoice_id' => '{var}->commercialInvoice?->code'],
+        'cartons' => ['order_detail_id' => '\\App\\Support\\Sourcing::lineLabel({var}->order_detail_id, false)', 'size_ratio' => '{var}->size_ratio_label', 'packing_list_id' => '{var}->packingList?->code'],
+        'coo_records' => ['shipment_id' => '{var}->shipment?->code', 'type' => "__(\\App\\Support\\Export::COO_TYPES[{var}->type] ?? (string) {var}->type)"],
+        'shipping_instructions' => ['shipment_id' => '{var}->shipment?->code'],
+        'doc_checklists' => ['doc_type' => "__(\\App\\Support\\Export::DOC_TYPES[{var}->doc_type] ?? (string) {var}->doc_type)", 'shipment_id' => '{var}->shipment?->code'],
+        'exp_forms' => [
+            'shipment_id' => '{var}->shipment?->code', 'commercial_invoice_id' => '{var}->commercialInvoice?->code', 'currency_id' => '{var}->currency?->code',
+            'submitted_on' => "({var}->submitted_on ? \\Carbon\\Carbon::parse({var}->submitted_on)->format('d M Y') : {var}->exp_state[1])",
+        ],
+        'export_declarations' => ['shipment_id' => '{var}->shipment?->code', 'customs_station' => "__(\\App\\Support\\Export::CUSTOMS_STATIONS[{var}->customs_station] ?? (string) {var}->customs_station)"],
+        'permits' => [
+            'permit_type' => "__(\\App\\Support\\Export::PERMIT_TYPES[{var}->permit_type] ?? (string) {var}->permit_type)",
+            'related_type' => "__(\\App\\Support\\Export::PERMIT_FOR[{var}->related_type] ?? (string) {var}->related_type)", 'related_id' => '{var}->target_label',
+        ],
+        'proforma_invoices' => ['order_id' => '{var}->order?->oid', 'currency_id' => '{var}->currency?->code'],
+        'sales_contracts' => ['currency_id' => '{var}->currency?->code'],
+        'sales_contract_orders' => ['order_id' => '{var}->order?->oid', 'sales_contract_id' => '{var}->salesContract?->code'],
         'grns' => ['stage' => '{var}->stage_label', 'purchase_id' => '{var}->purchase?->pid', 'material_booking_id' => '{var}->materialBooking?->code'],
         'grn_lines' => ['purchase_detail_id' => '\\App\\Support\\Inventory::purchaseLineLabel({var}->purchase_detail_id)', 'lot_id' => '{var}->lot?->code', 'bin_id' => '{var}->bin?->code'],
         'invoice_matches' => ['grn_id' => '{var}->grn?->code', 'purchase_id' => '{var}->purchase?->pid'],
@@ -573,6 +756,10 @@ return [
     | A field the generic inputs cannot draw: table => [column => partial].
     */
     'custom_fields' => [
+        'shipment_lines' => ['order_detail_id' => 'admin.commercial.fields.ship-line'],
+        'ci_lines' => ['order_detail_id' => 'admin.commercial.fields.shipment-line'],
+        'cartons' => ['order_detail_id' => 'admin.commercial.fields.shipment-line', 'size_ratio' => 'admin.commercial.fields.size-ratio'],
+        'permits' => ['related_id' => 'admin.commercial.fields.permit-target'],
         'commission_rules' => ['scope_id' => 'admin.costing.fields.commission-scope'],
         'commission_shares' => ['party_id' => 'admin.merchandising.fields.share-party'],
         'order_deliveries' => ['order_detail_id' => 'admin.merchandising.fields.order-line'],
@@ -585,6 +772,12 @@ return [
     | Extra panels on a show page, above the related lists: table => [partial ...].
     */
     'show_partials' => [
+        'shipments' => ['admin.commercial.partials.shipment-summary'],
+        'commercial_invoices' => ['admin.commercial.partials.ci-summary'],
+        'packing_lists' => ['admin.commercial.partials.pl-summary'],
+        'proforma_invoices' => ['admin.commercial.partials.pi-summary'],
+        'exp_forms' => ['admin.commercial.partials.exp-summary'],
+        'sales_contracts' => ['admin.commercial.partials.contract-summary'],
         'grns' => ['admin.inventory.partials.grn-summary'],
         'stock_transfers' => ['admin.inventory.partials.transfer-summary'],
         'stocktakes' => ['admin.inventory.partials.stocktake-summary'],
@@ -601,6 +794,13 @@ return [
     | Number limits beyond "not below zero": table => [column => value].
     */
     'min_values' => [
+        'sales_contracts' => ['value' => 0.01, 'exchange_rate' => 0.000001],
+        'sales_contract_orders' => ['value' => 0.01],
+        'shipment_lines' => ['qty' => 1],
+        'commercial_invoices' => ['exchange_rate' => 0.000001],
+        'ci_lines' => ['qty' => 1],
+        'cartons' => ['carton_from' => 1, 'carton_to' => 1, 'pcs_per_carton' => 1, 'net_kg' => 0.01, 'gross_kg' => 0.01],
+        'export_declarations' => ['assessed_value' => 0.01],
         'grn_lines' => ['qty' => 0.001],
         'stock_transfer_lines' => ['qty' => 0.001],
         'reservations' => ['qty' => 0.001],
@@ -628,6 +828,9 @@ return [
         'factory_evaluations' => ['capacity_pcs_month' => 1, 'lines' => 1],
     ],
     'max_values' => [
+        'sales_contracts' => ['tolerance_pct' => 10],
+        'cartons' => ['carton_from' => 99999, 'carton_to' => 99999, 'pcs_per_carton' => 9999, 'net_kg' => 500, 'gross_kg' => 500],
+        'shipment_lines' => ['cartons' => 99999],
         'commission_rules' => ['priority' => 99],
         'order_deliveries' => ['delivery_no' => 99],
         'ta_templates' => ['lead_days' => 365],
@@ -649,6 +852,9 @@ return [
     | Format checks: table => [column => regular expression].
     */
     'patterns' => [
+        'exp_forms' => ['exp_no' => '/^[A-Za-z0-9][A-Za-z0-9\\-\\/ ]{4,39}$/'],
+        'shipments' => ['bl_no' => '/^[A-Za-z0-9][A-Za-z0-9\\-\\/ ]{3,39}$/'],
+        'cartons' => ['dims' => '/^\\s*\\d+(\\.\\d+)?\\s*[xX*]\\s*\\d+(\\.\\d+)?\\s*[xX*]\\s*\\d+(\\.\\d+)?\\s*(cm)?\\s*$/'],
         'party_contacts' => ['phone' => '/^\+?[0-9][0-9\s\-()]{6,19}$/'],
         'party_bank_accounts' => ['swift' => '/^[A-Z]{6}[A-Z0-9]{2}([A-Z0-9]{3})?$/'],
     ],
@@ -657,6 +863,16 @@ return [
     | Extra traits for a generated model.
     */
     'model_traits' => [
+        'shipments' => ['App\\Traits\\ExportDocument'],
+        'commercial_invoices' => ['App\\Traits\\ExportDocument'],
+        'packing_lists' => ['App\\Traits\\ExportDocument'],
+        'proforma_invoices' => ['App\\Traits\\ExportDocument'],
+        'sales_contracts' => ['App\\Traits\\ExportDocument'],
+        'shipment_lines' => ['App\\Traits\\ExportLine'],
+        'ci_lines' => ['App\\Traits\\ExportLine'],
+        'cartons' => ['App\\Traits\\ExportLine'],
+        'exp_forms' => ['App\\Traits\\ExpFormCalc'],
+        'permits' => ['App\\Traits\\DescribesPermitTarget'],
         'grns' => ['App\\Traits\\InventoryDocument'],
         'stock_transfers' => ['App\\Traits\\InventoryDocument'],
         'stocktakes' => ['App\\Traits\\InventoryDocument'],
@@ -684,6 +900,13 @@ return [
     | Child lists shown on a record's page: table => [child table => foreign key].
     */
     'children' => [
+        'shipments' => [
+            'shipment_lines' => 'shipment_id', 'commercial_invoices' => 'shipment_id', 'packing_lists' => 'shipment_id', 'doc_checklists' => 'shipment_id',
+            'coo_records' => 'shipment_id', 'shipping_instructions' => 'shipment_id', 'exp_forms' => 'shipment_id', 'export_declarations' => 'shipment_id',
+        ],
+        'commercial_invoices' => ['ci_lines' => 'commercial_invoice_id', 'exp_forms' => 'commercial_invoice_id'],
+        'packing_lists' => ['cartons' => 'packing_list_id'],
+        'sales_contracts' => ['sales_contract_orders' => 'sales_contract_id'],
         'grns' => ['grn_lines' => 'grn_id', 'invoice_matches' => 'grn_id'],
         'stock_transfers' => ['stock_transfer_lines' => 'stock_transfer_id'],
         'stocktakes' => ['stocktake_lines' => 'stocktake_id'],
@@ -708,6 +931,9 @@ return [
     | Date pairs: the second may not be before the first.
     */
     'date_ranges' => [
+        ['contract_on', 'expires_on'],
+        ['pi_date', 'valid_until'],
+        ['etd', 'eta'],
         ['received_on', 'expires_on'],
         ['sent_on', 'result_on'],
         ['starts_on', 'ends_on'],
@@ -731,6 +957,12 @@ return [
     | The form shows a dropdown and the request accepts only these values.
     */
     'column_options' => [
+        // Export documents & customs.
+        'shipments' => ['business_model' => \App\Support\OrderMerch::MODELS, 'ship_mode' => \App\Support\OrderMerch::SHIP_MODES],
+        'coo_records' => ['type' => \App\Support\Export::COO_TYPES],
+        'doc_checklists' => ['doc_type' => \App\Support\Export::DOC_TYPES],
+        'export_declarations' => ['customs_station' => \App\Support\Export::CUSTOMS_STATIONS],
+        'permits' => ['permit_type' => \App\Support\Export::PERMIT_TYPES, 'related_type' => \App\Support\Export::PERMIT_FOR],
         // Inventory & warehouse.
         'warehouses' => ['type' => \App\Support\Inventory::WAREHOUSE_TYPES],
         // QC & compliance.
@@ -830,5 +1062,8 @@ return [
         'Boms' => 'BOMs', 'Rfq' => 'RFQ', 'Rfqs' => 'RFQs', 'Capa' => 'CAPA', 'Capas' => 'CAPAs', 'Coo' => 'COO',
         'Ta' => 'T&A', 'Fx' => 'FX', 'Po' => 'PO', 'Pos' => 'POs', 'Ci' => 'CI', 'Sod' => 'SoD', 'Reg No' => 'Reg. No.', 'Holiday On' => 'Date', 'Swift' => 'SWIFT', 'User' => 'Party', 'Account No' => 'Account No.', 'Related' => 'Party', 'Holder' => 'Party',
         'Stocktakes' => 'Stock Counts', 'Stocktake' => 'Stock Count', 'Invoice Matches' => 'Bill Matches', 'Invoice Match' => 'Bill Match',
+        'Ci Lines' => 'Invoice Lines', 'Ci Line' => 'Invoice Line', 'Coo Records' => 'Certificates of Origin', 'Coo Record' => 'Certificate of Origin', 'COO Records' => 'Certificates of Origin', 'COO Record' => 'Certificate of Origin',
+        'Exp Forms' => 'EXP Forms', 'Exp Form' => 'EXP Form', 'Export Declarations' => 'Bills of Export', 'Export Declaration' => 'Bill of Export',
+        'Doc Checklists' => 'Document Checklist', 'Doc Checklist' => 'Checklist Item',
     ],
 ];

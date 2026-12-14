@@ -321,6 +321,9 @@
             {{-- ------------------------------------------------ stock held for the order (design 7.8) --}}
             @include('admin.inventory.partials.order-stock', ['order' => $order, 'here' => $here])
 
+            {{-- ------------------------------------------------ shipments & export papers (design 7.9) --}}
+            @include('admin.commercial.partials.order-shipments', ['order' => $order])
+
             {{-- ------------------------------------------------ commission shares --}}
             @if ($agency)
                 <div class="col-12">

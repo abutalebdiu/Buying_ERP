@@ -397,4 +397,65 @@ return [
             ],
         ],
     ],
+    'Commercial' => [
+        'label' => 'Export Documents & Customs',
+        'icon' => 'bi bi-file-earmark-text',
+        'items' => [
+            [
+                'route' => 'admin.commercial.desk',
+                'label' => 'Export Desk',
+                'icon' => 'bi bi-circle',
+            ],
+            [
+                'route' => 'admin.proformainvoice.index',
+                'label' => 'Proforma Invoices',
+                'icon' => 'bi bi-circle',
+            ],
+            [
+                'route' => 'admin.salescontract.index',
+                'label' => 'Sales Contracts',
+                'icon' => 'bi bi-circle',
+            ],
+            [
+                'route' => 'admin.shipment.index',
+                'label' => 'Shipments',
+                'icon' => 'bi bi-circle',
+            ],
+            [
+                'route' => 'admin.commercialinvoice.index',
+                'label' => 'Commercial Invoices',
+                'icon' => 'bi bi-circle',
+            ],
+            [
+                'route' => 'admin.packinglist.index',
+                'label' => 'Packing Lists',
+                'icon' => 'bi bi-circle',
+            ],
+            [
+                'route' => 'admin.expform.index',
+                'label' => 'EXP Forms',
+                'icon' => 'bi bi-circle',
+            ],
+            [
+                'route' => 'admin.exportdeclaration.index',
+                'label' => 'Bills of Export',
+                'icon' => 'bi bi-circle',
+            ],
+            [
+                'route' => 'admin.coorecord.index',
+                'label' => 'Certificates of Origin',
+                'icon' => 'bi bi-circle',
+            ],
+            [
+                'route' => 'admin.shippinginstruction.index',
+                'label' => 'Shipping Instructions',
+                'icon' => 'bi bi-circle',
+            ],
+            [
+                'route' => 'admin.permit.index',
+                'label' => 'Permits',
+                'icon' => 'bi bi-circle',
+            ],
+        ],
+    ],
 ];
