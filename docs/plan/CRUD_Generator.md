@@ -36,7 +36,7 @@ Two looks, switched for all generated screens at once without regenerating: `ERP
 - `required_columns` also takes `table.column` (e.g. `party_bank_accounts.account_no`).
 - `fk_filters`: a party dropdown shows only the right party types (buyer_id: buyer/customer, factory_id: factory, vendor_id: supplier/hotel/transport/forwarder/C&F/agent ...); the server check uses the same filter.
 - `patterns`: a regex per column (SWIFT/BIC, phone).
-- `form_exclude` and `computed`: columns the form never shows; `computed` fills them on save (base_amount = amount x exchange_rate).
+- `form_exclude` and `computed`: columns the form never shows; `computed` fills them on save as the product of its fields, any number of them (base_amount = amount x exchange_rate; a cost sheet's base_amount = final price x qty x rate; a cost line's amount = consumption x unit price).
 - `fk_overrides`: a polymorphic id that points at one table for now (certificates.holder_id, communications.related_id -> users).
 - `children`: child tables listed on the parent's show page with their own Add/Edit/Delete, which come back to the parent page (only local /admin/ paths are accepted as the way back).
 - `model_traits`: extra model traits (party_bank_accounts: verification cleared when the account changes).
@@ -47,6 +47,12 @@ Two looks, switched for all generated screens at once without regenerating: `ERP
 - `min_values` / `max_values`: number limits beyond "not below zero" (versions start at 1, wastage % at most 100, GSM 1 to 2000).
 - `list_columns`: the few columns a wide table lists, in order (styles, samples, BOM items, lab dips); everything still shows on the show page.
 
+- `extra_rules`: more checks on a column, added after the generated ones. A string starting with `php:` is written as code (a rule object such as `CommissionTermsKnown`).
+- `custom_fields`: a hand-written form field (Blade partial) for one column (a commission rule's Applies To lists categories or this buyer's styles, depending on Scope).
+- `show_partials`: hand-written cards on a show page, above the child lists (the cost sheet's price build-up, order value and revisions).
+- `titles`: the label of one column on one table (final_price is "Final FOB Price" on cost sheets).
+- `display`: how a value reads on the list and show page (a rule's Applies To reads "Style: HM-TEE-2701"; currency shows its code).
+
 Change a rule, then run the command again with `--force` for that table.
 
 ## Screens made so far (look A)
@@ -55,7 +61,7 @@ Change a rule, then run the command again with `--force` for that table.
 |---|---|
 | ERP Setup | currencies, exchange_rates, branches, cost_centers, uoms, incoterms, payment_terms, ports, hs_codes, seasons |
 | Product & Sample | styles (with photo), size_sets (+ sizes), boms (+ items), samples (+ buyer comments), lab_dips, trims_approvals, style_colors, tech_packs, colors, sizes, sample_types |
-| Costing | cost_heads |
+| Costing & Commission | cost_sheets (+ lines, revisions), inquiries (+ style lines), commission_agreements (+ rules), cost_heads |
 | Merchandising | delay_reasons |
 | QC & Compliance | defect_codes, aql_plans |
 | Finance Setup | tax_rates, asset_categories |
@@ -65,6 +71,15 @@ Change a rule, then run the command again with `--force` for that table.
 The Party page (`admin.party.*`) shows everything about one party on one page; contacts, addresses, bank accounts, certificates, brands, opportunities, communication log and visits are added from there. A bank account is verified by a second user (`admin.party.verifybank`); whoever added or changed it cannot verify it.
 
 The Style page shows everything about one style: its colours, tech packs, BOMs, samples, lab dips and trims approvals are added from there and come back to it. A BOM page lists its items, a sample page its buyer comments, a size set page its sizes. BOM items take materials only (item type fabric, trim, accessory, packing), a style's product must be a finished good, trims approvals take trims, accessories and packing.
+
+Costing & Commission (Decisions Master D03, D04, D06):
+
+- A cost sheet is for one style of one buyer, as a buying-house commission or a direct export. Its page shows the price build-up (cost lines by group, factory price, commission or margin, final FOB, against the buyer's target), the order value in the sheet's currency and in BDT, and the commission on the order.
+- Commission basis is percent of FOB, per piece, per dozen or per order. A percent cannot pass 100. Above 5% the page warns (Bangladesh Bank limit on foreign agent commission); change the limit with the setting `commission.warn_above_pct`.
+- On a commission sheet with no basis typed, the basis and rate come from the buyer's active agreement: a style rule first, then a category rule, then the whole agreement; higher priority and the highest "from qty" not above the order qty win. With no agreement in force the basis must be typed.
+- An agreement says the money path: full payment through the buying house, or commission only (then who pays, buyer or factory, is required).
+- "Save as revision" keeps a copy of the sheet and its lines with a reason (`admin.costsheet.revise`); each revision opens on its own page.
+- commission_shares (how one order's commission is split) needs orders and comes with the Order module.
 
 Products (his own screen) gained Item Type (required), Unit, HS Code and SKU.
 
