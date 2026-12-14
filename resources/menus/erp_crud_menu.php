@@ -489,4 +489,60 @@ return [
             ],
         ],
     ],
+    'Lc' => [
+        'label' => 'LC & Banking',
+        'icon' => 'bi bi-bank',
+        'items' => [
+            [
+                'route' => 'admin.lc.desk',
+                'label' => 'LC Desk',
+                'icon' => 'bi bi-circle',
+            ],
+            [
+                'route' => 'admin.lc.index',
+                'label' => 'Export LCs',
+                'icon' => 'bi bi-circle',
+            ],
+            [
+                'route' => 'admin.lcorder.index',
+                'label' => 'Orders on LC',
+                'icon' => 'bi bi-circle',
+            ],
+            [
+                'route' => 'admin.lcamendment.index',
+                'label' => 'LC Amendments',
+                'icon' => 'bi bi-circle',
+            ],
+            [
+                'route' => 'admin.btblc.index',
+                'label' => 'BTB LCs',
+                'icon' => 'bi bi-circle',
+            ],
+            [
+                'route' => 'admin.btbacceptance.index',
+                'label' => 'BTB Acceptances',
+                'icon' => 'bi bi-circle',
+            ],
+            [
+                'route' => 'admin.lcdocumentsubmission.index',
+                'label' => 'Documents to Bank',
+                'icon' => 'bi bi-circle',
+            ],
+            [
+                'route' => 'admin.discrepancy.index',
+                'label' => 'Discrepancies',
+                'icon' => 'bi bi-circle',
+            ],
+            [
+                'route' => 'admin.bankfacility.index',
+                'label' => 'Bank Limits',
+                'icon' => 'bi bi-circle',
+            ],
+            [
+                'route' => 'admin.exportloan.index',
+                'label' => 'Packing Credit & EDF',
+                'icon' => 'bi bi-circle',
+            ],
+        ],
+    ],
 ];

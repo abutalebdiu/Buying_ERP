@@ -155,3 +155,14 @@ Route::resource('container', \App\Http\Controllers\Admin\Logistics\ContainerCont
 Route::resource('shipmentevent', \App\Http\Controllers\Admin\Logistics\ShipmentEventController::class);
 Route::resource('freightbill', \App\Http\Controllers\Admin\Logistics\FreightBillController::class);
 Route::get('logistics/tracking', [\App\Http\Controllers\Admin\Logistics\TrackingController::class, 'board'])->name('logistics.tracking');
+Route::get('lc-desk', [\App\Http\Controllers\Admin\Lc\LcDeskController::class, 'desk'])->name('lc.desk');
+Route::post('lc-desk/settings', [\App\Http\Controllers\Admin\Lc\LcDeskController::class, 'settings'])->name('lc.desk.settings');
+Route::resource('lc', \App\Http\Controllers\Admin\Lc\LcController::class);
+Route::resource('lcorder', \App\Http\Controllers\Admin\Lc\LcOrderController::class);
+Route::resource('lcamendment', \App\Http\Controllers\Admin\Lc\LcAmendmentController::class);
+Route::resource('btblc', \App\Http\Controllers\Admin\Lc\BtbLcController::class);
+Route::resource('btbacceptance', \App\Http\Controllers\Admin\Lc\BtbAcceptanceController::class);
+Route::resource('lcdocumentsubmission', \App\Http\Controllers\Admin\Lc\LcDocumentSubmissionController::class);
+Route::resource('discrepancy', \App\Http\Controllers\Admin\Lc\DiscrepancyController::class);
+Route::resource('bankfacility', \App\Http\Controllers\Admin\Lc\BankFacilityController::class);
+Route::resource('exportloan', \App\Http\Controllers\Admin\Lc\ExportLoanController::class);
