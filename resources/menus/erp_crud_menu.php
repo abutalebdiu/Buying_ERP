@@ -68,6 +68,36 @@ return [
         'icon' => 'bi bi-palette',
         'items' => [
             [
+                'route' => 'admin.style.index',
+                'label' => 'Styles',
+                'icon' => 'bi bi-circle',
+            ],
+            [
+                'route' => 'admin.sizeset.index',
+                'label' => 'Size Sets',
+                'icon' => 'bi bi-circle',
+            ],
+            [
+                'route' => 'admin.bom.index',
+                'label' => 'BOMs',
+                'icon' => 'bi bi-circle',
+            ],
+            [
+                'route' => 'admin.sample.index',
+                'label' => 'Samples',
+                'icon' => 'bi bi-circle',
+            ],
+            [
+                'route' => 'admin.labdip.index',
+                'label' => 'Lab Dips',
+                'icon' => 'bi bi-circle',
+            ],
+            [
+                'route' => 'admin.trimsapproval.index',
+                'label' => 'Trims Approvals',
+                'icon' => 'bi bi-circle',
+            ],
+            [
                 'route' => 'admin.color.index',
                 'label' => 'Colors',
                 'icon' => 'bi bi-circle',

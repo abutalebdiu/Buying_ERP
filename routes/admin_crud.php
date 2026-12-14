@@ -46,3 +46,14 @@ Route::resource('communication', \App\Http\Controllers\Admin\Crm\CommunicationCo
 Route::resource('buyervisitmember', \App\Http\Controllers\Admin\Crm\BuyerVisitMemberController::class);
 Route::resource('buyervisitexpense', \App\Http\Controllers\Admin\Crm\BuyerVisitExpenseController::class);
 Route::resource('buyervisit', \App\Http\Controllers\Admin\Crm\BuyerVisitController::class);
+Route::resource('sizeset', \App\Http\Controllers\Admin\Sample\SizeSetController::class);
+Route::resource('sizesetitem', \App\Http\Controllers\Admin\Sample\SizeSetItemController::class);
+Route::resource('style', \App\Http\Controllers\Admin\Sample\StyleController::class);
+Route::resource('stylecolor', \App\Http\Controllers\Admin\Sample\StyleColorController::class);
+Route::resource('techpack', \App\Http\Controllers\Admin\Sample\TechPackController::class);
+Route::resource('bom', \App\Http\Controllers\Admin\Sample\BomController::class);
+Route::resource('bomitem', \App\Http\Controllers\Admin\Sample\BomItemController::class);
+Route::resource('sample', \App\Http\Controllers\Admin\Sample\SampleController::class);
+Route::resource('samplecomment', \App\Http\Controllers\Admin\Sample\SampleCommentController::class);
+Route::resource('labdip', \App\Http\Controllers\Admin\Sample\LabDipController::class);
+Route::resource('trimsapproval', \App\Http\Controllers\Admin\Sample\TrimsApprovalController::class);
