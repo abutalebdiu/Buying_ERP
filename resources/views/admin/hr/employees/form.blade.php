@@ -2,7 +2,7 @@
     Add / edit an employee. The rules shown here mirror
     Admin\HR\EmployeeController::validated(), which is what enforces them.
 
-    Expects: $employee (null when adding), $departments
+    Expects: $employee (null when adding), $departments, $designations, $branches, $costCenters
 --}}
 @php
     $value = fn (string $field, $default = '') => old($field, $employee?->$field ?? $default);
@@ -49,9 +49,9 @@
                     @error('name')<div class="invalid-feedback">{{ $message }}</div>@enderror</div>
             </div>
             <div class="col-md-4">
-                <label class="form-label" for="designation">@lang('Designation') <span class="text-danger">*</span></label>
+                <label class="form-label" for="designation">@lang('Designation (title)') <span class="text-danger">*</span></label>
                 <div class="input-group has-validation"><span class="input-group-text"><i class="bi bi-award"></i></span>
-                    <input type="text" name="designation" id="designation" class="form-control {{ $bad('designation') }}" value="{{ $value('designation', '') }}" required maxlength="100">
+                    <input type="text" name="designation" id="designation" class="form-control {{ $bad('designation') }}" value="{{ $value('designation', '') }}" maxlength="100">
                     @error('designation')<div class="invalid-feedback">{{ $message }}</div>@enderror</div>
             </div>
             <div class="col-md-4">
@@ -64,6 +64,38 @@
                 </select>
                 @error('department_id')<div class="invalid-feedback d-block">{{ $message }}</div>@enderror
                 <small class="text-muted"><a href="{{ route('admin.department.index') }}">@lang('Add or edit departments')</a></small>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label" for="designation_id">@lang('Designation from List')</label>
+                <select name="designation_id" id="designation_id" class="form-select {{ $bad('designation_id') }}">
+                    <option value="">@lang('Not from the list')</option>
+                    @foreach ($designations as $d)
+                        <option value="{{ $d->id }}" data-department="{{ $d->department_id }}" data-name="{{ $d->name }}" @selected((string) $value('designation_id') === (string) $d->id)>{{ $d->name }}{{ $d->grade ? ' (' . $d->grade . ')' : '' }}</option>
+                    @endforeach
+                </select>
+                @error('designation_id')<div class="invalid-feedback d-block">{{ $message }}</div>@enderror
+                <small class="text-muted">@lang('Fills the title when it is blank. Shows the chosen department\'s designations.')</small>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label" for="branch_id">@lang('Branch')</label>
+                <select name="branch_id" id="branch_id" class="form-select {{ $bad('branch_id') }}">
+                    <option value="">@lang('From the cost center')</option>
+                    @foreach ($branches as $b)
+                        <option value="{{ $b->id }}" @selected((string) $value('branch_id') === (string) $b->id)>{{ $b->name }}</option>
+                    @endforeach
+                </select>
+                @error('branch_id')<div class="invalid-feedback d-block">{{ $message }}</div>@enderror
+            </div>
+            <div class="col-md-4">
+                <label class="form-label" for="cost_center_id">@lang('Budget Department (cost center)')</label>
+                <select name="cost_center_id" id="cost_center_id" class="form-select {{ $bad('cost_center_id') }}">
+                    <option value="">@lang('From the department')</option>
+                    @foreach ($costCenters as $c)
+                        <option value="{{ $c->id }}" data-branch="{{ $c->branch_id }}" @selected((string) $value('cost_center_id') === (string) $c->id)>{{ $c->code }} {{ $c->name }}</option>
+                    @endforeach
+                </select>
+                @error('cost_center_id')<div class="invalid-feedback d-block">{{ $message }}</div>@enderror
+                <small class="text-muted">@lang('Where this person\'s pay and costs show in the budget. Must be in the branch chosen.')</small>
             </div>
             <div class="col-md-4">
                 <label class="form-label" for="joindate">@lang('Join Date')</label>
@@ -261,6 +293,26 @@
                 person.required = !!phone.value.trim();
                 phone.required = !!person.value.trim();
             }
+
+            // Designations of the chosen department (and those tied to none); cost centers of the chosen branch.
+            function narrow(select, attr, wanted) {
+                Array.prototype.forEach.call(select.options, function (o) {
+                    var v = o.getAttribute(attr);
+                    o.hidden = !!(o.value && v && wanted && v !== wanted);
+                });
+                if (select.selectedOptions[0] && select.selectedOptions[0].hidden) { select.value = ''; }
+            }
+            function places() {
+                narrow(el('designation_id'), 'data-department', el('department_id').value);
+                narrow(el('cost_center_id'), 'data-branch', el('branch_id').value);
+                el('designation').required = !el('designation_id').value;
+            }
+            el('designation_id').addEventListener('change', function () {
+                var o = this.selectedOptions[0];
+                if (o && o.value && !el('designation').value.trim()) { el('designation').value = o.getAttribute('data-name'); }
+            });
+            form.addEventListener('change', places);
+            places();
 
             form.addEventListener('input', rules);
             form.addEventListener('change', rules);

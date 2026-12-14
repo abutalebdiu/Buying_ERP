@@ -95,7 +95,7 @@ class EmployeeController extends Controller
 
     public function create()
     {
-        return view('admin.hr.employees.create', ['departments' => $this->departmentChoices()]);
+        return view('admin.hr.employees.create', ['departments' => $this->departmentChoices()] + $this->placeChoices());
     }
 
     public function store(Request $request)
@@ -118,7 +118,23 @@ class EmployeeController extends Controller
 
     public function edit(Employee $employee)
     {
-        return view('admin.hr.employees.edit', ['employee' => $employee, 'departments' => $this->departmentChoices($employee)]);
+        return view('admin.hr.employees.edit', ['employee' => $employee, 'departments' => $this->departmentChoices($employee)] + $this->placeChoices($employee));
+    }
+
+    /**
+     * Designations, branches and cost centers (the budget's "department") to pick from: active ones, plus the
+     * ones the employee already has. Cost centers carry their branch so the form can narrow the list.
+     */
+    private function placeChoices(?Employee $employee = null): array
+    {
+        $live = fn (string $table, string $current) => \Illuminate\Support\Facades\DB::table($table)->whereNull('deleted_at')
+            ->where(fn ($q) => $q->where('status', 'Active')->orWhere('id', (int) $employee?->$current));
+
+        return [
+            'designations' => $live('designations', 'designation_id')->orderBy('name')->get(['id', 'name', 'grade', 'department_id']),
+            'branches' => $live('branches', 'branch_id')->orderBy('name')->get(['id', 'code', 'name']),
+            'costCenters' => $live('cost_centers', 'cost_center_id')->orderBy('code')->get(['id', 'code', 'name', 'branch_id', 'department_id']),
+        ];
     }
 
     /** Active departments, plus the one the employee is already in. */
@@ -162,7 +178,10 @@ class EmployeeController extends Controller
         $data = $request->validate([
             'emp_id'                 => ['required', 'string', 'max:40', 'regex:/^[A-Za-z0-9\-_\/]+$/', $others('emp_id')],
             'name'                   => 'required|string|min:2|max:100',
-            'designation'            => 'required|string|max:100',
+            'designation'            => 'nullable|string|max:100|required_without:designation_id',
+            'designation_id'         => ['nullable', 'integer', \Illuminate\Validation\Rule::exists('designations', 'id')->whereNull('deleted_at')],
+            'branch_id'              => ['nullable', 'integer', \Illuminate\Validation\Rule::exists('branches', 'id')->whereNull('deleted_at')],
+            'cost_center_id'         => ['nullable', 'integer', \Illuminate\Validation\Rule::exists('cost_centers', 'id')->whereNull('deleted_at')],
             'department_id'          => $department . '|exists:departments,id',
             'joindate'               => 'nullable|date|before_or_equal:' . now()->addYear()->toDateString(),
             'type'                   => 'nullable|in:Official',
@@ -193,7 +212,7 @@ class EmployeeController extends Controller
             'dob.before'      => 'The employee must be at least 15 years old.',
             'salary_amount.required_if' => 'Enter the salary amount, or set Salary Allow to No.',
         ], [
-            'emp_id' => 'employee ID', 'department_id' => 'department', 'joindate' => 'join date', 'dob' => 'date of birth',
+            'emp_id' => 'employee ID', 'department_id' => 'department', 'designation_id' => 'designation', 'branch_id' => 'branch', 'cost_center_id' => 'budget department (cost center)', 'joindate' => 'join date', 'dob' => 'date of birth',
             'emergency_contact' => 'emergency contact number', 'emergency_contact_name' => 'emergency contact name', 'nid' => 'NID number',
         ]);
 
@@ -203,8 +222,57 @@ class EmployeeController extends Controller
 
         unset($data['attachment']);
 
+        $data = $this->placeFields($data);
+
         if (blank($data['password'] ?? null)) {
             unset($data['password']);   // otherwise hashed by the model
+        }
+
+        return $data;
+    }
+
+    /**
+     * Designation from the list (it fills the title when that is blank, and must belong to the chosen department
+     * when it is tied to one), and the cost center the employee's pay and costs go to in the budget: it comes
+     * from the department when not chosen, must sit in the chosen branch, and gives the branch when none is chosen.
+     */
+    private function placeFields(array $data): array
+    {
+        $db = \Illuminate\Support\Facades\DB::connection();
+        $fail = fn (string $field, string $message) => throw \Illuminate\Validation\ValidationException::withMessages([$field => $message]);
+
+        if (! empty($data['designation_id'])) {
+            $d = $db->table('designations')->where('id', $data['designation_id'])->first();
+            if ($d->department_id && ! empty($data['department_id']) && (int) $d->department_id !== (int) $data['department_id']) {
+                $fail('designation_id', __('The designation :d belongs to the :p department, not the one chosen.', ['d' => $d->name, 'p' => $db->table('departments')->where('id', $d->department_id)->value('name')]));
+            }
+            if (blank($data['designation'] ?? null)) {
+                $data['designation'] = $d->name;
+            }
+        }
+
+        if (empty($data['cost_center_id']) && ! empty($data['department_id'])) {
+            $dept = $db->table('departments')->where('id', $data['department_id'])->first();
+            $cc = $db->table('cost_centers')->whereNull('deleted_at')->where('status', 'Active')
+                ->where(fn ($q) => $q->where('id', (int) $dept?->cost_center_id)->orWhere('department_id', $data['department_id']))
+                ->orderByRaw('id = ? DESC', [(int) $dept?->cost_center_id])->first();
+            // Taken from the department only when it fits the branch chosen.
+            if ($cc && (empty($data['branch_id']) || ! $cc->branch_id || (int) $cc->branch_id === (int) $data['branch_id'])) {
+                $data['cost_center_id'] = $cc->id;
+            }
+        }
+
+        if (! empty($data['cost_center_id'])) {
+            $cc = $db->table('cost_centers')->where('id', $data['cost_center_id'])->first();
+            if (empty($data['branch_id'])) {
+                $data['branch_id'] = $cc->branch_id;
+            } elseif ($cc->branch_id && (int) $cc->branch_id !== (int) $data['branch_id']) {
+                $fail('cost_center_id', __('The cost center :c is in the :b branch. Pick one in the branch chosen, or change the branch.', ['c' => $cc->code . ' ' . $cc->name, 'b' => $db->table('branches')->where('id', $cc->branch_id)->value('name')]));
+            }
+        }
+
+        foreach (['designation_id', 'branch_id', 'cost_center_id'] as $f) {
+            $data[$f] = empty($data[$f]) ? null : (int) $data[$f];
         }
 
         return $data;

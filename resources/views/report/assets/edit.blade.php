@@ -12,6 +12,7 @@
                 </h5>
             </div>
             <div class="card-body">
+                @include('admin.orders.documents.errors')
                 @if ($locked)
                     <div class="alert alert-info">
                         @lang('Depreciation has been charged against this asset, or it has been disposed of, so its price, quantity, purchase date and how it was paid for can no longer change. The name, description and expiry date can.')
@@ -62,6 +63,8 @@
                                 class="form-control" required @readonly($locked)>
                         </div>
                     </div>
+
+                    @include('report.assets._place', ['asset' => $asset])
 
                     @include('report.assets._funding', ['asset' => $asset, 'locked' => $locked])
 

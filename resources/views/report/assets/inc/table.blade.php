@@ -4,11 +4,13 @@
                         <tr>
                             <th>@lang('Action')</th>
                             <th>@lang('SL')</th>
+                            <th>@lang('Code')</th>
                             <th>@lang('Name')</th>
                             <th>@lang('Price')</th>
                             <th>@lang('QTY')</th>
                             <th>@lang('Purchase Date')</th>
                             <th>@lang('Expired Date')</th>
+                            <th>@lang('With')</th>
                             <th>@lang('Status')</th>
                         </tr>
                     </thead>
@@ -42,11 +44,20 @@
                                     </div>
                                 </td>
                                 <td> {{ $assets->firstItem() + $loop->index }} </td>
-                                <td style="text-align: left"> {{ $item->title }} </td>
+                                <td class="text-nowrap"> {{ $item->code ?: '-' }} </td>
+                                <td style="text-align: left"> {{ $item->title }} @if ($item->location)<small class="d-block text-muted">{{ $item->location }}</small>@endif</td>
                                 <td> {{ number_format($item->price, 2, '.', ',') }}</td>
+                                <td> {{ number_format($item->qty,0,'.',',') }}</td>
                                 <td> {{ $item->purchase_date }}</td>
                                 <td> {{ $item->expired_date }}</td>
-                                <td> {{ number_format($item->qty,0,'.',',') }}</td>
+                                @php $with = isset($holders) ? $holders->get($item->id, collect()) : collect(); @endphp
+                                <td style="text-align: left">
+                                    @forelse ($with as $h)
+                                        <small class="d-block">{{ $h->name }}{{ $h->qty > 1 ? ' × ' . $h->qty : '' }}</small>
+                                    @empty
+                                        <small class="text-muted">@lang('In store')</small>
+                                    @endforelse
+                                </td>
                                 <td>
                                     <span
                                         class="btn btn-{{ statusButton($item->status) }} btn-sm">{{ $item->status }}</span>
@@ -61,14 +72,14 @@
                     <tfoot>
                         <tr>
                             <td></td>
-                            <th colspan=""></th>
+                            <th colspan="2"></th>
                             <th>@lang('Total')</th>
                             <td>
                                 {{ number_format($assets->sum('price'), 2, '.', ',') }}
 
                             </td>
                             <td> {{ number_format($assets->sum('qty'), 0, '.', ',') }}</td>
-                            <td colspan="3"></td>
+                            <td colspan="4"></td>
                         </tr>
                     </tfoot>
                 </table>

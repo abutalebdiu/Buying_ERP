@@ -35,8 +35,9 @@
                     ['Financial Year', $entry->year?->name ?? __('None')],
                     ['Source', $entry->is_manual ? __('Written by hand') : ($entry->moduletype?->name ?: $entry->source_type)],
                     ['Posted By', $entry->postedBy?->name ?? $entry->postedBy?->username ?? '—'],
+                    ['Branch', $branchName ?? '—'],
                 ] as [$label, $value])
-                    <div class="col-6 col-md-3">
+                    <div class="col-6 col-md">
                         <div class="text-muted small">{{ __($label) }}</div>
                         <div class="fw-semibold">{{ $value }}</div>
                     </div>
@@ -69,6 +70,7 @@
                             <th style="width:90px">@lang('Code')</th>
                             <th>@lang('Account')</th>
                             <th>@lang('Party')</th>
+                            <th>@lang('Department')</th>
                             <th>@lang('Note')</th>
                             <th class="text-end" style="width:140px">@lang('Debit')</th>
                             <th class="text-end" style="width:140px">@lang('Credit')</th>
@@ -90,6 +92,7 @@
                                         —
                                     @endif
                                 </td>
+                                <td class="text-nowrap"><small>{{ ($c = $centers->get($line->cost_center_id)) ? trim($c->code . ' ' . $c->name) : '—' }}</small></td>
                                 <td style="white-space: normal"><small>{{ $line->note }}</small></td>
                                 <td class="text-end">{{ $line->debit > 0 ? $money($line->debit) : '' }}</td>
                                 <td class="text-end">{{ $line->credit > 0 ? $money($line->credit) : '' }}</td>
@@ -98,7 +101,7 @@
                     </tbody>
                     <tfoot>
                         <tr>
-                            <th colspan="4" class="text-end">@lang('Total')</th>
+                            <th colspan="5" class="text-end">@lang('Total')</th>
                             <th class="text-end">{{ $money($entry->debit()) }}</th>
                             <th class="text-end">{{ $money($entry->credit()) }}</th>
                         </tr>

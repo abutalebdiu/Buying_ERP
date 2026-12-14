@@ -110,9 +110,15 @@ class EmployeeRequestController extends Controller
 
         $start = Carbon::parse($data['approved_start_date']);
         $end   = Carbon::parse($data['approved_end_date']);
-        $days  = (int) $start->diffInDays($end) + 1;
+        $span  = (int) $start->diffInDays($end) + 1;
+        // Holidays and weekly offs on the list are not counted as leave (setting hr.leave_skip_holidays).
+        [$days, $off] = \App\Support\Hr::leaveDays($start->toDateString(), $end->toDateString());
 
-        if ($days > 366) {
+        if ($days === 0) {
+            throw ValidationException::withMessages(['approved_start_date' => 'Every day in this range is a holiday or weekly off already, so there is no leave to approve.']);
+        }
+
+        if ($span > 366) {
             throw ValidationException::withMessages(['approved_end_date' => 'A leave cannot be longer than a year.']);
         }
 
@@ -127,7 +133,10 @@ class EmployeeRequestController extends Controller
                 continue;
             }
 
-            $record->fill(['status' => $status, 'source' => 'Leave', 'entry_id' => auth('admin')->id()])->save();
+            // A holiday inside the leave is marked as the holiday it is, not as leave.
+            $holiday = $off->get($day->toDateString());
+            $record->fill(['status' => $holiday ? ($holiday->type === 'weekly' ? 'Weekend' : 'Holiday') : $status,
+                'source' => $holiday ? 'Holiday' : 'Leave', 'entry_id' => auth('admin')->id()])->save();
         }
 
         $row->forceFill([

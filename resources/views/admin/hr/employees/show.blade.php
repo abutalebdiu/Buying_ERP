@@ -25,6 +25,8 @@
                 @foreach ([
                     'EMP ID'            => $employee->emp_id,
                     'Department'        => $employee->department?->name,
+                    'Branch'            => $employee->branch_id ? \Illuminate\Support\Facades\DB::table('branches')->where('id', $employee->branch_id)->value('name') : null,
+                    'Budget Department' => ($cc = $employee->cost_center_id ? \Illuminate\Support\Facades\DB::table('cost_centers')->where('id', $employee->cost_center_id)->first(['code', 'name']) : null) ? trim($cc->code . ' ' . $cc->name) : null,
                     'Mobile'            => $employee->mobile,
                     'Email'             => $employee->email,
                     'Joined At'         => $day($employee->joindate),
@@ -216,6 +218,8 @@
             </p>
         </div>
     </div>
+
+    @include('admin.hr.partials.employee-hr', ['employee' => $employee])
 
     <x-confirmation-modal />
 @endsection

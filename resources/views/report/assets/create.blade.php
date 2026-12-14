@@ -10,6 +10,7 @@
                 </h5>
             </div>
             <div class="card-body">
+                @include('admin.orders.documents.errors')
                 <div class="row">
 
                     <div class="pb-3 col-12 col-md-9">
@@ -55,6 +56,8 @@
                                 class="form-control" required>
                         </div>
                     </div>
+
+                    @include('report.assets._place', ['asset' => null])
 
                     @include('report.assets._funding', ['asset' => null])
 

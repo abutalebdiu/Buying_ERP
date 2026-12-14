@@ -34,9 +34,15 @@ class LeaveController extends Controller
             'reason'        => 'required|string|max:1000',
         ], [], ['leave_type_id' => 'leave type']);
 
-        $days = (int) Carbon::parse($data['start_date'])->diffInDays(Carbon::parse($data['end_date'])) + 1;
+        $span = (int) Carbon::parse($data['start_date'])->diffInDays(Carbon::parse($data['end_date'])) + 1;
+        // Holidays and weekly offs on the list are not leave days (setting hr.leave_skip_holidays).
+        [$days, $off] = \App\Support\Hr::leaveDays($data['start_date'], $data['end_date']);
 
-        if ($days > 90) {
+        if ($days === 0) {
+            throw ValidationException::withMessages(['start_date' => 'Every day you chose is a holiday or weekly off already, so there is no leave to take.']);
+        }
+
+        if ($span > 90) {
             throw ValidationException::withMessages(['end_date' => 'One application can cover 90 days at most.']);
         }
 

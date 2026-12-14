@@ -77,6 +77,8 @@ class JournalController extends Controller
     {
         return view('admin.accounts.journal.show', [
             'entry' => $journal->load('lines.account', 'moduletype', 'postedBy', 'reverses', 'reversal', 'year'),
+            'branchName' => $journal->branch_id ? DB::table('branches')->where('id', $journal->branch_id)->value('name') : null,
+            'centers' => DB::table('cost_centers')->whereIn('id', $journal->lines()->pluck('cost_center_id')->filter()->all() ?: [0])->get(['id', 'code', 'name'])->keyBy('id'),
         ]);
     }
 
@@ -84,6 +86,8 @@ class JournalController extends Controller
     {
         return view('admin.accounts.journal.create', [
             'accounts' => LedgerAccount::postable()->with('parent:id,code,name')->orderBy('code')->get(),
+            'branches' => DB::table('branches')->whereNull('deleted_at')->where('status', 'Active')->orderBy('name')->get(['id', 'code', 'name']),
+            'costCenters' => DB::table('cost_centers')->whereNull('deleted_at')->where('status', 'Active')->orderBy('code')->get(['id', 'code', 'name', 'branch_id']),
         ]);
     }
 
@@ -97,11 +101,18 @@ class JournalController extends Controller
             'lines.*.debit'       => 'nullable|numeric|min:0|max:99999999999',
             'lines.*.credit'      => 'nullable|numeric|min:0|max:99999999999',
             'lines.*.note'        => 'nullable|string|max:255',
-        ], [], ['lines' => 'entry lines']);
+            'branch_id'           => ['nullable', 'integer', Rule::exists('branches', 'id')->whereNull('deleted_at')],
+            'lines.*.cost_center_id' => ['nullable', 'integer', Rule::exists('cost_centers', 'id')->whereNull('deleted_at')],
+        ], [], ['lines' => 'entry lines', 'branch_id' => 'branch', 'lines.*.cost_center_id' => 'department']);
+
+        $branch = ! empty($data['branch_id']) ? (int) $data['branch_id'] : null;
+        $centers = DB::table('cost_centers')->whereIn('id', collect($data['lines'])->pluck('cost_center_id')->filter()->all() ?: [0])->get()->keyBy('id');
+        $needs = DB::table('ledger_accounts')->whereIn('id', collect($data['lines'])->pluck('account')->filter()->all() ?: [0])
+            ->where('cost_center_required', 1)->pluck('name', 'id');
 
         $lines = [];
 
-        foreach ($data['lines'] as $line) {
+        foreach ($data['lines'] as $key => $line) {
             $debit  = round((float) ($line['debit'] ?? 0), 2);
             $credit = round((float) ($line['credit'] ?? 0), 2);
 
@@ -113,16 +124,32 @@ class JournalController extends Controller
                 throw ValidationException::withMessages(['lines' => 'A line is either a debit or a credit, never both.']);
             }
 
+            // A department (cost center) on a line must sit in the entry's branch, and a ledger that asks for one gets one.
+            $cc = ! empty($line['cost_center_id']) ? $centers->get((int) $line['cost_center_id']) : null;
+            $at = 'lines.' . $key . '.cost_center_id';
+            if ($cc && $branch && $cc->branch_id && (int) $cc->branch_id !== $branch) {
+                throw ValidationException::withMessages([$at => __('Line :n: the department :c belongs to another branch.', ['n' => count($lines) + 1, 'c' => trim($cc->code . ' ' . $cc->name)])]);
+            }
+            if (! $cc && $needs->has((int) $line['account'])) {
+                throw ValidationException::withMessages([$at => __('Line :n: the ledger :l needs a department on every entry.', ['n' => count($lines) + 1, 'l' => $needs->get((int) $line['account'])])]);
+            }
+
             $lines[] = [
                 'account' => (int) $line['account'],
                 'debit'   => $debit,
                 'credit'  => $credit,
                 'note'    => $line['note'] ?? null,
-            ];
+            ] + ($cc ? ['cost_center_id' => (int) $cc->id] : []);
         }
 
         if (count($lines) < 2) {
             throw ValidationException::withMessages(['lines' => 'Fill in at least two lines with an account and an amount.']);
+        }
+
+        // With no branch chosen, the lines' departments give it when they all sit in one branch.
+        if (! $branch) {
+            $from = collect($lines)->pluck('cost_center_id')->filter()->map(fn ($id) => $centers->get($id)?->branch_id)->filter()->unique();
+            $branch = $from->count() === 1 ? (int) $from->first() : null;
         }
 
         $entry = DB::transaction(fn () => Journal::post('manual', null, [
@@ -130,6 +157,7 @@ class JournalController extends Controller
             'narration' => $data['narration'],
             'lines'     => $lines,
             'manual'    => true,
+            'branch'    => $branch,
         ]));
 
         return to_route('admin.journal.show', $entry->id)

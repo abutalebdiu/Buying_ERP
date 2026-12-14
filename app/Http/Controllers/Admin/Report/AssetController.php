@@ -19,7 +19,9 @@ class AssetController extends Controller
     {
         return [
             'SL'            => null,
+            'Code'          => 'code',
             'Title'         => 'title',
+            'Location'      => 'location',
             'Price'         => fn ($a) => number_format($a->price, 2),
             'Purchase Date' => 'purchase_date',
             'Expired Date'  => 'expired_date',
@@ -33,7 +35,7 @@ class AssetController extends Controller
         $query = Asset::query()
             ->latest();
 
-        $this->applySearch($request, $query, ['title']);
+        $this->applySearch($request, $query, ['title', 'code', 'location']);
         $this->applyDateRange($request, $query, 'purchase_date');
 
         if ($file = $this->exportResponse($request, clone $query, $this->exportColumns(), 'Asset List')) {
@@ -42,6 +44,10 @@ class AssetController extends Controller
 
         $data['totalAmount'] = (clone $query)->reorder()->sum('price');
         $data['assets'] = $this->paginateFor($request, $query);
+        // Who has each asset on this page now.
+        $data['holders'] = \Illuminate\Support\Facades\DB::table('asset_custodies as c')->join('employees as e', 'e.id', '=', 'c.employee_id')
+            ->whereNull('c.deleted_at')->whereNull('c.returned_on')->whereIn('c.asset_id', $data['assets']->pluck('id')->all() ?: [0])
+            ->get(['c.asset_id', 'c.qty', 'e.name'])->groupBy('asset_id');
 
         if ($response = $this->ajaxTable($request, 'report.assets.inc.table', $data)) {
             return $response;
@@ -54,7 +60,7 @@ class AssetController extends Controller
     public function create()
     {
        // Gate::authorize('admin.asset.create');
-        return view('report.assets.create');
+        return view('report.assets.create', $this->placeChoices());
     }
 
     /**
@@ -62,8 +68,31 @@ class AssetController extends Controller
      * application, never read from the page: a crafted form used to be able to reset
      * `depreciated_to` and have months charged twice.
      */
-    private function validated(Request $request): array
+    /** Categories, branches and cost centers to pick from: active ones and the asset's own. */
+    private function placeChoices(?Asset $asset = null): array
     {
+        $live = fn (string $table, string $col) => \Illuminate\Support\Facades\DB::table($table)->whereNull('deleted_at')
+            ->where(fn ($q) => $q->where('status', 'Active')->orWhere('id', (int) $asset?->$col));
+
+        return [
+            'categories' => $live('asset_categories', 'asset_category_id')->orderBy('name')->get(['id', 'name']),
+            'branches' => $live('branches', 'branch_id')->orderBy('name')->get(['id', 'name']),
+            'costCenters' => $live('cost_centers', 'cost_center_id')->orderBy('code')->get(['id', 'code', 'name', 'branch_id']),
+        ];
+    }
+
+    private function validated(Request $request, ?Asset $asset = null): array
+    {
+        $request->merge(['code' => filled($request->code) ? strtoupper(trim((string) $request->code)) : null]);
+        $live = fn (string $table) => \Illuminate\Validation\Rule::exists($table, 'id')->whereNull('deleted_at');
+        $placeRules = [
+            'code'              => ['nullable', 'string', 'max:30', 'regex:/^[A-Za-z0-9\-_\/]+$/', \Illuminate\Validation\Rule::unique('assets', 'code')->ignore($asset?->id)],
+            'asset_category_id' => ['nullable', 'integer', $live('asset_categories')],
+            'branch_id'         => ['nullable', 'integer', $live('branches')],
+            'cost_center_id'    => ['nullable', 'integer', $live('cost_centers')],
+            'location'          => 'nullable|string|max:191',
+        ];
+
         $request->merge(['price' => bn2en($request->price)]);
 
         $data = $request->validate([
@@ -77,9 +106,28 @@ class AssetController extends Controller
             'funding'           => 'required|in:account,capital',
             'payment_method_id' => 'required_if:funding,account|nullable|exists:payment_methods,id',
             'account_id'        => 'required_if:funding,account|nullable|exists:accounts,id',
-        ], [
+        ] + $placeRules, [
             'funding.required' => 'Say how the asset was paid for.',
-        ], ['funding' => 'how it was paid for', 'account_id' => 'account', 'payment_method_id' => 'payment method']);
+            'code.regex' => __('The asset code may use letters, numbers, dash, underscore and slash only.'),
+            'code.unique' => __('Another asset already has this code.'),
+        ], ['funding' => 'how it was paid for', 'account_id' => 'account', 'payment_method_id' => 'payment method',
+            'code' => 'asset code', 'asset_category_id' => 'category', 'branch_id' => 'branch', 'cost_center_id' => 'department']);
+
+        $place = array_map(fn ($v) => $v === '' ? null : $v, array_intersect_key($data, $placeRules) + array_fill_keys(array_keys($placeRules), null));
+        if (! empty($place['cost_center_id'])) {
+            $cc = \Illuminate\Support\Facades\DB::table('cost_centers')->where('id', $place['cost_center_id'])->first();
+            if (empty($place['branch_id'])) {
+                $place['branch_id'] = $cc->branch_id;
+            } elseif ($cc->branch_id && (int) $cc->branch_id !== (int) $place['branch_id']) {
+                throw \Illuminate\Validation\ValidationException::withMessages(['cost_center_id' => __('This department belongs to another branch.')]);
+            }
+        }
+        $place['code'] = $place['code'] ?: ($asset?->code ?: \App\Support\Hr::nextAssetCode());
+        // Fewer than are out with people cannot be recorded.
+        $held = $asset ? \App\Support\Hr::heldQty($asset->id) : 0;
+        if ($held && (int) $data['qty'] < $held) {
+            throw \Illuminate\Validation\ValidationException::withMessages(['qty' => __(':n of this asset are with people now, so the quantity cannot be less than that.', ['n' => $held])]);
+        }
 
         $paid = $data['funding'] === 'account';
 
@@ -94,7 +142,7 @@ class AssetController extends Controller
             'account_id'        => $paid ? $data['account_id'] : null,
             'payment_method_id' => $paid ? $data['payment_method_id'] : null,
             'funded_by_capital' => $paid ? 0 : 1,
-        ];
+        ] + $place;
     }
 
     public function store(Request $request)
@@ -113,19 +161,23 @@ class AssetController extends Controller
     public function show(Asset $asset)
     {
       //  Gate::authorize('admin.asset.show');
-        return view('report.assets.show', compact('asset'));
+        return view('report.assets.show', compact('asset') + [
+            'place' => \Illuminate\Support\Facades\DB::table('assets as a')->leftJoin('asset_categories as c', 'c.id', '=', 'a.asset_category_id')
+                ->leftJoin('branches as b', 'b.id', '=', 'a.branch_id')->leftJoin('cost_centers as cc', 'cc.id', '=', 'a.cost_center_id')
+                ->where('a.id', $asset->id)->first(['c.name as category', 'b.name as branch', 'cc.code as cc_code', 'cc.name as cc_name']),
+        ]);
     }
 
     public function edit(Asset $asset)
     {
       //  Gate::authorize('admin.asset.edit');
-        return view('report.assets.edit', compact('asset'));
+        return view('report.assets.edit', compact('asset') + $this->placeChoices($asset));
     }
 
     public function update(Request $request, Asset $asset)
     {
       //  Gate::authorize('admin.asset.update');
-        $data = $this->validated($request);
+        $data = $this->validated($request, $asset);
 
         // Depreciation and a sale are built on the cost. Once either exists, the cost, the date and how
         // it was paid for are fixed; the name, the description and the expiry date can still be corrected.
@@ -171,6 +223,11 @@ class AssetController extends Controller
         // against nothing.
         if ($asset->isCommitted()) {
             return back()->withNotify([['error', 'This asset has depreciation charged against it, or has been disposed of, so it cannot be deleted.']]);
+        }
+
+        // Someone still has it: take it back first, so the handover record does not point at nothing.
+        if ($held = \App\Support\Hr::heldQty($asset->id)) {
+            return back()->withNotify([['error', __(':n of this asset are still with people. Take them back before deleting it.', ['n' => $held])]]);
         }
 
         $asset->delete();

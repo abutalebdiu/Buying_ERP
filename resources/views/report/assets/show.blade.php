@@ -1,8 +1,8 @@
-@extends('admin.layouts.app', ['title' => 'Show Assets Detail'])
+@extends('admin.layouts.app', ['title' => 'Asset Details'])
 @section('panel')
     <div class="card">
         <div class="card-header">
-            <h5 class="mb-0">@lang('Assets List')
+            <h5 class="mb-0">@lang('Asset Details')
                 <a href="{{ route('admin.asset.create') }}" class="btn btn-primary btn-sm float-end"> <i
                         class="fa fa-plus"></i> @lang('Add New Asset')</a>
             </h5>
@@ -12,8 +12,28 @@
                 <table class="table table-bordered table-hover table-striped">
                     <tbody>
                         <tr>
+                            <th>@lang('Code')</th>
+                            <td style="text-align: left"> {{ $asset->code ?: '-' }} </td>
+                        </tr>
+                        <tr>
                             <th>@lang('Name')</th>
                             <td style="text-align: left"> {{ $asset->title }} </td>
+                        </tr>
+                        <tr>
+                            <th>@lang('Category')</th>
+                            <td style="text-align: left"> {{ $place->category ?? '-' }} </td>
+                        </tr>
+                        <tr>
+                            <th>@lang('Branch / Department')</th>
+                            <td style="text-align: left"> {{ $place->branch ?? '-' }} / {{ $place && $place->cc_code ? trim($place->cc_code . ' ' . $place->cc_name) : '-' }} </td>
+                        </tr>
+                        <tr>
+                            <th>@lang('Location')</th>
+                            <td style="text-align: left"> {{ $asset->location ?: '-' }} </td>
+                        </tr>
+                        <tr>
+                            <th>@lang('Quantity')</th>
+                            <td style="text-align: left"> {{ number_format((int) $asset->qty) }} </td>
                         </tr>
                         <tr>
                             <th>@lang('Price')</th>
@@ -68,6 +88,8 @@
             </div>
         </div>
     </div>
+
+    @include('admin.hr.partials.asset-people', ['asset' => $asset])
 
     <x-destroy-confirmation-modal />
 @endsection
