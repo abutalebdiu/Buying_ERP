@@ -1,0 +1,116 @@
+/* Admin sign-in page. Everything is scoped under .al and always light, in the logo's colours,
+   so the portal theme preference does not restyle it. */
+.al {
+    --al-navy: #1e2a78; --al-navy-600: #172162; --al-red: #e3262d; --al-magenta: #a3247d;
+    --al-dark: #0d1333; --al-muted: #626a8a; --al-border: #d9ddea; --al-soft: #f6f7fb;
+    display: grid; grid-template-columns: 1.1fr 1fr; min-height: 100vh; min-height: 100dvh;
+    background: #fff; color: var(--al-dark); font-family: "Inter", system-ui, sans-serif; line-height: 1.55; letter-spacing: normal;
+}
+.al h1, .al h2 { font-family: "Poppins", system-ui, sans-serif; letter-spacing: -.015em; }
+
+/* ---------- brand side ---------- */
+.al-brand {
+    display: flex; flex-direction: column; justify-content: space-between; gap: 2rem; padding: 2.5rem 3.5rem; color: #fff;
+    background:
+        linear-gradient(140deg, rgba(11, 16, 48, .94) 0%, rgba(30, 42, 120, .86) 55%, rgba(163, 36, 125, .72) 100%),
+        var(--al-photo) center / cover no-repeat;
+}
+.al .al-back { align-self: flex-start; display: inline-flex; align-items: center; gap: .5rem; color: rgba(255, 255, 255, .85); font-size: .9rem; font-weight: 500; text-decoration: none; }
+.al .al-back:hover { color: #fff; }
+.al-pitch { max-width: 520px; }
+.al .al-pitch h2 { margin: 0 0 1rem; color: #fff; font-size: clamp(1.75rem, 2.8vw, 2.5rem); font-weight: 700; line-height: 1.22; }
+.al-pitch p { margin: 0 0 2rem; color: rgba(255, 255, 255, .8); font-size: 1.05rem; }
+.al-pitch ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; margin: 0; padding: 0; list-style: none; }
+.al-pitch li {
+    display: flex; align-items: center; gap: .7rem; padding: .8rem 1rem; border-radius: 12px;
+    background: rgba(255, 255, 255, .08); border: 1px solid rgba(255, 255, 255, .16); font-size: .9rem; font-weight: 500;
+}
+.al-pitch li i { font-size: 1.15rem; color: #ff9ea2; }
+.al-brand small { color: rgba(255, 255, 255, .65); font-size: .8125rem; }
+
+/* ---------- form side ---------- */
+.al-panel { display: flex; align-items: center; justify-content: center; padding: 2.5rem 1.5rem; }
+.al-box { width: 100%; max-width: 400px; }
+.al-logo { display: block; height: 60px; width: auto; max-width: 220px; object-fit: contain; margin-bottom: 2rem; }
+.al .al-box h1 { margin: 0 0 .35rem; color: var(--al-dark); font-size: 1.75rem; font-weight: 700; }
+.al-sub { margin: 0 0 1.75rem; color: var(--al-muted); font-size: .95rem; }
+.al-alert { display: flex; gap: .6rem; margin-bottom: 1.25rem; padding: .75rem 1rem; border-radius: 10px; background: #fdecec; border: 1px solid #f6bfc2; color: #9f151b; font-size: .875rem; }
+
+.al .al-label { display: block; margin: 0 0 .4rem; color: var(--al-dark); font-size: .875rem; font-weight: 600; }
+.al-label-row { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; margin-top: 1.15rem; }
+.al .al-label-row a { color: var(--al-navy); font-size: .8125rem; font-weight: 600; text-decoration: none; }
+.al .al-label-row a:hover { color: var(--al-red); text-decoration: underline; }
+
+.al-field { position: relative; }
+.al-field > i { position: absolute; left: 1rem; top: 50%; transform: translateY(-50%); color: var(--al-muted); font-size: 1.1rem; pointer-events: none; }
+.al .al-field input {
+    width: 100%; height: 52px; padding: 0 3rem 0 2.85rem; border: 1.5px solid var(--al-border); border-radius: 12px;
+    background: var(--al-soft); color: var(--al-dark); font-size: 1rem; outline: 0;
+    transition: border-color .2s, box-shadow .2s, background .2s;
+}
+.al .al-field input::placeholder { color: #737a98; opacity: 1 !important; } /* style.css forces .4 on every placeholder */
+.al .al-field input:focus { border-color: var(--al-navy); background: #fff; box-shadow: 0 0 0 4px rgba(30, 42, 120, .12); }
+.al .al-field:focus-within > i { color: var(--al-navy); }
+/* keep autofilled fields looking like the rest */
+.al .al-field input:-webkit-autofill { -webkit-text-fill-color: var(--al-dark); -webkit-box-shadow: 0 0 0 40px #eef0fb inset; }
+.al-eye {
+    position: absolute; right: 4px; top: 50%; transform: translateY(-50%); width: 44px; height: 44px;
+    display: inline-flex; align-items: center; justify-content: center; border: 0; border-radius: 10px;
+    background: transparent; color: var(--al-muted); font-size: 1.15rem; cursor: pointer;
+}
+.al-eye:hover { color: var(--al-navy); }
+.al input::-ms-reveal { display: none; } /* Edge adds its own eye */
+.al-caps { display: flex; align-items: center; gap: .4rem; margin: .5rem 0 0; color: #9a5b00; font-size: .8125rem; font-weight: 500; }
+.al-caps[hidden] { display: none; }
+
+.al .al-check { display: inline-flex; align-items: center; gap: .55rem; margin: 1.15rem 0 1.5rem; color: var(--al-dark); font-size: .9rem; cursor: pointer; }
+.al-check input { width: 18px; height: 18px; accent-color: var(--al-navy); cursor: pointer; }
+
+.al-submit {
+    display: flex; width: 100%; height: 52px; align-items: center; justify-content: center; gap: .6rem;
+    border: 0; border-radius: 12px; background: var(--al-navy); color: #fff; font-size: 1rem; font-weight: 600; cursor: pointer;
+    transition: background .2s, box-shadow .2s, transform .2s;
+}
+.al-submit:hover { background: var(--al-navy-600); box-shadow: 0 12px 28px -10px rgba(30, 42, 120, .65); transform: translateY(-1px); }
+.al-submit:disabled { opacity: .75; cursor: wait; transform: none; }
+.al-spinner { display: none; width: 16px; height: 16px; border: 2px solid rgba(255, 255, 255, .4); border-top-color: #fff; border-radius: 50%; animation: al-spin .7s linear infinite; }
+.al-submit.is-busy .al-spinner { display: inline-block; }
+@keyframes al-spin { to { transform: rotate(360deg); } }
+
+/* ---------- forgot / code / reset pages ---------- */
+.al-sub strong { color: var(--al-dark); word-break: break-all; }
+.al-field + .al-submit, .al-submit-spaced { margin-top: 1.5rem; }
+.al-captcha { margin-top: 1.15rem; margin-bottom: 1.25rem; }
+.al .al-captcha input { width: 100%; height: 48px; padding: 0 1rem; border: 1.5px solid var(--al-border); border-radius: 12px; background: var(--al-soft); color: var(--al-dark); }
+.al .al-code {
+    width: 100%; height: 64px; border: 1.5px solid var(--al-border); border-radius: 12px; background: var(--al-soft);
+    color: var(--al-navy); font-size: 1.75rem; font-weight: 600; letter-spacing: .6em; text-indent: .6em; text-align: center; outline: 0;
+}
+.al .al-code:focus { border-color: var(--al-navy); background: #fff; box-shadow: 0 0 0 4px rgba(30, 42, 120, .12); }
+.al .al-code::placeholder { color: #a9aec4; opacity: 1 !important; }
+.al-hint { margin: .5rem 0 1.25rem; color: var(--al-muted); font-size: .8125rem; }
+.al-match { margin: .5rem 0 0; color: #9f151b; font-size: .8125rem; font-weight: 500; }
+.al-match.is-ok { color: #14713a; }
+.al-match[hidden] { display: none; }
+.al .al-secondary {
+    display: flex; height: 48px; align-items: center; justify-content: center; gap: .5rem; margin-top: .75rem;
+    border: 1.5px solid var(--al-border); border-radius: 12px; color: var(--al-navy); font-weight: 600; text-decoration: none;
+}
+.al .al-secondary:hover { border-color: var(--al-navy); background: var(--al-soft); color: var(--al-navy); }
+.al-foot { display: flex; flex-wrap: wrap; justify-content: center; gap: .6rem; margin: 1.5rem 0 0; color: var(--al-muted); font-size: .875rem; }
+.al .al-foot a { display: inline-flex; align-items: center; gap: .35rem; color: var(--al-navy); font-weight: 600; text-decoration: none; }
+.al .al-foot a:hover { color: var(--al-red); text-decoration: underline; }
+
+.al :is(a, button, input[type="checkbox"]):focus-visible { outline: 3px solid rgba(227, 38, 45, .65); outline-offset: 2px; }
+
+/* ---------- small screens: form first, brand panel shrinks to the back link ---------- */
+@media (max-width: 900px) {
+    .al { display: flex; flex-direction: column; background: linear-gradient(160deg, #0b1030, #1e2a78 60%, #a3247d); }
+    .al-brand { flex-direction: row; padding: 1rem 1.25rem; background: none; }
+    .al-pitch, .al-brand small { display: none; }
+    .al-panel { flex: 1; padding: .5rem 1rem 2rem; }
+    .al-box { max-width: 440px; padding: 2rem 1.5rem; border-radius: 20px; background: #fff; box-shadow: 0 24px 48px -12px rgba(0, 0, 0, .35); }
+    .al-logo { margin: 0 auto 1.5rem; }
+    .al .al-box h1, .al-sub { text-align: center; }
+}
+@media (prefers-reduced-motion: reduce) { .al * { transition: none !important; } }

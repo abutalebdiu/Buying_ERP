@@ -1,0 +1,71 @@
+@extends('admin.layouts.app', ['title' => 'Edit Customer Loan'])
+
+@section('panel')
+    <x-form-card title="Edit Customer Loan"
+                 :action="route('admin.customerloan.update', $customerloan->id)"
+                 method="PUT"
+                 :back="route('admin.customerloan.index')"
+                 back-label="Customer Loan List"
+                 submit="Update">
+
+        <x-form-field label="Title" name="title" required>
+            <input class="form-control" type="text" name="title"
+                   value="{{ old('title', $customerloan->title) }}" required>
+        </x-form-field>
+
+        <x-form-field label="Date" name="date" required>
+            <input class="form-control" type="date" name="date"
+                   value="{{ old('date', $customerloan->date) }}" required>
+        </x-form-field>
+
+        <x-form-field label="Start Month" name="start_month_id">
+            <select name="start_month_id" class="form-select">
+                <option value="">@lang('Select')</option>
+                @foreach ($months as $row)
+                    <option value="{{ $row->id }}"
+                        @selected((string) old('start_month_id', $customerloan->start_month_id) === (string) $row->id)>
+                        {{ $row->name }}
+                    </option>
+                @endforeach
+            </select>
+        </x-form-field>
+
+        <x-form-field label="Year" name="year_id">
+            <select name="year_id" class="form-select">
+                <option value="">@lang('Select')</option>
+                @foreach ($years as $row)
+                    <option value="{{ $row->id }}"
+                        @selected((string) old('year_id', $customerloan->year_id) === (string) $row->id)>
+                        {{ $row->name }}
+                    </option>
+                @endforeach
+            </select>
+        </x-form-field>
+
+        <x-method-account-fields :method="$customerloan->payment_method_id" :account="$customerloan->account_id" />
+
+        <x-form-field label="Amount" name="amount" required>
+            <input class="form-control" type="number" step="0.01" min="0" name="amount"
+                   value="{{ old('amount', $customerloan->amount) }}" required>
+        </x-form-field>
+
+        <x-form-field label="Interest" name="interest">
+            <input class="form-control" type="number" step="0.01" min="0" name="interest"
+                   value="{{ old('interest', $customerloan->interest) }}">
+        </x-form-field>
+
+        <x-form-field label="Total Amount" name="total_amount">
+            <input class="form-control" type="number" step="0.01" min="0" name="total_amount"
+                   value="{{ old('total_amount', $customerloan->total_amount) }}">
+        </x-form-field>
+
+        <x-form-field label="Monthly Settlement" name="monthly_settlement">
+            <input class="form-control" type="number" step="0.01" min="0" name="monthly_settlement"
+                   value="{{ old('monthly_settlement', $customerloan->monthly_settlement) }}">
+        </x-form-field>
+
+        <x-form-field label="Note" name="note" width="col-12">
+            <textarea name="note" class="form-control" rows="3">{{ old('note', $customerloan->note) }}</textarea>
+        </x-form-field>
+    </x-form-card>
+@endsection

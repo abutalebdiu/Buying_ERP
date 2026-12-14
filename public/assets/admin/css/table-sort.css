@@ -1,0 +1,23 @@
+/* Click-to-sort headers (App\Lib\ListSort renders the button; table-sort.js answers the click). */
+.ts-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: .35em;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: inherit;
+    cursor: pointer;
+}
+.ts-btn:hover { text-decoration: underline; }
+.ts-btn:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; border-radius: 2px; }
+.ts-ind { display: inline-block; min-width: 1em; font-size: .8em; opacity: .45; }
+.ts-ind::after { content: "\2195"; }
+th[aria-sort="ascending"] .ts-ind,
+th[aria-sort="descending"] .ts-ind { opacity: 1; }
+th[aria-sort="ascending"] .ts-ind::after { content: "\25B2"; }
+th[aria-sort="descending"] .ts-ind::after { content: "\25BC"; }
+@media print { .ts-ind { display: none; } }

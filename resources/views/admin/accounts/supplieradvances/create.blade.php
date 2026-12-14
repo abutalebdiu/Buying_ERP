@@ -1,0 +1,38 @@
+@extends('admin.layouts.app', ['title' => 'Add New Supplier Advance'])
+
+@section('panel')
+    <x-form-card title="Add New Supplier Advance"
+                 :action="route('admin.supplieradvance.store')"
+                 :back="route('admin.supplieradvance.index')"
+                 back-label="Supplier Advance List">
+
+        <x-form-field label="Supplier" name="supplier_id" required>
+            <select name="supplier_id" id="supplier_id" class="form-select select2" required>
+                <option value="">@lang('Select')</option>
+                @foreach ($suppliers as $row)
+                    <option value="{{ $row->id }}" @selected((string) old('supplier_id', null) === (string) $row->id)>
+                        {{ $row->name }}
+                    </option>
+                @endforeach
+            </select>
+        </x-form-field>
+
+        <x-method-account-fields />
+
+        <x-form-field label="Amount" name="amount" required>
+            <input class="form-control" type="number" step="0.01" min="0" name="amount"
+                   value="{{ old('amount') }}" required>
+        </x-form-field>
+
+        <x-form-field label="Date" name="date" required>
+            <input class="form-control" type="date" name="date"
+                   value="{{ old('date', date('Y-m-d')) }}" required>
+        </x-form-field>
+
+        <x-form-field label="Note" name="note" width="col-12">
+            <textarea name="note" class="form-control" rows="3">{{ old('note') }}</textarea>
+        </x-form-field>
+    </x-form-card>
+@endsection
+
+@include('components.select2')

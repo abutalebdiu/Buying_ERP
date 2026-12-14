@@ -1,0 +1,24 @@
+/*
+UX-05: the only part of icons.css the back office uses.
+
+icons.css (135 KB) held two icon fonts. boxicons (.bx) is used by no view, script or
+stored row, and its @font-face pointed at css/fonts/, which does not exist, so it never
+rendered anyway. LineIcons survives for one thing: style.css draws the breadcrumb
+separator with  font-family: LineIcons; content: "\ea5c".  icons.css is left on disk
+untouched; load it again only if a screen starts using bx-* or lni-* classes.
+*/
+@font-face {
+	font-family: LineIcons;
+	src: url(../fonts/LineIcons.woff2) format('woff2'), url(../fonts/LineIcons.woff) format('woff'), url(../fonts/LineIcons.ttf) format('truetype');
+	font-weight: 400;
+	font-style: normal
+}
+
+.lni {
+	display: inline-block;
+	font: normal normal normal 32px/1 'LineIcons';
+	font-size: inherit;
+	text-transform: none;
+	-webkit-font-smoothing: antialiased;
+	-moz-osx-font-smoothing: grayscale
+}

@@ -1,0 +1,7 @@
+# Uploaded files are served as files only, never run or rendered as a page.
+<FilesMatch "(?i)\.(php[0-9]?|phtml|phar|html?|shtml|xhtml|svg|js|cgi|pl|py)$">
+    Require all denied
+</FilesMatch>
+<IfModule mod_headers.c>
+    Header set X-Content-Type-Options "nosniff"
+</IfModule>
