@@ -63,6 +63,7 @@ Change a rule, then run the command again with `--force` for that table.
 | Product & Sample | styles (with photo), size_sets (+ sizes), boms (+ items), samples (+ buyer comments), lab_dips, trims_approvals, style_colors, tech_packs, colors, sizes, sample_types |
 | Costing & Commission | cost_sheets (+ lines, revisions), inquiries (+ style lines), commission_agreements (+ rules), cost_heads |
 | Merchandising | Order Board and order page (hand-written, on `orders`), order_deliveries, order_size_breakdowns, ta_templates (+ tasks), ta_tasks, commission_shares, order_revisions, delay_reasons |
+| Sourcing & Production | rfqs (+ quotes, comparative statements), comparative_statements (approve, make PO), factory_pos (+ lines, steps), production_updates, nominations, material_bookings, factory_evaluations, compliance_audits |
 | QC & Compliance | defect_codes, aql_plans |
 | Finance Setup | tax_rates, asset_categories |
 | HR Setup | designations, holidays, vehicles |
@@ -91,6 +92,18 @@ Merchandising & Order (design 7.5, Decisions Master D02, D03, D04, D06):
 - A T&A template lists tasks counted from the order date, the confirmation date or the first ex-factory date; "Make Plan" writes the order's tasks with their dates. A task done after its planned date needs a delay reason; the page marks late tasks.
 - Commission shares split a confirmed order's commission to an agent (party type agent) or an employee, as a percent of the commission, per piece or a fixed amount, in the order currency and BDT; together they cannot pass the commission.
 - A line with planned deliveries or a size breakdown cannot be removed on the order form, and a confirmed order, or one with deliveries, tasks or shares, cannot be deleted.
+
+Sourcing & Production (design 7.6, Decisions Master D02, D04, D06, D08):
+
+- An RFQ is for one style, usually on one confirmed order. Factories send quotes with price, currency (BDT value kept), lead days and validity. The RFQ page compares the quotes side by side and marks the lowest, the fastest, expired ones and the factory's latest evaluation grade.
+- A comparative statement picks one quote of that RFQ with a reason (at least 10 characters); an expired quote or one from another RFQ is refused. Another user approves it (`admin.sourcing.approvestatement`); whoever made it cannot. Once approved, the RFQ, its quotes and the statement are locked.
+- "Make factory PO" (`admin.sourcing.makepo`) writes a draft PO from the approved quote: the order's lines for that style with their open quantity, at the quote price, ship date from the lead days. A second press opens the same PO.
+- A factory PO moves Draft > Issued > Closed, or Cancelled with a reason (`admin.sourcing.postage`). Only a draft can be changed or deleted; an empty PO cannot be issued; the order must be Confirmed or In production. Each PO line stays within the order line's quantity plus ship tolerance across all open POs; a cancelled PO frees its quantity. Totals and the BDT value are worked out by the system; the business model comes from the order (on a commission-only order the buyer pays the factory direct).
+- Production updates (cutting, sewing, finishing, packing) need an issued or closed PO for that factory on the order, a date not in the future, defects not above the quantity, and each stage's total within the order quantity plus tolerance. The order page shows its POs and production progress by stage.
+- Nominations stay within the line quantity; material bookings are for direct export orders and take materials only.
+- New columns (migration `2026_12_16_000001_add_sourcing_workflow_columns`): comparative_statements approved_by/approved_at; factory_pos stage, issued_by, issued_at, rfq_quote_id.
+- Generator: `list_columns` can now name system-filled columns, and a parent can lock its child lists (`children_locked`), which hides Add, Edit and Delete there.
+- The old purchase screens are unchanged. The factory payable itself comes with Finance.
 
 Products (his own screen) gained Item Type (required), Unit, HS Code and SKU.
 
