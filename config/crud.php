@@ -113,6 +113,18 @@ return [
         'sample_comments.commented_on', 'sample_comments.comment', 'sample_comments.result',
         'lab_dips.style_id', 'lab_dips.color_id', 'lab_dips.submit_no', 'lab_dips.submitted_on',
         'trims_approvals.style_id', 'trims_approvals.product_id', 'trims_approvals.submitted_on',
+        // Sourcing, factory PO & production.
+        'factory_evaluations.factory_id', 'factory_evaluations.evaluated_on', 'factory_evaluations.type', 'factory_evaluations.score', 'factory_evaluations.grade',
+        'compliance_audits.factory_id', 'compliance_audits.audit_type', 'compliance_audits.audited_on', 'compliance_audits.result',
+        'rfqs.style_id', 'rfqs.qty', 'rfqs.due_on',
+        'rfq_quotes.factory_id', 'rfq_quotes.price', 'rfq_quotes.currency_id', 'rfq_quotes.exchange_rate', 'rfq_quotes.lead_days', 'rfq_quotes.valid_until',
+        'comparative_statements.rfq_id', 'comparative_statements.selected_quote_id', 'comparative_statements.reason',
+        'nominations.order_detail_id', 'nominations.factory_id', 'nominations.qty', 'nominations.factory_price', 'nominations.currency_id', 'nominations.exchange_rate',
+        'factory_pos.order_id', 'factory_pos.factory_id', 'factory_pos.po_date', 'factory_pos.currency_id', 'factory_pos.exchange_rate', 'factory_pos.ship_on',
+        'factory_po_lines.order_detail_id', 'factory_po_lines.qty', 'factory_po_lines.price',
+        'material_bookings.order_id', 'material_bookings.supplier_id', 'material_bookings.product_id', 'material_bookings.qty', 'material_bookings.uom_id',
+        'material_bookings.price', 'material_bookings.currency_id', 'material_bookings.exchange_rate', 'material_bookings.eta',
+        'production_updates.order_id', 'production_updates.factory_id', 'production_updates.report_on', 'production_updates.stage', 'production_updates.qty',
     ],
 
     /*
@@ -122,6 +134,9 @@ return [
         'party_bank_accounts.verified_by', 'buyer_visit_expenses.expense_id', 'cost_sheets.revision',
         // A commission share's amount, currency and BDT value come from its order (App\Traits\ComputesCommissionShare).
         'commission_shares.amount', 'commission_shares.currency_id', 'commission_shares.exchange_rate', 'commission_shares.base_amount',
+        // Sourcing: a PO's model comes from its order, its totals from its lines, its stage from Issue / Close / Cancel.
+        'factory_pos.business_model', 'factory_pos.total', 'factory_pos.base_total', 'factory_pos.stage', 'factory_pos.issued_by', 'factory_pos.issued_at', 'factory_pos.rfq_quote_id',
+        'factory_po_lines.amount', 'comparative_statements.approved_by', 'comparative_statements.approved_at',
     ],
 
     /*
@@ -132,6 +147,9 @@ return [
         'buyer_visit_expenses' => ['base_amount' => ['amount', 'exchange_rate']],
         'cost_sheet_items' => ['amount' => ['consumption', 'unit_price']],
         'cost_sheets' => ['base_amount' => ['final_price', 'qty', 'exchange_rate']],
+        'rfq_quotes' => ['base_amount' => ['price', 'exchange_rate']],
+        'nominations' => ['base_amount' => ['qty', 'factory_price', 'exchange_rate']],
+        'material_bookings' => ['base_amount' => ['qty', 'price', 'exchange_rate']],
     ],
 
     /*
@@ -152,6 +170,8 @@ return [
         'commission_agreements' => ['code'],
         'ta_templates' => ['name'],
         'delay_reasons' => ['code', 'name'],
+        'rfqs' => ['code'],
+        'factory_pos' => ['code'],
     ],
 
     /*
@@ -164,6 +184,9 @@ return [
         'styles' => "concat(style_no, ifnull(concat(' - ', (select code from users where users.id = styles.buyer_id)), ''))",
         'boms' => "concat((select style_no from styles where styles.id = boms.style_id), ' - BOM v', ifnull(version, ''))",
         'samples' => "concat(code, ifnull(concat(' - ', (select style_no from styles where styles.id = samples.style_id)), ''))",
+        'rfqs' => "concat(code, ifnull(concat(' - ', (select style_no from styles where styles.id = rfqs.style_id)), ''))",
+        'rfq_quotes' => "concat((select code from rfqs where rfqs.id = rfq_quotes.rfq_id), ' - ', ifnull((select code from users where users.id = rfq_quotes.factory_id), ''), ' @ ', trim(trailing '.' from trim(trailing '0' from price)), ' ', ifnull((select code from currencies where currencies.id = rfq_quotes.currency_id), ''))",
+        'factory_pos' => "concat(code, ifnull(concat(' - ', (select code from users where users.id = factory_pos.factory_id)), ''))",
     ],
 
     /*
@@ -194,6 +217,7 @@ return [
         'bom_items' => ['product_id' => ['item_type' => ['fabric', 'trim', 'accessory', 'packing']]],
         'trims_approvals' => ['product_id' => ['item_type' => ['trim', 'accessory', 'packing']]],
         'styles' => ['product_id' => ['item_type' => ['finished']]],
+        'material_bookings' => ['product_id' => ['item_type' => ['fabric', 'trim', 'accessory', 'packing']]],
     ],
 
     /*
@@ -205,6 +229,8 @@ return [
         'cost_sheets' => ['style_id' => ['buyer_id' => 'buyer_id']],
         // A delivery line must be a line of the same order.
         'order_deliveries' => ['order_detail_id' => ['order_id' => 'order_id']],
+        // The chosen quote must be one of this RFQ's quotes.
+        'comparative_statements' => ['selected_quote_id' => ['rfq_id' => 'rfq_id']],
     ],
 
     /*
@@ -222,6 +248,16 @@ return [
         'order_deliveries' => ['delivery_no', 'order_detail_id', 'ex_factory_on', 'etd', 'qty', 'ship_mode', 'destination_port_id'],
         'ta_tasks' => ['order_id', 'name', 'planned_on', 'actual_on', 'responsible_id', 'delay_reason_id'],
         'commission_shares' => ['party_type', 'party_id', 'basis', 'rate', 'amount', 'currency_id', 'base_amount'],
+        'rfqs' => ['code', 'style_id', 'order_id', 'qty', 'due_on'],
+        'rfq_quotes' => ['factory_id', 'price', 'currency_id', 'base_amount', 'lead_days', 'valid_until'],
+        'comparative_statements' => ['rfq_id', 'selected_quote_id', 'approved_at'],
+        'nominations' => ['order_detail_id', 'factory_id', 'qty', 'factory_price', 'currency_id', 'base_amount'],
+        'factory_pos' => ['code', 'order_id', 'factory_id', 'business_model', 'po_date', 'ship_on', 'total', 'currency_id', 'stage'],
+        'factory_po_lines' => ['order_detail_id', 'qty', 'price', 'amount'],
+        'material_bookings' => ['code', 'order_id', 'supplier_id', 'product_id', 'qty', 'uom_id', 'price', 'currency_id', 'eta'],
+        'production_updates' => ['report_on', 'order_id', 'factory_id', 'stage', 'color_id', 'qty', 'defect_qty'],
+        'factory_evaluations' => ['factory_id', 'evaluated_on', 'type', 'score', 'grade', 'capacity_pcs_month', 'lines', 'valid_until'],
+        'compliance_audits' => ['factory_id', 'audit_type', 'auditor', 'audited_on', 'result', 'valid_until'],
     ],
 
     /*
@@ -233,12 +269,52 @@ return [
         'trims_approvals' => [['style_id', 'product_id', 'submitted_on']],
         'order_deliveries' => [['order_id', 'delivery_no']],
         'ta_template_tasks' => [['ta_template_id', 'name']],
+        'comparative_statements' => [['rfq_id']],
+        'factory_po_lines' => [['factory_po_id', 'order_detail_id']],
+        'nominations' => [['order_detail_id', 'factory_id']],
     ],
 
     /*
     | Rules a column type cannot say: table => [column => [rule ...]]. "php:" writes the rule as code.
     */
     'extra_rules' => [
+        // Sourcing (design 7.6): a factory PO only on a confirmed order, never more than the line plus
+        // tolerance, fixed once issued; production only from a factory holding an issued PO.
+        'rfqs' => [
+            'order_id' => ["php:Rule::exists('order_details', 'order_id')->whereNull('deleted_at')->where('style_id', \$this->input('style_id'))", 'php:new \\App\\Rules\\OrderOpen'],
+        ],
+        'rfq_quotes' => [
+            'rfq_id' => ['php:new \\App\\Rules\\RfqOpen'],
+        ],
+        'comparative_statements' => [
+            'rfq_id' => ['php:new \\App\\Rules\\RfqOpen'],
+            'selected_quote_id' => ['php:new \\App\\Rules\\QuoteStillValid'],
+            'reason' => ['min:10'],
+        ],
+        'nominations' => [
+            'order_detail_id' => ['php:new \\App\\Rules\\OrderReadyForSourcing(true)'],
+            'qty' => ["php:new \\App\\Rules\\NominationQty(\$this->input('order_detail_id'), \$this->route('nomination')?->id ?? \$this->route('nomination'))"],
+        ],
+        'factory_pos' => [
+            'order_id' => ['php:new \\App\\Rules\\OrderReadyForSourcing', "php:new \\App\\Rules\\FactoryPoDraft(\$this->route('factorypo')?->id ?? \$this->route('factorypo'))", "php:\\App\\Support\\Sourcing::keepOrderRule(\$this->route('factorypo'))"],
+        ],
+        'factory_po_lines' => [
+            'factory_po_id' => ['php:new \\App\\Rules\\FactoryPoDraft'],
+            'order_detail_id' => ["php:Rule::exists('order_details', 'id')->whereNull('deleted_at')->where('order_id', \\App\\Models\\Sourcing\\FactoryPo::find(\$this->input('factory_po_id'))?->order_id)"],
+            'qty' => ["php:new \\App\\Rules\\PoLineQty(\$this->input('order_detail_id'), \$this->route('factorypoline')?->id ?? \$this->route('factorypoline'))"],
+        ],
+        'material_bookings' => [
+            'order_id' => ['php:new \\App\\Rules\\OrderReadyForSourcing', 'php:new \\App\\Rules\\DirectExportOrder'],
+        ],
+        'production_updates' => [
+            'order_id' => ['php:new \\App\\Rules\\OrderReadyForSourcing'],
+            'factory_id' => ["php:new \\App\\Rules\\FactoryHasPo(\$this->input('order_id'))"],
+            'report_on' => ['before_or_equal:today'],
+            'defect_qty' => ['lte:qty'],
+            'qty' => ["php:new \\App\\Rules\\ProductionWithinOrder(\$this->input('order_id'), \$this->input('stage'), \$this->route('productionupdate')?->id ?? \$this->route('productionupdate'))"],
+        ],
+        'factory_evaluations' => ['evaluated_on' => ['before_or_equal:today']],
+        'compliance_audits' => ['audited_on' => ['before_or_equal:today']],
         // Merchandising: quantities stay inside the order line, a late task says why, shares stay inside the commission.
         'order_deliveries' => [
             'order_id' => ['php:new \\App\\Rules\\OrderOpen'],
@@ -290,6 +366,16 @@ return [
         'ta_template_tasks' => ['base' => 'Counted From', 'offset_days' => 'Days (+ after, - before)'],
         'ta_templates' => ['lead_days' => 'Lead Time (days)'],
         'commission_shares' => ['party_id' => 'Paid To', 'party_type' => 'Paid To (type)', 'amount' => 'Share Amount', 'base_amount' => 'In BDT'],
+        'rfqs' => ['code' => 'RFQ No.', 'qty' => 'Qty', 'due_on' => 'Quotes Due On'],
+        'rfq_quotes' => ['price' => 'Price / pc', 'base_amount' => 'Price in BDT', 'lead_days' => 'Lead Time (days)', 'valid_until' => 'Valid Until'],
+        'comparative_statements' => ['rfq_id' => 'RFQ', 'selected_quote_id' => 'Chosen Quote', 'reason' => 'Why this factory', 'approved_at' => 'Approved On'],
+        'nominations' => ['order_detail_id' => 'Order Line', 'factory_id' => 'Nominated Factory', 'factory_price' => 'Factory Price / pc', 'base_amount' => 'Value in BDT'],
+        'factory_pos' => ['code' => 'PO No.', 'po_date' => 'PO Date', 'ship_on' => 'Ex-Factory By', 'total' => 'PO Value', 'base_total' => 'In BDT', 'business_model' => 'Model'],
+        'factory_po_lines' => ['order_detail_id' => 'Order Line', 'price' => 'Price / pc'],
+        'material_bookings' => ['code' => 'Booking No.', 'supplier_id' => 'Supplier', 'product_id' => 'Material', 'uom_id' => 'Unit', 'eta' => 'ETA', 'base_amount' => 'Value in BDT'],
+        'production_updates' => ['report_on' => 'Report Date', 'qty' => 'Qty (pcs)', 'defect_qty' => 'Defects (pcs)', 'color_id' => 'Colour'],
+        'factory_evaluations' => ['score' => 'Score (out of 100)', 'capacity_pcs_month' => 'Capacity (pcs / month)', 'lines' => 'Sewing Lines', 'type' => 'Evaluation Type'],
+        'compliance_audits' => ['audit_type' => 'Audit', 'auditor' => 'Audit Firm'],
     ],
 
     /*
@@ -301,6 +387,14 @@ return [
         'cost_sheets' => ['currency_id' => '{var}->currency?->code'],
         'commission_agreements' => ['currency_id' => '{var}->currency?->code'],
         'commission_shares' => ['party_id' => '{var}->party_label', 'currency_id' => '{var}->currency?->code'],
+        'rfqs' => ['order_id' => '{var}->order?->oid'],
+        'rfq_quotes' => ['currency_id' => '{var}->currency?->code'],
+        'comparative_statements' => ['selected_quote_id' => '{var}->choice_label', 'approved_at' => "({var}->approved_at ? \\Carbon\\Carbon::parse({var}->approved_at)->format('d M Y') : __('Waiting for approval'))"],
+        'nominations' => ['currency_id' => '{var}->currency?->code', 'order_detail_id' => '\\App\\Support\\Sourcing::lineLabel({var}->order_detail_id)'],
+        'factory_po_lines' => ['order_detail_id' => '\\App\\Support\\Sourcing::lineLabel({var}->order_detail_id, false)'],
+        'production_updates' => ['order_id' => '{var}->order?->oid'],
+        'factory_pos' => ['order_id' => '{var}->order?->oid', 'currency_id' => '{var}->currency?->code', 'stage' => '{var}->stage_label', 'business_model' => "__(\\App\\Support\\OrderMerch::MODELS[{var}->business_model] ?? '')"],
+        'material_bookings' => ['order_id' => '{var}->order?->oid', 'currency_id' => '{var}->currency?->code'],
     ],
 
     /*
@@ -311,6 +405,8 @@ return [
         'commission_shares' => ['party_id' => 'admin.merchandising.fields.share-party'],
         'order_deliveries' => ['order_detail_id' => 'admin.merchandising.fields.order-line'],
         'order_size_breakdowns' => ['order_detail_id' => 'admin.merchandising.fields.order-line'],
+        'factory_po_lines' => ['order_detail_id' => 'admin.sourcing.fields.po-line'],
+        'comparative_statements' => ['selected_quote_id' => 'admin.sourcing.fields.rfq-quote'],
     ],
 
     /*
@@ -318,6 +414,9 @@ return [
     */
     'show_partials' => [
         'cost_sheets' => ['admin.costing.partials.cost-sheet-summary'],
+        'rfqs' => ['admin.sourcing.partials.rfq-compare'],
+        'comparative_statements' => ['admin.sourcing.partials.statement-approval'],
+        'factory_pos' => ['admin.sourcing.partials.po-summary'],
     ],
 
     /*
@@ -335,6 +434,14 @@ return [
         'tech_packs' => ['version' => 1], 'boms' => ['version' => 1], 'lab_dips' => ['submit_no' => 1],
         'size_set_items' => ['sort' => 1], 'samples' => ['qty' => 1], 'bom_items' => ['consumption' => 0.001],
         'styles' => ['gsm' => 1],
+        'rfqs' => ['qty' => 1],
+        'rfq_quotes' => ['price' => 0.0001, 'exchange_rate' => 0.000001, 'lead_days' => 1],
+        'nominations' => ['qty' => 1, 'factory_price' => 0.0001, 'exchange_rate' => 0.000001],
+        'factory_pos' => ['exchange_rate' => 0.000001],
+        'factory_po_lines' => ['qty' => 1, 'price' => 0.0001],
+        'material_bookings' => ['qty' => 0.001, 'price' => 0.0001, 'exchange_rate' => 0.000001],
+        'production_updates' => ['qty' => 1],
+        'factory_evaluations' => ['capacity_pcs_month' => 1, 'lines' => 1],
     ],
     'max_values' => [
         'commission_rules' => ['priority' => 99],
@@ -342,6 +449,8 @@ return [
         'ta_templates' => ['lead_days' => 365],
         'ta_template_tasks' => ['offset_days' => 365, 'sort' => 999],
         'bom_items' => ['wastage_pct' => 100], 'styles' => ['gsm' => 2000], 'lab_dips' => ['submit_no' => 99],
+        'rfq_quotes' => ['lead_days' => 365],
+        'factory_evaluations' => ['score' => 100, 'lines' => 999],
     ],
 
     /*
@@ -368,6 +477,11 @@ return [
         'cost_sheets' => ['App\Traits\FillsCommissionFromAgreement'],
         'commission_rules' => ['App\Traits\DescribesCommissionScope'],
         'commission_shares' => ['App\Traits\ComputesCommissionShare'],
+        'rfqs' => ['App\Traits\SourcingApproval'],
+        'rfq_quotes' => ['App\Traits\SourcingApproval'],
+        'comparative_statements' => ['App\Traits\SourcingApproval'],
+        'factory_pos' => ['App\Traits\FactoryPoWorkflow'],
+        'factory_po_lines' => ['App\Traits\FactoryPoLineTotals'],
     ],
 
     /*
@@ -382,6 +496,8 @@ return [
         'inquiries' => ['inquiry_items' => 'inquiry_id'],
         'commission_agreements' => ['commission_rules' => 'commission_agreement_id'],
         'ta_templates' => ['ta_template_tasks' => 'ta_template_id'],
+        'rfqs' => ['rfq_quotes' => 'rfq_id', 'comparative_statements' => 'rfq_id'],
+        'factory_pos' => ['factory_po_lines' => 'factory_po_id'],
         'styles' => [
             'style_colors' => 'style_id', 'tech_packs' => 'style_id', 'boms' => 'style_id',
             'samples' => 'style_id', 'lab_dips' => 'style_id', 'trims_approvals' => 'style_id',
@@ -403,6 +519,9 @@ return [
         ['valid_from', 'valid_to'],
         ['received_on', 'due_on'],
         ['ex_factory_on', 'etd'],
+        ['po_date', 'ship_on'],
+        ['evaluated_on', 'valid_until'],
+        ['audited_on', 'valid_until'],
     ],
 
     /*
@@ -410,6 +529,19 @@ return [
     | The form shows a dropdown and the request accepts only these values.
     */
     'column_options' => [
+        // Sourcing & production.
+        'factory_evaluations' => [
+            'type' => ['initial' => 'Initial (new factory)', 'periodic' => 'Periodic review', 'capacity' => 'Capacity check', 'technical' => 'Technical audit'],
+            'grade' => ['A' => 'A - preferred', 'B' => 'B - approved', 'C' => 'C - approved with conditions', 'D' => 'D - not approved'],
+        ],
+        'compliance_audits' => [
+            'audit_type' => [
+                'bsci' => 'amfori BSCI', 'smeta' => 'Sedex SMETA', 'wrap' => 'WRAP', 'rsc' => 'RSC building safety', 'fire' => 'Fire safety',
+                'buyer_coc' => 'Buyer code of conduct', 'chemical' => 'Chemical (ZDHC)', 'other' => 'Other',
+            ],
+            'result' => ['pass' => 'Pass', 'conditional' => 'Pass with corrective actions', 'fail' => 'Fail'],
+        ],
+        'production_updates' => ['stage' => ['cutting' => 'Cutting', 'sewing' => 'Sewing', 'finishing' => 'Finishing', 'packing' => 'Packing']],
         // Merchandising & order.
         'order_deliveries' => ['ship_mode' => ['sea' => 'Sea', 'air' => 'Air', 'sea_air' => 'Sea-air', 'road' => 'Road', 'courier' => 'Courier']],
         'ta_templates' => ['business_model' => ['agency' => 'Buying house commission', 'direct' => 'Direct export', 'both' => 'Both']],

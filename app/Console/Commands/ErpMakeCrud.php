@@ -511,6 +511,7 @@ class ErpMakeCrud extends GeneratorCommand
                 . "            'route' => '{$route}',\n"
                 . "            'rows' => \$related['{$child}'] ?? collect(),\n"
                 . "            'addQuery' => ['{$fk}' => {$var}->id],\n"
+                . "            'locked' => (bool) {$var}->children_locked,\n"
                 . "            'columns' => [\n" . implode("\n", $cols) . "\n            ],\n"
                 . '        ])';
         }
@@ -529,8 +530,26 @@ class ErpMakeCrud extends GeneratorCommand
             return $columns;
         }
         $byName = collect($columns)->keyBy('name');
+        // A column the system fills (a PO's step, its total) is off the form but may still be
+        // worth a list column, when list_columns names it.
+        $all = $table === $this->table ? $this->meta : $this->allMetaFor($table);
 
-        return collect($wanted)->filter(fn ($c) => $byName->has($c))->map(fn ($c) => $byName[$c])->values()->all();
+        return collect($wanted)
+            ->map(fn ($c) => $byName[$c] ?? (isset($all[$c]) && ! in_array($c, $this->unwantedColumns) ? $all[$c] : null))
+            ->filter()->values()->all();
+    }
+
+    /** Every column of a table, form or not, described as for the current table. */
+    protected function allMetaFor(string $table): array
+    {
+        $saved = [$this->table, $this->meta, $this->foreignKeys, $this->uniqueIndexes];
+        $this->table = $table;
+        $this->meta = $this->foreignKeys = $this->uniqueIndexes = [];
+        $this->readTable();
+        $meta = $this->meta;
+        [$this->table, $this->meta, $this->foreignKeys, $this->uniqueIndexes] = $saved;
+
+        return $meta;
     }
 
     protected function varSingularName(): string

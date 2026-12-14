@@ -3,11 +3,13 @@
     with Add / View / Edit / Delete that come back to this page afterwards.
     Expects: title, route (resource name), rows, columns [label => fn ($row) => value],
     addQuery (fields to preselect on the add form), optional icon, optional rowActions (fn ($row) => html
-    built by our own code, never from user input) for extra buttons such as Verify.
+    built by our own code, never from user input) for extra buttons such as Verify,
+    optional locked (true: the parent is fixed, e.g. an issued factory PO, so no Add / Edit / Delete).
 --}}
 @php
     $here = '/' . ltrim(request()->path(), '/');
     $back = ['return_to' => $here];
+    $locked = (bool) ($locked ?? false);
 @endphp
 <div class="card mt-3">
     <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
@@ -15,7 +17,7 @@
             <span class="erp-icon erp-icon-sm"><i class="{{ $icon ?? 'bi bi-collection' }}"></i></span>
             <h6 class="erp-title mb-0">@lang($title) <span class="badge bg-light text-dark ms-1">{{ $rows->count() }}</span></h6>
         </div>
-        @if (Route::has("admin.$route.create") && adminCan("admin.$route.create"))
+        @if (! $locked && Route::has("admin.$route.create") && adminCan("admin.$route.create"))
             <a href="{{ route("admin.$route.create", array_merge($addQuery ?? [], $back)) }}" class="btn btn-primary btn-sm">
                 <i class="bi bi-plus-lg"></i> @lang('Add')
             </a>
@@ -55,10 +57,10 @@
                                     @if (Route::has("admin.$route.show") && adminCan("admin.$route.show"))
                                         <a href="{{ route("admin.$route.show", $row->id) }}" class="btn btn-sm btn-outline-secondary" title="@lang('View')"><i class="bi bi-eye"></i></a>
                                     @endif
-                                    @if (Route::has("admin.$route.edit") && adminCan("admin.$route.edit"))
+                                    @if (! $locked && Route::has("admin.$route.edit") && adminCan("admin.$route.edit"))
                                         <a href="{{ route("admin.$route.edit", array_merge([$row->id], $back)) }}" class="btn btn-sm btn-outline-primary" title="@lang('Edit')"><i class="bi bi-pencil"></i></a>
                                     @endif
-                                    @if (Route::has("admin.$route.destroy") && adminCan("admin.$route.destroy"))
+                                    @if (! $locked && Route::has("admin.$route.destroy") && adminCan("admin.$route.destroy"))
                                         <a href="javascript:;" class="btn btn-sm btn-outline-danger" title="@lang('Delete')"
                                            onclick="return confirmDelete('{{ route("admin.$route.destroy", array_merge([$row->id], $back)) }}')"><i class="bi bi-trash"></i></a>
                                     @endif
