@@ -37,6 +37,15 @@
             </div>
         @endif
 
+        @if (!$order->exists && ($copyId = old('copy_from', $copyFrom?->id)))
+            <input type="hidden" name="copy_from" value="{{ $copyId }}">
+            <div class="alert alert-info">
+                @lang('Copy of order')
+                <a href="{{ route('admin.ordermerch.show', $copyId) }}" target="_blank" rel="noopener" class="alert-link">{{ \App\Models\Order\Order::whereKey($copyId)->value('oid') }}</a>.
+                @lang('Change the quantities and dates, add the new PO number, then save. Style, colour, factory, currency, ports and commission come along; payments, size grid and deliveries start fresh.')
+            </div>
+        @endif
+
         <div class="card">
             <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
                 <div class="d-flex align-items-center gap-3"><span class="erp-icon"><i class="bi bi-grid"></i></span><div><h5 class="erp-title">{{ $order->exists ? __('Edit Sales Order') . ' ' . $order->oid : __('Add New Order') }}</h5></div></div>

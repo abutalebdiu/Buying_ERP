@@ -117,6 +117,17 @@ class OrderController extends Controller
 
     public function create(Request $request)
     {
+        // Copy: a new order starting from an earlier one (same buyer, lines, prices, terms); nothing is saved
+        // until the form is sent, so payments, dates and the PO number are never carried over.
+        if ($request->filled('copy_from')) {
+            $source = Order::with('orderdetail.product')->find((int) $request->input('copy_from'));
+            if (! $source) {
+                return to_route('admin.order.index')->withNotify([['error', __('That order was not found.')]]);
+            }
+
+            return $this->form($this->fromOrder($source), $source);
+        }
+
         if (!$request->quotation_id) {
             return $this->form(new Order());
         }
@@ -130,6 +141,44 @@ class OrderController extends Controller
         }
 
         return $this->form($this->fromQuotation($quotation));
+    }
+
+    /** An unsaved order carrying an earlier order's buyer, lines and terms, for the form to start from. */
+    private function fromOrder(Order $source): Order
+    {
+        $order = new Order($source->only(
+            'customer_id', 'note', 'reference_id', 'discount_type', 'discount', 'ait_type', 'ait', 'vat_type', 'vat', 'terms', 'challan_terms'
+        ));
+
+        return $order->setRelation('orderdetail', $source->orderdetail->map(function ($line) {
+            $item = new \App\Models\Order\OrderDetail([
+                'product_id'     => $line->product_id,
+                'price'          => $line->price,
+                'qty'            => $line->qty,
+                'remarks'        => $line->remarks,
+                'purchase_price' => (float) $line->product?->purchase_price,
+            ]);
+
+            return $item->setRelation('product', $line->product);
+        }));
+    }
+
+    /**
+     * After a copied order is saved: the merchandising details of the earlier order (business model, currency,
+     * terms of sale, ports, tolerance, commission; per line style, colour, unit, factory and prices) come along,
+     * so only quantities and dates need changing. Status, dates, size grids and deliveries start fresh.
+     */
+    private function copyMerch(Order $order, Order $source): void
+    {
+        $order->forceFill($source->only(array_merge(\App\Support\OrderMerch::HEADER_FIELDS, ['branch_id', 'cost_center_id'])))->save();
+        $lines = $source->orderdetail()->get()->keyBy('product_id');
+        foreach ($order->orderdetail()->get() as $line) {
+            if ($from = $lines[$line->product_id] ?? null) {
+                $fields = array_diff(\App\Support\OrderMerch::LINE_FIELDS, ['ship_on']);
+                $line->forceFill($from->only(array_merge($fields, ['buyer_price'])))->save();
+            }
+        }
+        \App\Lib\Audit::record('copied', $order, null, ['copied_from' => $source->oid ?: $source->id]);
     }
 
     /** An unsaved order carrying the quotation's contents, for the form to start from. */
@@ -158,10 +207,11 @@ class OrderController extends Controller
         }));
     }
 
-    private function form(Order $order)
+    private function form(Order $order, ?Order $copyFrom = null)
     {
         return view('admin.orders.orders.form', [
             'order'      => $order,
+            'copyFrom'   => $copyFrom,
             'references' => Employee::orderBy('name')->get(['id', 'name']),
         ]);
     }
@@ -202,6 +252,10 @@ class OrderController extends Controller
 
             $order->oid = 'TTL-' . $customer->short_company_name . '-' . date('Y') . '-' . $order->id;
             $order->save();
+
+            if ($request->filled('copy_from') && ($source = Order::find((int) $request->input('copy_from')))) {
+                $this->copyMerch($order, $source);
+            }
 
             return $order;
         });

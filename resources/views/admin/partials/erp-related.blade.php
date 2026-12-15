@@ -5,7 +5,8 @@
     addQuery (fields to preselect on the add form), optional icon, optional rowActions (fn ($row) => html
     built by our own code, never from user input) for extra buttons such as Verify,
     optional locked (true: the parent is fixed, e.g. an issued factory PO, so no Add / Edit / Delete),
-    optional addable (false: no Add, while saved rows keep Edit / Delete).
+    optional addable (false: no Add, while saved rows keep Edit / Delete),
+    optional addMany [route name, params] for an "Add Several" form that takes many rows at once.
 --}}
 @php
     $here = '/' . ltrim(request()->path(), '/');
@@ -19,11 +20,18 @@
             <span class="erp-icon erp-icon-sm"><i class="{{ $icon ?? 'bi bi-collection' }}"></i></span>
             <h6 class="erp-title mb-0">@lang($title) <span class="badge bg-light text-dark ms-1">{{ $rows->count() }}</span></h6>
         </div>
+        <div class="d-flex gap-2">
+        @if (! $locked && $addable && ! empty($addMany) && Route::has($addMany[0]) && adminCan($addMany[0]))
+            <a href="{{ route($addMany[0], $addMany[1] ?? []) }}" class="btn btn-outline-primary btn-sm">
+                <i class="bi bi-list-ol"></i> @lang('Add Several')
+            </a>
+        @endif
         @if (! $locked && $addable && Route::has("admin.$route.create") && adminCan("admin.$route.create"))
             <a href="{{ route("admin.$route.create", array_merge($addQuery ?? [], $back)) }}" class="btn btn-primary btn-sm">
                 <i class="bi bi-plus-lg"></i> @lang('Add')
             </a>
         @endif
+        </div>
     </div>
     <div class="card-body p-0">
         @if ($rows->isEmpty())

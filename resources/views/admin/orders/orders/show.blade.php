@@ -39,6 +39,11 @@
                         <i class="bi bi-kanban"></i> @lang('Merchandising')
                     </a>
                 @endif
+                @if (adminCan('admin.order.create'))
+                    <a href="{{ route('admin.order.create', ['copy_from' => $order->id]) }}" class="btn btn-outline-secondary" title="@lang('A new order starting from this one')">
+                        <i class="bi bi-copy"></i> @lang('Copy')
+                    </a>
+                @endif
                 <a href="{{ route('admin.order.invoice.print', $order->id) }}" target="_blank" class="btn btn-outline-primary">
                     <i class="bi bi-printer"></i> @lang('Invoice')
                 </a>

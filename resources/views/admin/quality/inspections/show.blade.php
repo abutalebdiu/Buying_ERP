@@ -87,6 +87,7 @@
             'title' => 'Inspection Defects',
             'route' => 'inspectiondefect',
             'rows' => $related['inspection_defects'] ?? collect(),
+            'addMany' => ['admin.inspection.adddefects', $inspection->id],
             'addQuery' => ['inspection_id' => $inspection->id],
             'locked' => (bool) (method_exists($inspection, 'childLocked') ? $inspection->childLocked('inspection_defects') : $inspection->children_locked),
             'columns' => [

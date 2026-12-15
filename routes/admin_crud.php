@@ -63,6 +63,11 @@ Route::resource('inquiryitem', \App\Http\Controllers\Admin\Costing\InquiryItemCo
 Route::resource('inquiry', \App\Http\Controllers\Admin\Costing\InquiryController::class);
 Route::resource('costsheetitem', \App\Http\Controllers\Admin\Costing\CostSheetItemController::class);
 Route::resource('costsheet', \App\Http\Controllers\Admin\Costing\CostSheetController::class);
+Route::get('costsheet/{costsheet}/lines/add', [\App\Http\Controllers\Admin\LineEntryController::class, 'costLines'])->name('costsheet.addlines');
+Route::post('costsheet/{costsheet}/lines/add', [\App\Http\Controllers\Admin\LineEntryController::class, 'saveCostLines'])->name('costsheet.savelines');
+Route::get('inspection/{inspection}/defects/add', [\App\Http\Controllers\Admin\LineEntryController::class, 'defects'])->whereNumber('inspection')->name('inspection.adddefects');
+Route::post('inspection/{inspection}/defects/add', [\App\Http\Controllers\Admin\LineEntryController::class, 'saveDefects'])->whereNumber('inspection')->name('inspection.savedefects');
+Route::post('costsheet/{costsheet}/copy', [\App\Http\Controllers\Admin\Costing\CostSheetController::class, 'copy'])->name('costsheet.copy');
 Route::post('costsheet/{costsheet}/revise', [\App\Http\Controllers\Admin\Costing\CostSheetRevisionController::class, 'store'])->name('costsheet.revise');
 Route::get('costsheet/revision/{revision}', [\App\Http\Controllers\Admin\Costing\CostSheetRevisionController::class, 'show'])->name('costsheetrevision.show');
 Route::resource('tatemplatetask', \App\Http\Controllers\Admin\Merchandising\TaTemplateTaskController::class);

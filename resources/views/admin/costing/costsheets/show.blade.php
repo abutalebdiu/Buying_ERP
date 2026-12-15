@@ -15,6 +15,12 @@
                 </div>
                 <div class="d-flex gap-2">
                     <a href="{{ route('admin.costsheet.index') }}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-list-ul"></i> @lang('Cost Sheets')</a>
+                    @if (adminCan('admin.costsheet.copy'))
+                        <form method="POST" action="{{ route('admin.costsheet.copy', $costsheet->id) }}" class="d-inline" onsubmit="return confirm('{{ __('Make a new cost sheet copied from this one?') }}')">
+                            @csrf
+                            <button class="btn btn-outline-secondary btn-sm"><i class="bi bi-copy"></i> @lang('Copy')</button>
+                        </form>
+                    @endif
                     @if (adminCan('admin.costsheet.edit'))
                         <a href="{{ route('admin.costsheet.edit', $costsheet->id) }}" class="btn btn-primary btn-sm"><i class="bi bi-pencil"></i> @lang('Edit')</a>
                     @endif
@@ -95,6 +101,7 @@
             'title' => 'Cost Sheet Items',
             'route' => 'costsheetitem',
             'rows' => $related['cost_sheet_items'] ?? collect(),
+            'addMany' => ['admin.costsheet.addlines', $costsheet->id],
             'addQuery' => ['cost_sheet_id' => $costsheet->id],
             'columns' => [
                 'Cost Head' => fn ($r) => collect([optional($r->costHead)->code, optional($r->costHead)->name])->filter()->implode(' - '),

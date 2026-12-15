@@ -99,6 +99,42 @@ class CostSheetController extends Controller
         return $this->backTo('admin.costsheet.index')->withNotify($notify);
     }
 
+    /**
+     * Copy: a new cost sheet with the same build-up and lines, as revision 0, then its edit form opens so the
+     * style, quantity or prices can be changed. Revisions and the history of the old sheet stay with the old sheet.
+     */
+    public function copy(CostSheet $costsheet)
+    {
+        $code = $this->freeCode($costsheet->code);
+        $copy = DB::transaction(function () use ($costsheet, $code) {
+            $copy = $costsheet->replicate(['entry_id', 'edit_id', 'deleted_id', 'created_at', 'updated_at', 'deleted_at']);
+            $copy->fill(['code' => $code, 'revision' => 0, 'status' => 'Active', 'entry_id' => auth('admin')->id()])->save();
+            foreach (\App\Models\Costing\CostSheetItem::where('cost_sheet_id', $costsheet->id)->orderBy('id')->get() as $item) {
+                $line = $item->replicate(['created_at', 'updated_at']);
+                $line->cost_sheet_id = $copy->id;
+                $line->save();
+            }
+            \App\Lib\Audit::record('copied', $copy, null, ['copied_from' => $costsheet->code]);
+
+            return $copy;
+        });
+
+        return to_route('admin.costsheet.edit', $copy->id)
+            ->withNotify([['success', __('Copied as :c with its cost lines. Change the style, quantity or prices and save.', ['c' => $code])]]);
+    }
+
+    /** "CS-27-001" becomes "CS-27-001-C1", or -C2 when that is taken; kept within the 30 characters of the column. */
+    private function freeCode(string $code): string
+    {
+        $base = preg_replace('/-C\d+$/', '', $code);
+        for ($n = 1; ; $n++) {
+            $try = mb_substr($base, 0, 30 - strlen('-C' . $n)) . '-C' . $n;
+            if (! CostSheet::withTrashed()->where('code', $try)->exists()) {
+                return $try;
+            }
+        }
+    }
+
     public function destroy(CostSheet $costsheet)
     {
         try {

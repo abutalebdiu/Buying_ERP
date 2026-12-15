@@ -38,6 +38,9 @@
                 </div>
                 <div class="d-flex flex-wrap gap-2">
                     <a href="{{ route('admin.order.show', $order->id) }}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-receipt"></i> @lang('Order & Bill')</a>
+                    @if (adminCan('admin.order.create'))
+                        <a href="{{ route('admin.order.create', ['copy_from' => $order->id]) }}" class="btn btn-outline-secondary btn-sm" title="@lang('A new order starting from this one')"><i class="bi bi-copy"></i> @lang('Copy Order')</a>
+                    @endif
                     @if ($open && adminCan('admin.ordermerch.edit'))
                         <a href="{{ route('admin.ordermerch.edit', $order->id) }}" class="btn btn-primary btn-sm"><i class="bi bi-pencil"></i> @lang('Edit Terms')</a>
                     @endif
