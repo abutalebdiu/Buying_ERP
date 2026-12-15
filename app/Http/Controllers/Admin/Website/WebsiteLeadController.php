@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers\Admin\Website;
 
-use App\Exports\WebsiteLeadExport;
 use App\Http\Controllers\Controller;
 use App\Lib\LeadNotifier;
 use App\Models\Costing\Inquiry;
@@ -17,7 +16,6 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
-use Maatwebsite\Excel\Facades\Excel;
 
 class WebsiteLeadController extends Controller
 {
@@ -61,10 +59,6 @@ class WebsiteLeadController extends Controller
             'Status'  => 'status',
             'Note'    => 'note',
         ];
-
-        if ($request->has('excel')) {
-            return Excel::download(new WebsiteLeadExport($query->take(static::$exportCap)->get(), $columns), 'website_leads.xlsx');
-        }
 
         if ($file = $this->exportResponse($request, $query, $columns, 'Website Leads')) {
             return $file;

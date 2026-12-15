@@ -13,7 +13,6 @@ use App\Models\Order\Order;
 use Illuminate\Http\Request;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Support\Facades\DB;
-use App\Exports\OrderPaymentExport;
 use App\Http\Controllers\Controller;
 use App\Models\Account\OrderPayment;
 use Maatwebsite\Excel\Facades\Excel;

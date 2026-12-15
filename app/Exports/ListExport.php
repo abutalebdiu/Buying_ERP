@@ -6,6 +6,7 @@ use App\Lib\ListColumns;
 use Maatwebsite\Excel\Concerns\FromArray;
 use Maatwebsite\Excel\Concerns\ShouldAutoSize;
 use Maatwebsite\Excel\Concerns\WithHeadings;
+use Maatwebsite\Excel\Concerns\WithStrictNullComparison;
 use Maatwebsite\Excel\Concerns\WithStyles;
 use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
 
@@ -14,9 +15,10 @@ use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
  * (App\Lib\ListColumns, App\Traits\AjaxTable::exportResponse()).
  *
  * Amounts shown with thousands commas ("1,250.00") are written as numbers, so
- * the sheet can be added up; everything else stays as text.
+ * the sheet can be added up; everything else stays as text. A zero stays a
+ * zero (strict null comparison), rather than an empty cell.
  */
-class ListExport implements FromArray, WithHeadings, ShouldAutoSize, WithStyles
+class ListExport implements FromArray, WithHeadings, ShouldAutoSize, WithStyles, WithStrictNullComparison
 {
     public function __construct(protected $records, protected array $columns, protected array $footer = [])
     {

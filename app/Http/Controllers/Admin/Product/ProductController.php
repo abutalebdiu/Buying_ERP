@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers\Admin\Product;
 
-use App\Exports\ProductExport;
 use Illuminate\Http\Request;
 use App\Imports\ProductImport;
 use App\Models\Product\Product;
