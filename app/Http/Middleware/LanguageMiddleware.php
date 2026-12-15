@@ -14,6 +14,13 @@ class LanguageMiddleware
 
     public function handle($request, Closure $next)
     {
+        // Admin screens follow the signed-in user's own choice (English unless they picked
+        // বাংলা in the top bar), so the website's language switch never changes them.
+        if ($request->is('admin', 'admin/*') && $request->hasSession() && auth('admin')->check()) {
+            $own = auth('admin')->user()->locale;
+            app()->setLocale(in_array($own, ['en', 'bn'], true) ? $own : 'en');
+            return $next($request);
+        }
         session()->put('lang', $this->getCode());
         app()->setLocale(session('lang', $this->getCode()));
         return $next($request);

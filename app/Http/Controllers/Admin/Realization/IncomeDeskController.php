@@ -113,6 +113,8 @@ class IncomeDeskController extends Controller
 
     public function settings(Request $request)
     {
+        // A form opened before the export-money limit was added has no such field: keep the saved limit.
+        $request->mergeIfMissing(['commission_max_from_proceeds_pct' => Income::setting('commission.max_from_proceeds_pct', 5)]);
         $fields = collect(self::SETTINGS)->mapWithKeys(fn ($v, $k) => [str_replace('.', '_', $k) => $v]);
         $data = $request->validate($fields->map(fn ($v) => $v[1])->all(), [], $fields->map(fn ($v) => __($v[0]))->all());
         $changed = [];

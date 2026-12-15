@@ -94,6 +94,15 @@ class AdminController extends Controller
         return view('admin.password', compact('admin'));
     }
 
+    /** Screen language for the signed-in user only: en (English) or bn (Bangla). */
+    public function language(Request $request)
+    {
+        $request->validate(['lang' => 'required|in:en,bn']);
+        $admin = auth('admin')->user();
+        $admin->forceFill(['locale' => $request->lang === 'en' ? null : $request->lang])->save();
+        return back();
+    }
+
     public function passwordUpdate(Request $request)
     {
         $this->validate($request, [

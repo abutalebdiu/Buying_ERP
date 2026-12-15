@@ -13,7 +13,7 @@
 @endphp
 
 <!DOCTYPE html>
-<html lang="{{ config('app.locale') }}" @if ($lang == 'ar') dir="rtl" @endif
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" @if ($lang == 'ar') dir="rtl" @endif
       data-theme="{{ \App\Lib\Theme::mode() }}" style="--brand: {{ \App\Lib\Theme::color() }}">
 
 <head>

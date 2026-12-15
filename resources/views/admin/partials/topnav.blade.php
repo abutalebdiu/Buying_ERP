@@ -40,6 +40,17 @@
                         <i class="bi bi-check2-square"></i> @lang('My Approvals')@if ($myApprovalCount) <span class="badge bg-light text-danger ms-1">{{ $myApprovalCount }}</span>@endif
                     </a>
                 </li>
+                @php $adminLang = app()->getLocale() === 'bn' ? 'bn' : 'en'; @endphp
+                <li class="me-2">
+                    <form method="POST" action="{{ route('admin.language') }}" class="d-inline">
+                        @csrf
+                        <input type="hidden" name="lang" value="{{ $adminLang === 'bn' ? 'en' : 'bn' }}">
+                        <button type="submit" class="px-3 btn btn-outline-primary btn-sm radius-30"
+                                title="{{ $adminLang === 'bn' ? 'Switch to English' : 'বাংলায় দেখুন' }}" lang="{{ $adminLang === 'bn' ? 'en' : 'bn' }}">
+                            <i class="bi bi-translate"></i> {{ $adminLang === 'bn' ? 'English' : 'বাংলা' }}
+                        </button>
+                    </form>
+                </li>
                 <li class="me-2">
                     @include('partials.theme_switcher')
                 </li>

@@ -60,6 +60,8 @@ class SecurityDeskController extends Controller
         }
         $rules['security_mfa_roles'] = ['nullable', 'array', 'max:50'];
         $rules['security_mfa_roles.*'] = ['integer', Rule::exists('roles', 'id')];
+        // A form opened before the file-size limit was added has no such field: keep the saved limit.
+        $request->mergeIfMissing(['attachments_max_mb' => DB::table('settings')->where('key', 'attachments.max_mb')->whereNull('deleted_at')->value('value') ?? '10']);
         $data = $request->validate($rules, [], $names);
 
         $values = [];

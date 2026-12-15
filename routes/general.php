@@ -53,6 +53,8 @@ Route::middleware('admin', 'adminPermission')->group(function () {
     Route::post('profile', [AdminController::class, 'profileUpdate'])->name('profile.update');
     Route::get('password', [AdminController::class, 'password'])->name('password');
     Route::post('password', [AdminController::class, 'passwordUpdate'])->name('password.update');
+    // Screen language for this user only (English / বাংলা); the public website keeps its own switch.
+    Route::post('my-language', [AdminController::class, 'language'])->name('language');
 
     // Destructive: these truncate live order / financial tables. POST-only so a browser
     // prefetch, crawler or stray link can never fire them, and CSRF applies. The methods
