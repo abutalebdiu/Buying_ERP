@@ -15,6 +15,7 @@ class Lc extends Model
     protected $guarded = ['id'];
 
     protected $casts = [
+        'ud_date' => 'date',
         'is_own' => 'boolean',
         'exchange_rate' => 'decimal:6',
         'base_amount' => 'decimal:2',

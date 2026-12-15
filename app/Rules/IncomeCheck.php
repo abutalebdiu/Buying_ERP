@@ -344,6 +344,22 @@ class IncomeCheck implements ValidationRule
         $left = Income::net($r) - Income::distributed((int) $r->id, $this->id);
         if ((float) $value > $left + 0.005) {
             $fail(__('Only :l of this money (after bank charges) is not yet shared out.', ['l' => self::m($left)]));
+            return;
+        }
+
+        // Bangladesh Bank FEPD circular 26 (30 Jul 2026): commission taken out of export
+        // money may be at most 5% of the invoice value. The limit is a setting; 0 turns it off.
+        if ($this->in('head') === 'commission') {
+            $pct = \App\Support\Commission::maxFromProceedsPct();
+            $invoice = (float) $r->invoice_value;
+            if ($pct > 0 && $invoice > 0) {
+                $taken = (float) DB::table('realization_distributions')->where('realization_id', $r->id)->where('head', 'commission')
+                    ->when($this->id, fn ($q) => $q->where('id', '<>', $this->id))->sum('amount');
+                $cap = round($invoice * $pct / 100, 2);
+                if ($taken + (float) $value > $cap + 0.005) {
+                    $fail(__('Commission taken from export money can be at most :p% of the invoice value (:c); :t is already taken. Bangladesh Bank allows no more.', ['p' => rtrim(rtrim(number_format($pct, 2), '0'), '.'), 'c' => self::m($cap), 't' => self::m($taken)]));
+                }
+            }
         }
     }
 

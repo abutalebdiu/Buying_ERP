@@ -88,4 +88,5 @@
 
         @include('admin.hr.partials.vehicle-papers', ['item' => $vehicle])
     </div>
+    @include('admin.partials.attachments', ['type' => 'vehicle', 'record' => $vehicle])
 @endsection

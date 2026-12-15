@@ -27,7 +27,8 @@ class GeneralSettingController extends Controller
             'site_name' => 'required|string|max:40',
             'cur_text' => 'required|string|max:40',
             'cur_sym' => 'required|string|max:40',
-        ]);
+            'rex_no' => ['nullable', 'string', 'max:40', 'regex:/^[A-Za-z0-9\-]+$/'],
+        ], ['rex_no.regex' => 'The REX number has only letters, digits and dashes.']);
 
        
         $general = gs();
@@ -36,6 +37,7 @@ class GeneralSettingController extends Controller
         $general->phone     = $request->phone;
         $general->cur_text  = $request->cur_text;
         $general->cur_sym   = $request->cur_sym;
+        $general->rex_no    = $request->rex_no ? strtoupper(trim($request->rex_no)) : null;
         $general->save();
 
        

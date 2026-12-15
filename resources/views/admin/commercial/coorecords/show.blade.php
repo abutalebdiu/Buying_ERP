@@ -63,4 +63,5 @@
         </div>
 
     </div>
+    @include('admin.partials.attachments', ['type' => 'coorecord', 'record' => $coorecord])
 @endsection

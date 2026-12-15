@@ -63,4 +63,5 @@
         </div>
 
     </div>
+    @include('admin.partials.attachments', ['type' => 'trimsapproval', 'record' => $trimsapproval])
 @endsection

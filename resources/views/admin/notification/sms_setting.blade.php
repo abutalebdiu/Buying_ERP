@@ -188,7 +188,7 @@
                                         </div>
                                         <div class="card-body">
                                             <div class="headerFields">
-                                                @for($i = 0; $i < count($general->sms_config->custom->headers->name); $i++)
+                                                @for($i = 0; $i < count((array) (@$general->sms_config->custom->headers->name ?? [])); $i++)
                                                     <div class="mt-3 row">
                                                         <div class="col-md-5">
                                                             <input type="text" name="custom_header_name[]" class="form-control" value="{{ @$general->sms_config->custom->headers->name[$i] }}" placeholder="@lang('Headers Name')">
@@ -213,7 +213,7 @@
                                         </div>
                                         <div class="card-body">
                                             <div class="bodyFields">
-                                                @for($i = 0; $i < count($general->sms_config->custom->body->name); $i++)
+                                                @for($i = 0; $i < count((array) (@$general->sms_config->custom->body->name ?? [])); $i++)
                                                     <div class="mt-3 row">
                                                         <div class="col-md-5">
                                                             <input type="text" name="custom_body_name[]" class="form-control" value="{{ @$general->sms_config->custom->body->name[$i] }}" placeholder="@lang('Body Name')">

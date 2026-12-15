@@ -95,4 +95,5 @@
             ],
         ])
     </div>
+    @include('admin.partials.attachments', ['type' => 'lcdocumentsubmission', 'record' => $lcdocumentsubmission])
 @endsection

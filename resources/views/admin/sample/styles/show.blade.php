@@ -176,4 +176,5 @@
             ],
         ])
     </div>
+    @include('admin.partials.attachments', ['type' => 'style', 'record' => $style])
 @endsection

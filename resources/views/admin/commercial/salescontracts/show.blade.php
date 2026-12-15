@@ -58,6 +58,10 @@
                         <dt>@lang('Expires On')</dt>
                         <dd>{{ optional($salescontract->expires_on)->format('d M Y') }}</dd>
                     </div>
+                    <div class="col-12 col-md-4">
+                        <dt>@lang('UD No.')</dt>
+                        <dd>{{ $salescontract->ud_no ?: '—' }}@if ($salescontract->ud_date) <span class="text-muted">· {{ showDateTime($salescontract->ud_date, 'd M Y') }}</span>@endif @if ($salescontract->ud_amendment)<span class="text-muted">· @lang('Amendment') {{ $salescontract->ud_amendment }}</span>@endif</dd>
+                    </div>
                     <div class="col-12">
                         <dt>@lang('Remarks')</dt>
                         <dd>{!! nl2br(e($salescontract->remarks)) !!}</dd>
@@ -91,4 +95,5 @@
             ],
         ])
     </div>
+    @include('admin.partials.attachments', ['type' => 'salescontract', 'record' => $salescontract])
 @endsection

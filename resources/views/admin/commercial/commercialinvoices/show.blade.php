@@ -144,4 +144,5 @@
             ],
         ])
     </div>
+    @include('admin.partials.attachments', ['type' => 'commercialinvoice', 'record' => $commercialinvoice])
 @endsection

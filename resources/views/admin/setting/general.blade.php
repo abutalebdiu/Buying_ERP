@@ -26,6 +26,14 @@
                                     <input id="phone" class="form-control" type="text" name="phone" required value="{{gs('phone')}}">
                                 </div>
                             </div>
+                            <div class="mb-3 col-md-6 col-sm-6">
+                                <div class="form-group ">
+                                    <label class="form-label" for="rex_no"> @lang('REX Number (EU GSP)')</label>
+                                    <input id="rex_no" class="form-control @error('rex_no') is-invalid @enderror" type="text" name="rex_no" maxlength="40" value="{{ old('rex_no', gs('rex_no')) }}" placeholder="BDREX...">
+                                    <small class="text-muted">@lang('Registered exporter number from EPB. Printed in the statement on origin on commercial invoices that ask for it.')</small>
+                                    @error('rex_no')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                                </div>
+                            </div>
                             <div class="mb-3 col-md-12 col-sm-12">
                                 <div class="form-group ">
                                     <label class="form-label" for="address"> @lang('Address')</label>

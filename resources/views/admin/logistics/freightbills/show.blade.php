@@ -96,4 +96,5 @@
 
         @include('admin.logistics.partials.bill-summary', ['item' => $freightbill])
     </div>
+    @include('admin.partials.attachments', ['type' => 'freightbill', 'record' => $freightbill])
 @endsection

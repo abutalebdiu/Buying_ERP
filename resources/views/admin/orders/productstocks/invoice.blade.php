@@ -112,7 +112,7 @@
                     </tr>
                     <tr>
                         <td>Payment</td>
-                        <td>Cash or A/C Payee Chaque in favor of “Tetra Technology Ltd.”</td>
+                        <td>Cash or A/C Payee Chaque in favor of “{{ gs('site_name') }}”</td>
                     </tr>
                     <tr>
                         <td>AIT & VAT</td>

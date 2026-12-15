@@ -32,4 +32,14 @@
         <tfoot><tr><td colspan="3">Total</td><td class="r">{{ number_format($lines->sum('qty')) }}</td><td></td><td></td><td class="r">{{ $currency }} {{ number_format($ci->total, 2) }}</td></tr></tfoot>
     </table>
     <div class="words">We certify that this invoice is true and correct and the goods are of Bangladesh origin.</div>
+    @if ($ci->origin_statement && gs('rex_no'))
+        @php
+            // EU GSP statement on origin (Regulation 2015/2447, Annex 22-07). Criterion "W" + the HS heading
+            // (first 4 digits) of each line: goods made in Bangladesh from non-originating materials.
+            $criteria = $lines->pluck('hs')->filter()->map(fn ($h) => 'W ' . substr(preg_replace('/\D/', '', $h), 0, 4))->unique()->implode(', ');
+        @endphp
+        <div class="words" style="margin-top:8px">
+            <strong>Statement on origin:</strong> The exporter {{ gs('site_name') }} (Number of Registered Exporter {{ gs('rex_no') }}) of the products covered by this document declares that, except where otherwise clearly indicated, these products are of Bangladesh preferential origin according to rules of origin of the Generalised System of Preferences of the European Union and that the origin criterion met is {{ $criteria ?: 'W' }}.
+        </div>
+    @endif
 @endsection

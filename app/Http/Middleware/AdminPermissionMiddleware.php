@@ -35,6 +35,10 @@ class AdminPermissionMiddleware {
         'admin.mysecurity.mfaoff',
         'admin.mysecurity.endsession',
         'admin.mysecurity.endothers',
+        // Files on a record: AttachmentController checks the record's own show / update permission.
+        'admin.attachment.store',
+        'admin.attachment.download',
+        'admin.attachment.destroy',
     ];
 
     /**

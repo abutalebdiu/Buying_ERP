@@ -45,6 +45,9 @@ class LcRequest extends FormRequest
             'payment_term_id' => ['nullable', 'integer', 'exists:payment_terms,id'],
             'usance_days' => ['nullable', 'integer', 'min:1', 'max:360', \Illuminate\Validation\Rule::requiredIf(fn () => \App\Support\Lc::isUsance($this->input("lc_type"))), new \App\Rules\LcCheck("lc_usance", $this->all(), $id)],
             'remarks' => ['nullable', 'string'],
+            'ud_no' => ['nullable', 'string', 'max:60'],
+            'ud_date' => ['nullable', 'date', 'required_with:ud_no'],
+            'ud_amendment' => ['nullable', 'string', 'max:60'],
             'status' => ['sometimes', 'required', Rule::in(['Active', 'Inactive'])],
         ];
     }
@@ -77,6 +80,9 @@ class LcRequest extends FormRequest
             'payment_term_id' => 'Payment Term',
             'usance_days' => 'Usance Days',
             'remarks' => 'Remarks',
+            'ud_no' => 'UD No.',
+            'ud_date' => 'UD Date',
+            'ud_amendment' => 'UD Amendment',
         ];
     }
 }

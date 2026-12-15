@@ -400,4 +400,5 @@
             </div>
         </div>
     </div>
+    @include('admin.partials.attachments', ['type' => 'ordermerch', 'record' => $order])
 @endsection

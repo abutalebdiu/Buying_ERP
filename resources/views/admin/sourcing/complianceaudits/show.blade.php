@@ -67,4 +67,5 @@
         </div>
 
     </div>
+    @include('admin.partials.attachments', ['type' => 'complianceaudit', 'record' => $complianceaudit])
 @endsection

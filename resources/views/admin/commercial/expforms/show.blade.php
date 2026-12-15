@@ -72,4 +72,5 @@
 
         @include('admin.commercial.partials.exp-summary', ['item' => $expform])
     </div>
+    @include('admin.partials.attachments', ['type' => 'expform', 'record' => $expform])
 @endsection

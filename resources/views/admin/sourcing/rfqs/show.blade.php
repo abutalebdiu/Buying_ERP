@@ -91,4 +91,5 @@
             ],
         ])
     </div>
+    @include('admin.partials.attachments', ['type' => 'rfq', 'record' => $rfq])
 @endsection

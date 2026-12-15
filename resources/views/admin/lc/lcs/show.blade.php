@@ -118,6 +118,10 @@
                         <dt>@lang('Usance Days')</dt>
                         <dd>{{ $lc->usance_days }}</dd>
                     </div>
+                    <div class="col-12 col-md-4">
+                        <dt>@lang('UD No.')</dt>
+                        <dd>{{ $lc->ud_no ?: '—' }}@if ($lc->ud_date) <span class="text-muted">· {{ showDateTime($lc->ud_date, 'd M Y') }}</span>@endif @if ($lc->ud_amendment)<span class="text-muted">· @lang('Amendment') {{ $lc->ud_amendment }}</span>@endif</dd>
+                    </div>
                     <div class="col-12">
                         <dt>@lang('Remarks')</dt>
                         <dd>{!! nl2br(e($lc->remarks)) !!}</dd>
@@ -242,4 +246,5 @@
             ],
         ])
     </div>
+    @include('admin.partials.attachments', ['type' => 'lc', 'record' => $lc])
 @endsection

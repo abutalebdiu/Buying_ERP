@@ -111,4 +111,5 @@
             ],
         ])
     </div>
+    @include('admin.partials.attachments', ['type' => 'inspection', 'record' => $inspection])
 @endsection

@@ -15,6 +15,7 @@ class SalesContract extends Model
     protected $guarded = ['id'];
 
     protected $casts = [
+        'ud_date' => 'date',
         'contract_on' => 'date',
         'exchange_rate' => 'decimal:6',
         'base_amount' => 'decimal:2',

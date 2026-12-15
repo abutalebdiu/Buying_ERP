@@ -31,6 +31,18 @@ class Commission
         return $basis === 'percent' ? 'max:100' : 'max:999999999';
     }
 
+    /**
+     * The most commission that may be taken out of export money, in percent of the invoice
+     * value (Bangladesh Bank FEPD circular 26, 30 Jul 2026). Setting commission.max_from_proceeds_pct,
+     * 5 if not set; 0 turns the check off.
+     */
+    public static function maxFromProceedsPct(): float
+    {
+        $value = DB::table('settings')->whereNull('deleted_at')->where('key', 'commission.max_from_proceeds_pct')->value('value');
+
+        return is_numeric($value) ? (float) $value : 5.0;
+    }
+
     /** The warning limit in percent, from settings (key commission.warn_above_pct), 5 if not set. */
     public static function warnAbovePct(): float
     {

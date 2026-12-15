@@ -34,6 +34,7 @@ class Security
         'security.idle_minutes' => ['Minutes without use before sign-out (0 = server session time)', ['required', 'integer', 'min:0', 'max:1440'], 'number', '0'],
         'security.mfa' => ['Two-step sign-in', ['required', 'in:off,optional,required'], 'text', 'off'],
         'security.mfa_roles' => ['Roles that must use two-step sign-in', ['nullable', 'string', 'max:500'], 'text', ''],
+        'attachments.max_mb' => ['Biggest file that can be added to a record, in MB', ['required', 'integer', 'min:1', 'max:100'], 'number', '10'],
     ];
 
     public const MFA_MODES = [

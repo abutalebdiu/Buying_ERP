@@ -93,6 +93,19 @@
     </x-form-field>
 
 
+    <x-form-field label="UD No." name="ud_no" width="col-12 col-md-4" hint="Utilisation Declaration (BGMEA e-UD). For a factory's LC, the factory's UD.">
+        <input type="text" id="ud_no" name="ud_no" maxlength="60" class="form-control {{ $invalid('ud_no') }}" value="{{ old('ud_no', $item?->ud_no ?? null) }}">
+    </x-form-field>
+
+    <x-form-field label="UD Date" name="ud_date" width="col-12 col-md-4">
+        <input type="date" id="ud_date" name="ud_date" class="form-control {{ $invalid('ud_date') }}" value="{{ old('ud_date', optional($item?->ud_date)->format('Y-m-d')) }}">
+    </x-form-field>
+
+    <x-form-field label="UD Amendment" name="ud_amendment" width="col-12 col-md-4">
+        <input type="text" id="ud_amendment" name="ud_amendment" maxlength="60" class="form-control {{ $invalid('ud_amendment') }}" value="{{ old('ud_amendment', $item?->ud_amendment ?? null) }}">
+    </x-form-field>
+
+
     <x-form-field label="Remarks" name="remarks" width="col-12">
         <textarea id="remarks" name="remarks" rows="3" class="form-control {{ $invalid('remarks') }}">{{ old('remarks', $item?->remarks ?? null) }}</textarea>
     </x-form-field>

@@ -112,4 +112,5 @@
             ],
         ])
     </div>
+    @include('admin.partials.attachments', ['type' => 'btblc', 'record' => $btblc])
 @endsection

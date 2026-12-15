@@ -71,4 +71,5 @@
         </div>
 
     </div>
+    @include('admin.partials.attachments', ['type' => 'lcamendment', 'record' => $lcamendment])
 @endsection

@@ -83,4 +83,5 @@
         </div>
 
     </div>
+    @include('admin.partials.attachments', ['type' => 'booking', 'record' => $booking])
 @endsection

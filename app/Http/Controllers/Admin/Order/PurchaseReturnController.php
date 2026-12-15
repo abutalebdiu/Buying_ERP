@@ -59,6 +59,12 @@ class PurchaseReturnController extends Controller
 
     public function create(Request $request)
     {
+        // A return is always against one purchase: opened from that purchase's row or page.
+        if (! $request->filled('purchase_id')) {
+            $notify[] = ['info', 'Open the purchase on the purchase list and choose Return there.'];
+            return to_route('admin.purchase.index')->withNotify($notify);
+        }
+
         return $this->form(Purchse::findOrFail($request->purchase_id), new PurchaseReturn());
     }
 

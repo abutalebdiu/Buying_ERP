@@ -57,8 +57,7 @@
 
             </div>
             <div class="header-right">
-                <h3><span>Tetra</span>Technology Ltd.</h3>
-                <h4>MNS Corporation</h4>
+                <h3>{{ gs('site_name') }}</h3>
             </div>
         </div>
         <div class="customer-info">
@@ -139,7 +138,7 @@
                     </tr>
                     <tr>
                         <td>Payment</td>
-                        <td>Cash or A/C Payee Chaque in favor of “Tetra Technology Ltd.”</td>
+                        <td>Cash or A/C Payee Chaque in favor of “{{ gs('site_name') }}”</td>
                     </tr>
                     <tr>
                         <td>AIT & VAT</td>
@@ -154,13 +153,7 @@
         </div>
         <div class="print-footer">
             <div class="dash-div"></div>
-            <p><span>Head Office:</span> House# 7 (2-A),Road# 14/C, Sector# 4, Uttara, Dhaka-1230, Bangladesh. Tel: +88
-                02 48961697, Cell: 01622225533,01716848937</p>
-            <p><span>Chittagong Office:</span> South Khulshi, Zakir Hosen Society, House# 19, Groud Floor, Road# 3,
-                Chittagong, Cell: +8801622225522</p>
-            <p>www.tetramns.com</p>
-            <p><span>Sri Lanka Office:</span> LDM Technology (pvt) Ltd, 228/2 Athurugiria Road, Malapalla, Kottawa
-                Colombo, Sri Lanka, Cell: +94766015454</p>
+            <p>{{ gs('address') }}@if (gs('phone')) · @lang('Phone'): {{ gs('phone') }}@endif</p>
         </div>
     </div>
 </body>

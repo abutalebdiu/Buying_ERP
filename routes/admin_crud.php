@@ -265,3 +265,9 @@ Route::controller(\App\Http\Controllers\Admin\System\MySecurityController::class
     Route::post('my-security/session/{session}/end', 'endSession')->whereNumber('session')->name('mysecurity.endsession');
     Route::post('my-security/sessions/end-others', 'endOthers')->name('mysecurity.endothers');
 });
+
+// Files on records (photos, scanned papers, reports). The controller checks the parent record's own
+// show / update permission, so these three need no role grant of their own.
+Route::post('attachment/{type}/{id}', [\App\Http\Controllers\Admin\System\AttachmentController::class, 'store'])->where(['type' => '[a-z]+', 'id' => '[0-9]+'])->name('attachment.store');
+Route::get('attachment/{attachment}/open', [\App\Http\Controllers\Admin\System\AttachmentController::class, 'download'])->whereNumber('attachment')->name('attachment.download');
+Route::delete('attachment/{attachment}', [\App\Http\Controllers\Admin\System\AttachmentController::class, 'destroy'])->whereNumber('attachment')->name('attachment.destroy');

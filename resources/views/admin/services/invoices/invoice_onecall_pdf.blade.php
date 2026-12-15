@@ -96,7 +96,7 @@
                     </tr>
                     <tr>
                         <td>Payment</td>
-                        <td>Cash or A/C Payee Chaque in favor of “Tetra Technology Ltd.”</td>
+                        <td>Cash or A/C Payee Chaque in favor of “{{ gs('site_name') }}”</td>
                     </tr>
                     <tr>
                         <td>Vat & Tax</td>
@@ -108,7 +108,7 @@
 
         <div class="page-footer" style="margin-top:200pt">
             <div class="signature" style="float: left;width:39%">
-                <p  style="border-top:1px dotted #000;padding:5px 10px;">Authorized Signature for & On Behalf of Tetra Technology Ltd.</p>
+                <p  style="border-top:1px dotted #000;padding:5px 10px;">Authorized Signature for & On Behalf of {{ gs('site_name') }}</p>
             </div>
             <div class="signature" style="float: left;width:36%"></div>
             <div class="signature" style="float: left;width:25%">

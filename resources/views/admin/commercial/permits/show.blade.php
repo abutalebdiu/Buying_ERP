@@ -67,4 +67,5 @@
         </div>
 
     </div>
+    @include('admin.partials.attachments', ['type' => 'permit', 'record' => $permit])
 @endsection

@@ -151,4 +151,5 @@
             ])
         @endif
     </div>
+    @include('admin.partials.attachments', ['type' => 'party', 'record' => $party])
 @endsection

@@ -30,6 +30,9 @@ class SalesContractRequest extends FormRequest
             'payment_term_id' => ['nullable', 'integer', 'exists:payment_terms,id'],
             'expires_on' => ['required', 'date', ...($this->filled('contract_on') ? ['after_or_equal:contract_on'] : [])],
             'remarks' => ['nullable', 'string'],
+            'ud_no' => ['nullable', 'string', 'max:60'],
+            'ud_date' => ['nullable', 'date', 'required_with:ud_no'],
+            'ud_amendment' => ['nullable', 'string', 'max:60'],
             'status' => ['sometimes', 'required', Rule::in(['Active', 'Inactive'])],
         ];
     }
@@ -47,6 +50,9 @@ class SalesContractRequest extends FormRequest
             'payment_term_id' => 'Payment Term',
             'expires_on' => 'Expires On',
             'remarks' => 'Remarks',
+            'ud_no' => 'UD No.',
+            'ud_date' => 'UD Date',
+            'ud_amendment' => 'UD Amendment',
         ];
     }
 }

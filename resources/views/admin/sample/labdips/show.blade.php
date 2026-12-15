@@ -71,4 +71,5 @@
         </div>
 
     </div>
+    @include('admin.partials.attachments', ['type' => 'labdip', 'record' => $labdip])
 @endsection

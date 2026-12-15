@@ -85,4 +85,5 @@
             ],
         ])
     </div>
+    @include('admin.partials.attachments', ['type' => 'factorypo', 'record' => $factorypo])
 @endsection

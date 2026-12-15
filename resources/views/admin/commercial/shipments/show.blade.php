@@ -296,4 +296,5 @@
             ],
         ])
     </div>
+    @include('admin.partials.attachments', ['type' => 'shipment', 'record' => $shipment])
 @endsection

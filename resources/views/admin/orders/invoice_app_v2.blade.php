@@ -7,7 +7,7 @@
 
 <head>
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
-    <title>TETRA Technology Ltd.</title>
+    <title>{{ gs('site_name') }}</title>
     <style>
         @page {
             margin-top: 170px;
@@ -169,7 +169,7 @@
             <div class="logo">
                 <img src="{{ public_path($logo) }}" alt="Logo">
             </div>
-            <h1><span class="logo-red">TETRA</span><span style="color:rgb(73, 180, 230);"> Technology Ltd.</span></h1>
+            <h1><span style="color:#14213d;">{{ gs('site_name') }}</span></h1>
             <hr class="header-hr">
             <h2 style="margin: 0;padding:0;text-align:right;color:#1466ff;">M<span
                     style="color:rgb(233, 0, 0);letter-spacing: -1px;">N</span>S Corporation</h2>
@@ -182,7 +182,6 @@
         </div>
 
         <div class="site-watermark">
-            Your Ever-Lasting Satisfaction, Our Life-long Pursuit !
         </div>
 
         @yield('content')
@@ -190,15 +189,7 @@
 
     <footer>
         <hr class="hr-footer">
-        <p><strong>Head Office:</strong> House# 7 (2-A), Road# 14/C, Sector# 4, Uttara,
-            Dhaka-1230,
-            Bangladesh
-            Tel: +88 02 48961697, Cell: 01622225533, 01716848937 </p>
-        <p><strong>Chittagong Office:</strong> South Khulshi, zakir hosen society, House# 19, Ground floor, Road# 3,
-            Chittagong, Cell: +8801622225522</p>
-        <p><a href="https://tetramns.com">www:tetramns.com</a></p>
-        <p><strong>Sri Lanka Office:</strong> LDM Technology (pvt) Ltd, 228/2 Athurugiria Road, Malapalla, Kottawa
-            Colombo, Sri Lanka, Cell: +94766015454</p>
+        <p>{{ gs('address') }}@if (gs('phone')) · @lang('Phone'): {{ gs('phone') }}@endif</p>
 
     </footer>
 </body>

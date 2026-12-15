@@ -104,4 +104,5 @@
             ],
         ])
     </div>
+    @include('admin.partials.attachments', ['type' => 'costsheet', 'record' => $costsheet])
 @endsection

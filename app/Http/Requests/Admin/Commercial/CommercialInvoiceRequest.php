@@ -28,6 +28,7 @@ class CommercialInvoiceRequest extends FormRequest
             'currency_id' => ['required', 'integer', 'exists:currencies,id', new \App\Rules\CiTerms('currency', $this->input('shipment_id'))],
             'exchange_rate' => ['required', 'numeric', 'min:1.0E-6'],
             'remarks' => ['nullable', 'string'],
+            'origin_statement' => ['nullable', 'boolean'],
             'status' => ['sometimes', 'required', Rule::in(['Active', 'Inactive'])],
         ];
     }
@@ -43,6 +44,7 @@ class CommercialInvoiceRequest extends FormRequest
             'currency_id' => 'Currency',
             'exchange_rate' => 'Exchange Rate',
             'remarks' => 'Remarks',
+            'origin_statement' => 'Statement on origin',
         ];
     }
 }

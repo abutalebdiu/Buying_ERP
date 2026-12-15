@@ -72,6 +72,12 @@ class OrderReturnController extends Controller
 
     public function create(Request $request)
     {
+        // A return is always against one order: opened from that order's row or page.
+        if (! $request->filled('order_id')) {
+            $notify[] = ['info', 'Open the order on the order list and choose Order Return there.'];
+            return to_route('admin.order.index')->withNotify($notify);
+        }
+
         $order = Order::with('orderdetail.product', 'orderdetail.orderreturndetail', 'orderreturn', 'customer', 'reference')
             ->findOrFail($request->order_id);
 

@@ -59,4 +59,5 @@
         </div>
 
     </div>
+    @include('admin.partials.attachments', ['type' => 'techpack', 'record' => $techpack])
 @endsection

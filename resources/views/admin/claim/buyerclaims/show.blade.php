@@ -143,4 +143,5 @@
             ],
         ])
     </div>
+    @include('admin.partials.attachments', ['type' => 'buyerclaim', 'record' => $buyerclaim])
 @endsection

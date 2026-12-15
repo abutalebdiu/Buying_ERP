@@ -22,6 +22,7 @@ class IncomeDeskController extends Controller
         'commission.income_policy' => ['When commission counts as income', ['required', 'in:on_receipt,at_shipment'], 'string'],
         'commission.due_days' => ['Commission invoice due after (days)', ['required', 'integer', 'min:0', 'max:365'], 'number'],
         'commission.warn_above_pct' => ['Warn when a commission rate is above (%)', ['required', 'numeric', 'min:0', 'max:100'], 'number'],
+        'commission.max_from_proceeds_pct' => ['Most commission taken from export money (% of invoice, 0 = no check)', ['required', 'numeric', 'min:0', 'max:100'], 'number'],
         'realization.warn_days' => ['Warn this many days ahead', ['required', 'integer', 'min:1', 'max:120'], 'number'],
     ];
 
@@ -105,7 +106,7 @@ class IncomeDeskController extends Controller
             'claims' => $claims->count(),
         ];
 
-        $settings = collect(self::SETTINGS)->mapWithKeys(fn ($v, $k) => [$k => Income::setting($k, $k === 'commission.income_policy' ? 'on_receipt' : ($k === 'commission.warn_above_pct' ? 5 : 30))]);
+        $settings = collect(self::SETTINGS)->mapWithKeys(fn ($v, $k) => [$k => Income::setting($k, $k === 'commission.income_policy' ? 'on_receipt' : (in_array($k, ['commission.warn_above_pct', 'commission.max_from_proceeds_pct'], true) ? 5 : 30))]);
 
         return view('admin.realization.desk', compact('toBill', 'invoices', 'ageing', 'toCome', 'unshared', 'payables', 'claims', 'totals', 'settings'));
     }

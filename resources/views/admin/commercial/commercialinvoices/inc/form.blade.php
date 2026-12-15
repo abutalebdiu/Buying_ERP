@@ -85,6 +85,16 @@
     </x-form-field>
 
 
+    <x-form-field label="Statement on origin (EU GSP / REX)" name="origin_statement" width="col-12" hint="Prints the REX statement on origin, with the REX number from General Setting. Ask the buyer first: EU, UK, Norway, Switzerland and Turkey buyers use it for lower duty.">
+        <input type="hidden" name="origin_statement" value="0">
+        <div class="form-check">
+            <input type="checkbox" id="origin_statement" name="origin_statement" value="1" class="form-check-input {{ $invalid('origin_statement') }}" @checked((string) old('origin_statement', (int) ($item?->origin_statement ?? 0)) === '1')>
+            <label class="form-check-label" for="origin_statement">@lang('Print the statement on origin on this invoice')</label>
+        </div>
+        @if (! gs('rex_no'))<small class="text-warning d-block">@lang('No REX number in General Setting yet; the statement is printed only once it is there.')</small>@endif
+    </x-form-field>
+
+
     <x-form-field label="Remarks" name="remarks" width="col-12">
         <textarea id="remarks" name="remarks" rows="3" class="form-control {{ $invalid('remarks') }}">{{ old('remarks', $item?->remarks ?? null) }}</textarea>
     </x-form-field>
