@@ -158,7 +158,7 @@ class Finance
 
     public const ORDER_SALES = [
         'export' => 'Export flow: commission and final commercial invoices post (D04, D05)',
-        'order' => 'Old way: each order posts sales when saved',
+        'order' => 'Old way: each order posts sales when saved, and the old local-sale screens (order form, order payment and return, requisitions) take new entries',
     ];
 
     private static array $rules = [];

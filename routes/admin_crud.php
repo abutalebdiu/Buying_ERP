@@ -79,6 +79,13 @@ Route::resource('commissionshare', \App\Http\Controllers\Admin\Merchandising\Com
 Route::resource('tatask', \App\Http\Controllers\Admin\Merchandising\TaTaskController::class);
 
 // Merchandising on an existing order (design 7.5): the order board, terms, lines, confirmation, T&A plan, revisions.
+// The buyer's order itself (replaces the old BDT order form under the export flow, App\Support\OldSales).
+Route::controller(\App\Http\Controllers\Admin\Merchandising\OrderEntryController::class)->group(function () {
+    Route::get('order-board/new', 'create')->name('ordermerch.create');
+    Route::post('order-board/new', 'store')->name('ordermerch.store');
+    Route::get('order/{order}/lines', 'edit')->whereNumber('order')->name('ordermerch.editorder');
+    Route::put('order/{order}/lines', 'update')->whereNumber('order')->name('ordermerch.updateorder');
+});
 Route::controller(\App\Http\Controllers\Admin\Merchandising\OrderMerchandisingController::class)->group(function () {
     Route::get('order-board', 'index')->name('ordermerch.index');
     Route::get('order/{order}/merchandising', 'show')->name('ordermerch.show');

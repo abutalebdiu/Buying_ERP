@@ -58,6 +58,15 @@
             ['employee.quotation.index', 'employee.quotation.*', 'bi-file-earmark-text', 'Quotation'],
             ['employee.serviceinvoice.index', 'employee.serviceinvoice.*', 'bi-tools', 'Service Bill'],
         ];
+        // Requisitions and quotations are local-sale requests: shown under the export flow only to someone
+        // who sent one earlier, so they can still open it (App\Support\OldSales).
+        if (! \App\Support\OldSales::open() && ($me = auth('employee')->id())) {
+            $menu = array_values(array_filter($menu, fn ($m) => match ($m[0]) {
+                'employee.requisition.index' => \Illuminate\Support\Facades\DB::table('requisitions')->where('employee_id', $me)->exists(),
+                'employee.quotation.index' => \Illuminate\Support\Facades\DB::table('quotations')->where('employee_id', $me)->exists(),
+                default => true,
+            }));
+        }
     @endphp
     <nav class="navbar navbar-dark bg-dark">
         <div class="container-fluid px-3 px-md-4">

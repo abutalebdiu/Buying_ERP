@@ -19,8 +19,8 @@
                 </div>
                 <div class="d-flex flex-wrap gap-2">
                     @include('admin.board.partials.views', ['code' => 'ordermerch.index'])
-                    @if (adminCan('admin.order.create'))
-                        <a href="{{ route('admin.order.create') }}" class="btn btn-primary btn-sm"><i class="bi bi-plus-lg"></i> @lang('New Order')</a>
+                    @if (adminCan('admin.ordermerch.create'))
+                        <a href="{{ route('admin.ordermerch.create') }}" class="btn btn-primary btn-sm"><i class="bi bi-plus-lg"></i> @lang('New Order')</a>
                     @endif
                 </div>
             </div>

@@ -25,15 +25,17 @@
                     <i class="bi bi-speedometer2"></i> @lang('Management Dashboard')
                 </a>
             @endif
-            <a href="{{ route('admin.order.create') }}" class="btn btn-primary btn-sm">
+            <a href="{{ route(\App\Support\OldSales::open() ? 'admin.order.create' : 'admin.ordermerch.create') }}" class="btn btn-primary btn-sm">
                 <i class="bi bi-plus-lg"></i> @lang('New Order')
             </a>
             <a href="{{ route('admin.quotation.create') }}" class="btn btn-outline-primary btn-sm">
-                <i class="bi bi-file-earmark-plus"></i> @lang('New Quotation')
+                <i class="bi bi-file-earmark-plus"></i> @lang('New Price Offer')
             </a>
-            <a href="{{ route('admin.orderpayment.create') }}" class="btn btn-outline-success btn-sm">
-                <i class="bi bi-cash-coin"></i> @lang('Receive Payment')
-            </a>
+            @if (\App\Support\OldSales::open())
+                <a href="{{ route('admin.orderpayment.create') }}" class="btn btn-outline-success btn-sm">
+                    <i class="bi bi-cash-coin"></i> @lang('Receive Payment')
+                </a>
+            @endif
         </div>
     </div>
 

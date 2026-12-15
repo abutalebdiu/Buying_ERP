@@ -246,6 +246,11 @@ class DocumentJournal
     /** A sales return: the invoice, backwards. Dated when it was entered. */
     public static function salesReturn(OrderReturn $return): array
     {
+        // Under the export flow an order posted no sales, so a return has none to take back (App\Support\OldSales).
+        if (! \App\Support\Finance::ordersPostSales()) {
+            return self::nothing();
+        }
+
         $vat   = round((float) $return->vat_amount, 2);
         $ait   = round((float) $return->ait_amount, 2);
         $total = round((float) $return->totalamount, 2);
@@ -264,6 +269,10 @@ class DocumentJournal
 
     public static function salesReturnCost(OrderReturn $return): array
     {
+        if (! \App\Support\Finance::ordersPostSales()) {
+            return self::nothing();
+        }
+
         $cost = round((float) $return->purchase_total, 2);
 
         return [
@@ -404,6 +413,12 @@ class DocumentJournal
      */
     public static function customerPaymentParts(OrderPayment $payment): array
     {
+        // An order payment settles an order invoice; under the export flow there is none (the buyer's money
+        // comes in through Export Money Received).
+        if (! \App\Support\Finance::ordersPostSales()) {
+            return self::nothing();
+        }
+
         $advance  = round((float) $payment->advance_amount, 2);
         $discount = round((float) $payment->less_amount
             - (float) $payment->vat_deducted_amount - (float) $payment->ait_deducted_amount, 2);

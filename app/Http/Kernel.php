@@ -64,6 +64,7 @@ class Kernel extends HttpKernel
         'auth' => \App\Http\Middleware\Authenticate::class,
         'check.status' => \App\Http\Middleware\CheckStatus::class,
         'portal.kind' => \App\Http\Middleware\PortalKind::class,
+        'oldsales' => \App\Http\Middleware\OldSalesScreen::class,
         'auth.basic' => \Illuminate\Auth\Middleware\AuthenticateWithBasicAuth::class,
         'auth.session' => \Illuminate\Session\Middleware\AuthenticateSession::class,
         'cache.headers' => \Illuminate\Http\Middleware\SetCacheHeaders::class,

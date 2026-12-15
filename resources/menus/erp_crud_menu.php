@@ -118,15 +118,21 @@ return [
         'label' => 'Costing & Commission',
         'icon' => 'bi bi-calculator',
         'items' => [
+            // In the order the work goes: the buyer asks, the cost is worked out, the price is offered.
+            [
+                'route' => 'admin.inquiry.index',
+                'label' => 'Inquiries',
+                'icon' => 'bi bi-circle',
+            ],
             [
                 'route' => 'admin.costsheet.index',
                 'label' => 'Cost Sheets',
                 'icon' => 'bi bi-circle',
             ],
             [
-                'route' => 'admin.inquiry.index',
-                'label' => 'Inquiries',
-                'icon' => 'bi bi-circle',
+                'route' => 'admin.quotation.index',
+                'label' => 'Price Offers',
+                'icon' => 'bi bi-tags',
             ],
             [
                 'route' => 'admin.commissionagreement.index',
@@ -148,6 +154,11 @@ return [
                 'route' => 'admin.ordermerch.index',
                 'label' => 'Order Board',
                 'icon' => 'bi bi-kanban',
+            ],
+            [
+                'route' => 'admin.ordermerch.create',
+                'label' => 'New Order',
+                'icon' => 'bi bi-plus-circle',
             ],
             [
                 'route' => 'admin.delayreason.index',

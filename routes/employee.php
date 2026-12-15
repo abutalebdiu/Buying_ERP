@@ -73,7 +73,8 @@ Route::middleware('auth.employee')->group(function () {
     Route::post('profile/password', [\App\Http\Controllers\Employee\ProfileController::class, 'password'])->name('profile.password');
 
     // Quotations — submit for approval, and manage your own while still Pending.
-    Route::controller(QuotationController::class)->group(function () {
+    // Both are local-sale requests, closed for new ones under the export flow (App\Support\OldSales).
+    Route::controller(QuotationController::class)->middleware('oldsales:employee.dashboard')->group(function () {
         Route::get('quotations', 'index')->name('quotation.index');
         Route::get('quotation/create', 'create')->name('quotation.create');
         Route::post('quotation', 'store')->name('quotation.store');
@@ -86,7 +87,7 @@ Route::middleware('auth.employee')->group(function () {
     });
 
     // Requisitions
-    Route::controller(RequisitionController::class)->group(function () {
+    Route::controller(RequisitionController::class)->middleware('oldsales:employee.dashboard')->group(function () {
         Route::get('requisitions', 'index')->name('requisition.index');
         Route::get('requisition/create', 'create')->name('requisition.create');
         Route::post('requisition', 'store')->name('requisition.store');
