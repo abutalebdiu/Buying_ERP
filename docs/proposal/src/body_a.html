@@ -1,0 +1,689 @@
+<!-- ===================== COVER LETTER ===================== -->
+<section class="letter">
+  <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:18px">
+    <img src="assets/softech-logo.png" style="height:42px">
+    <div class="small muted" style="text-align:right">Ref: SB/BH/PROP/2026-12<br>Date: 15 December 2026</div>
+  </div>
+  <p>The Managing Director<br>
+  <strong>A Reputed Buying House</strong></p>
+  <p><strong>Attention:</strong> Management, Merchandising, Commercial and Accounts</p>
+  <p><strong>Subject: Proposal for an integrated Buying House ERP: orders, sourcing, quality, shipment, LC and bank, commission and accounts</strong></p>
+  <p>Dear Sir,</p>
+  <p>Thank you for the opportunity to propose a system for A Reputed Buying House. A buying house lives on dates, documents and follow-up: a buyer's inquiry, a price, an order, a factory, a sample, an inspection, a shipment, a bank and, in the end, a commission that must really reach your account. When these live in separate Excel files, e-mails and chats, orders slip and money is missed.</p>
+  <p>We propose a complete <strong>Buying House ERP</strong> that keeps all of it in one place. This document explains how it will:</p>
+  <ul class="check">
+    <li>keep <strong>one record for every order</strong>, from the buyer's inquiry to closing, with a Time &amp; Action calendar that warns before a date is missed;</li>
+    <li>connect your <strong>buyers and factories through portals</strong>, so approvals, production updates and photos arrive without phone calls;</li>
+    <li>prepare <strong>shipment papers, LCs, back-to-back LCs and bank documents</strong> from the same data, without re-typing;</li>
+    <li>track <strong>commission, buyer claims and factory payables</strong>, and show the real profit of every order;</li>
+    <li>post the <strong>accounts automatically</strong>, so the trial balance is ready whenever management asks for it.</li>
+  </ul>
+  <p>The system is already built and working, on Laravel and MySQL, in English and Bangla. We can show you every screen with sample orders before you decide. Our work is to set it up for your house: your buyers, factories, styles, commission rules, approval limits, document formats and opening balances. Then we train your team and stay with you after go-live.</p>
+  <p>The document has three parts. <strong>Part A</strong> is for management: what you get and how the project runs. <strong>Part B</strong> is for your IT team: how the system is built and protected. <strong>Part C</strong> is the Software Requirement Specification (SRS): scope, roles, requirements and acceptance, ready for your sign-off. We will share commercial terms separately.</p>
+  <p>We would welcome the chance to present this proposal to you and your team.</p>
+  <p>Yours sincerely,</p>
+  <div class="sig"><div class="line"></div>
+    <strong>Md. Abu Taleb</strong><br>Director &amp; Software Engineer<br>Softech Bangladesh<br>
+    <span class="small muted">Dhaka · Mymensingh · info@softech.com.bd · +880 1779-325718</span></div>
+</section>
+
+<!-- ===================== CONTENTS ===================== -->
+<section class="pb">
+  <h2 class="sec" style="margin-bottom:8px">Contents</h2>
+  <div class="toc">[[TOC]]</div>
+</section>
+
+<!-- ===================== PART A ===================== -->
+<section class="pb">
+<div class="part" id="pa" data-toc-part="Part A · Proposal for management">
+  <div class="lbl">Part A</div>
+  <h1>Proposal for management</h1>
+  <p>What the system does, how it helps each department, and how the project will run.</p>
+</div>
+
+<h2 class="sec" id="a1" data-toc="Executive summary"><span class="no">A1</span>Executive summary</h2>
+<p class="lead">A buying house must answer five questions every day: <em>What is the status of each order? What is late? What are we owed? What did we really earn on this order? Are the books right?</em> This ERP answers all five from the same data, so nobody types anything twice.</p>
+
+<div class="g4">
+  <div class="card"><h4><span class="ic c-blue">[[i:file-description]]</span>One record per order</h4><p>Style, sizes, price, dates, samples, factory PO, inspections, shipment, bank papers and money, all linked to one order.</p></div>
+  <div class="card"><h4><span class="ic c-green">[[i:calendar-stats]]</span>Dates that warn you</h4><p>A Time &amp; Action calendar is made from a template. Late tasks and the reason for the delay show on the Order Board.</p></div>
+  <div class="card"><h4><span class="ic c-red">[[i:report-money]]</span>Know the profit</h4><p>Order profit and post-costing show the real result of each order, each buyer and each month.</p></div>
+  <div class="card"><h4><span class="ic c-yellow">[[i:calculator]]</span>Books that write themselves</h4><p>Invoices, receipts, payments and payroll post to the ledger on their own, with locks on closed months.</p></div>
+</div>
+
+<div class="g6">
+  <div class="stat b"><div class="n">16</div><div class="l">work areas, in the order work happens</div></div>
+  <div class="stat g"><div class="n">2</div><div class="l">business models: commission and direct export</div></div>
+  <div class="stat r"><div class="n">3</div><div class="l">portals: buyer, factory, employee</div></div>
+  <div class="stat y"><div class="n">4</div><div class="l">currencies: USD, EUR, GBP, BDT</div></div>
+  <div class="stat b"><div class="n">25+</div><div class="l">reports and ledgers</div></div>
+  <div class="stat g"><div class="n">2</div><div class="l">languages: English and Bangla</div></div>
+</div>
+
+<div class="g2">
+  <div class="card soft">
+    <h4><span class="ic sm c-navy">[[i:package]]</span>What you receive</h4>
+    <ul class="check">
+      <li>The complete Buying House ERP, set up for your house</li>
+      <li>Buyer portal, factory portal, employee panel and phone pages for the factory floor</li>
+      <li>Both models: buying-house commission and direct export</li>
+      <li>Export papers, LC and bank desk, commission and claims</li>
+      <li>Accounts, treasury, HR and payroll</li>
+      <li>Your masters, rules, approval limits and opening balances loaded</li>
+      <li>Training for every department, user guide and close support after go-live</li>
+    </ul>
+  </div>
+  <div class="card soft">
+    <h4><span class="ic sm c-navy">[[i:calendar-event]]</span>Key facts</h4>
+    <div class="kv">
+      <div>Models</div><div>Commission and direct export</div>
+      <div>Currencies</div><div>USD, EUR, GBP, BDT and more</div>
+      <div>Languages</div><div>English and Bangla, chosen by each user</div>
+      <div>Users</div><div>Unlimited; roles set by you</div>
+      <div>Technology</div><div>Laravel 13, PHP 8.5, MySQL</div>
+      <div>Hosting</div><div>cPanel server or VPS</div>
+      <div>Security</div><div>2-step sign-in, approvals, audit trail, backups</div>
+      <div>Delivery</div><div>About 6 to 8 weeks to go-live (indicative), then 30 days of support</div>
+    </div>
+  </div>
+</div>
+
+<div class="tline">
+  <div class="seg dev"><b>Weeks 1–4</b>Setup, rules and data loading</div>
+  <div class="seg uat"><b>Weeks 5–6</b>Your testing and training</div>
+  <div class="seg live"><b>Go-live</b>Live orders move in</div>
+  <div class="seg m1"><b>Days 1–30</b>Close support</div>
+</div>
+</section>
+
+<!-- A2 -->
+<section class="pb">
+<h2 class="sec" id="a2" data-toc="Where buying houses lose time and money"><span class="no">A2</span>Where buying houses lose time and money</h2>
+<p>Almost every buying house in Bangladesh runs on Excel sheets, e-mail and WhatsApp. It works while the number of orders is small. As orders grow, the same eight problems appear. This is how the ERP answers each one.</p>
+
+<table class="tbl">
+  <tr><th style="width:30%">Common problem</th><th>What the ERP does</th><th style="width:17%">Where</th></tr>
+  <tr><td class="k">[[i:files]] Order details sit in Excel, mail and chats; nobody has the latest</td><td>One order record holds styles, sizes, prices, delivery dates, files and history. Changes go through a revision that is approved and logged.</td><td>Orders</td></tr>
+  <tr><td class="k">[[i:clock-exclamation]] Delays are found when it is too late</td><td>Each order gets a Time &amp; Action calendar from a template. Late tasks turn red, with the reason, and a daily e-mail lists what is late.</td><td>T&amp;A, Order Board</td></tr>
+  <tr><td class="k">[[i:calculator]] Prices are quoted without a proper cost</td><td>Cost sheets with BOM, cost heads and margin feed the Buyer Price Offer. Large offers need a higher approval.</td><td>Costing</td></tr>
+  <tr><td class="k">[[i:phone-call]] Factory progress is known only by phone</td><td>Factories accept POs, report production and upload photos in their own portal or on a phone page.</td><td>Factory portal</td></tr>
+  <tr><td class="k">[[i:microscope]] Quality problems are found at the port</td><td>Inline and final inspections with AQL and defect codes, CAPA with owners and due dates, and lab tests, all tied to the order.</td><td>Quality</td></tr>
+  <tr><td class="k">[[i:coin]] Commission and claims are lost in follow-up</td><td>Commission invoices, receipts, factory payables, buyer claims, credit and debit notes and recoveries are tracked until each one is settled.</td><td>Money In</td></tr>
+  <tr><td class="k">[[i:building-bank]] LC and bank papers are scattered</td><td>Export LC, amendments, back-to-back LC, bank submissions, discrepancies and limits are in one desk with expiry and maturity alerts.</td><td>LC &amp; Bank</td></tr>
+  <tr><td class="k">[[i:chart-line]] Profit is known at month end, or never</td><td>Order profit and post-costing show margin per order. Accounts post automatically, so the trial balance is always current.</td><td>Reports, Finance</td></tr>
+</table>
+
+<div class="callout g"><h4><span class="ic sm c-green">[[i:bulb]]</span>The idea behind the system</h4>
+<p>Enter each fact once, at the place where it happens, and let every other department see it. The merchandiser enters the order; the factory reports progress; QC records the inspection; commercial prepares the papers; accounts see the money. Nobody copies data from one file to another.</p></div>
+</section>
+
+<!-- A3 -->
+<section class="pb">
+<h2 class="sec" id="a3" data-toc="Our solution at a glance"><span class="no">A3</span>Our solution at a glance</h2>
+<p>One platform, with a separate area for each job. The menu follows the order in which work happens, and a search box filters it as you type.</p>
+<div class="hub">
+  <div class="mod"><span class="ic c-blue">[[i:users-group]]</span><div><h4>Buyers &amp; CRM</h4><p>Buyers, brands, factories, contacts, visits, opportunities, certificates.</p></div></div>
+  <div class="mod"><span class="ic c-green">[[i:shirt]]</span><div><h4>Product &amp; samples</h4><p>Styles, size sets, BOM, samples, lab dips, trims approvals.</p></div></div>
+  <div class="mod"><span class="ic c-red">[[i:report-money]]</span><div><h4>Costing &amp; price offers</h4><p>Inquiries, cost sheets, Buyer Price Offer, commission agreements.</p></div></div>
+
+  <div class="mod"><span class="ic c-yellow">[[i:calendar-stats]]</span><div><h4>Orders &amp; T&amp;A</h4><p>New order form, revisions, Order Board, Time &amp; Action.</p></div></div>
+  <div class="mod"><span class="ic c-blue">[[i:building-factory]]</span><div><h4>Sourcing &amp; factory POs</h4><p>RFQ, comparison, nomination, factory PO, material booking.</p></div></div>
+  <div class="mod"><span class="ic c-green">[[i:progress]]</span><div><h4>Production follow-up</h4><p>Stage updates with photos from the factory or a phone.</p></div></div>
+
+  <div class="mod"><span class="ic c-red">[[i:microscope]]</span><div><h4>Quality &amp; compliance</h4><p>AQL inspections, defects, CAPA, lab tests, audits.</p></div></div>
+  <div class="mod core"><span class="ic lg c-blue" style="margin-bottom:6px">[[i:ship]]</span><h4>Buying House ERP</h4><p>One system, one login, one dashboard</p></div>
+  <div class="mod"><span class="ic c-yellow">[[i:building-warehouse]]</span><div><h4>Warehouse &amp; stock</h4><p>GRN, lots, bins, stock, counts, bill matching.</p></div></div>
+
+  <div class="mod"><span class="ic c-blue">[[i:file-invoice]]</span><div><h4>Shipment &amp; export papers</h4><p>PI, contract, invoice, packing list, EXP, COO, permits.</p></div></div>
+  <div class="mod"><span class="ic c-green">[[i:building-bank]]</span><div><h4>LC, bank &amp; trade finance</h4><p>Export LC, BTB LC, bank documents, packing credit, EDF.</p></div></div>
+  <div class="mod"><span class="ic c-red">[[i:coin]]</span><div><h4>Commission &amp; claims</h4><p>Commission, receipts, factory payables, claims, notes.</p></div></div>
+
+  <div class="mod"><span class="ic c-yellow">[[i:calculator]]</span><div><h4>Accounts &amp; treasury</h4><p>Ledger, cash and bank, budgets, FX, locks, forecast.</p></div></div>
+  <div class="mod"><span class="ic c-blue">[[i:id-badge-2]]</span><div><h4>People &amp; payroll</h4><p>Employees, attendance, salary, PF, bonus, assets.</p></div></div>
+  <div class="mod"><span class="ic c-green">[[i:layout-dashboard]]</span><div><h4>Dashboards &amp; portals</h4><p>Management dashboard, KPI, buyer and factory portals.</p></div></div>
+</div>
+<div class="foundation">
+  <span>[[i:shield-lock]] Password rules and 2-step sign-in</span><span>[[i:user-shield]] Roles and approvals</span>
+  <span>[[i:history]] Full audit trail</span><span>[[i:language]] English and Bangla</span><span>[[i:database-export]] Nightly backups, off-site copy</span>
+</div>
+
+<h3>How the pieces share data</h3>
+<div class="g3">
+  <div class="card"><h4><span class="ic sm c-blue">[[i:git-merge]]</span>Linked records</h4><p>A shipment knows its order, its invoice, its LC and its bank bill. A claim knows its order and its factory. You can move from any record to the ones around it.</p></div>
+  <div class="card"><h4><span class="ic sm c-green">[[i:refresh-dot]]</span>Automatic posting</h4><p>When an invoice, receipt or payment is saved, the ledger entry is made by rules. Accounts staff review instead of typing.</p></div>
+  <div class="card"><h4><span class="ic sm c-red">[[i:bell-ringing]]</span>Alerts and reminders</h4><p>Late tasks, LCs about to expire, back-to-back bills falling due and approvals waiting are listed for each user.</p></div>
+</div>
+</section>
+
+<!-- A4 -->
+<section class="pb">
+<h2 class="sec" id="a4" data-toc="One order, from inquiry to closing"><span class="no">A4</span>One order, from inquiry to closing</h2>
+<p>This is the life of an order in the system. Each step is a screen your team already knows from daily work. The data entered in one step is used by every later step.</p>
+
+<div class="flowbox">
+  <h4><span class="ic sm c-blue">[[i:file-search]]</span>1. Win the order</h4>
+  <div class="steps" style="grid-template-columns:repeat(5,1fr)">
+    <div class="step"><span class="ic c-blue">[[i:inbox]]</span><div class="num">STEP 1</div><div class="t">Inquiry</div><div class="d">Buyer, style and target price are recorded.</div></div>
+    <div class="step"><span class="ic c-green">[[i:calculator]]</span><div class="num">STEP 2</div><div class="t">Cost sheet</div><div class="d">Materials, making, freight and margin are worked out.</div></div>
+    <div class="step"><span class="ic c-red">[[i:send]]</span><div class="num">STEP 3</div><div class="t">Price offer</div><div class="d">Offer to the buyer, approved by amount.</div></div>
+    <div class="step"><span class="ic c-yellow">[[i:thumb-up]]</span><div class="num">STEP 4</div><div class="t">Samples</div><div class="d">Sample, lab dip and trims approvals tracked.</div></div>
+    <div class="step"><span class="ic c-blue">[[i:file-check]]</span><div class="num">STEP 5</div><div class="t">Order confirmed</div><div class="d">Commission rate and dates are fixed on the order.</div></div>
+  </div>
+</div>
+
+<div class="flowbox">
+  <h4><span class="ic sm c-green">[[i:building-factory]]</span>2. Make the goods</h4>
+  <div class="steps" style="grid-template-columns:repeat(5,1fr)">
+    <div class="step"><span class="ic c-green">[[i:calendar-stats]]</span><div class="num">STEP 6</div><div class="t">T&amp;A calendar</div><div class="d">Tasks and dates made from a template.</div></div>
+    <div class="step"><span class="ic c-blue">[[i:scale]]</span><div class="num">STEP 7</div><div class="t">Factory choice</div><div class="d">RFQ, compare quotes, nominate the factory.</div></div>
+    <div class="step"><span class="ic c-red">[[i:file-description]]</span><div class="num">STEP 8</div><div class="t">Factory PO</div><div class="d">The factory accepts it in its portal.</div></div>
+    <div class="step"><span class="ic c-yellow">[[i:progress]]</span><div class="num">STEP 9</div><div class="t">Production</div><div class="d">Stage updates and photos arrive daily.</div></div>
+    <div class="step"><span class="ic c-green">[[i:microscope]]</span><div class="num">STEP 10</div><div class="t">Inspection</div><div class="d">Inline and final AQL, defects, CAPA.</div></div>
+  </div>
+</div>
+
+<div class="flowbox">
+  <h4><span class="ic sm c-red">[[i:ship]]</span>3. Ship and get paid</h4>
+  <div class="steps" style="grid-template-columns:repeat(5,1fr)">
+    <div class="step"><span class="ic c-red">[[i:file-invoice]]</span><div class="num">STEP 11</div><div class="t">Export papers</div><div class="d">Invoice, packing list, EXP, COO, shipping instruction.</div></div>
+    <div class="step"><span class="ic c-blue">[[i:container]]</span><div class="num">STEP 12</div><div class="t">Booking and ship</div><div class="d">Booking, containers, events, freight bills.</div></div>
+    <div class="step"><span class="ic c-yellow">[[i:building-bank]]</span><div class="num">STEP 13</div><div class="t">LC and bank</div><div class="d">Documents to bank, discrepancies, BTB LC.</div></div>
+    <div class="step"><span class="ic c-green">[[i:coin]]</span><div class="num">STEP 14</div><div class="t">Money in</div><div class="d">Commission invoice, receipt, share to factory.</div></div>
+    <div class="step"><span class="ic c-blue">[[i:circle-check]]</span><div class="num">STEP 15</div><div class="t">Close the order</div><div class="d">Claims settled, post-costing, order profit.</div></div>
+  </div>
+</div>
+
+<div class="g2">
+  <div class="callout"><h4><span class="ic sm">[[i:eye]]</span>What the buyer sees</h4><p>In the buyer portal: the buyer's own orders, T&amp;A, samples to approve, shipments with tracking, and the invoice and packing list to print. Nothing else.</p></div>
+  <div class="callout y"><h4><span class="ic sm c-yellow">[[i:eye-check]]</span>What the factory sees</h4><p>In the factory portal: only its own POs with the PO price (never the buyer price), a place to accept the PO, report production with photos, upload files and read QC results.</p></div>
+</div>
+</section>
+
+<!-- A5 -->
+<section class="pb">
+<h2 class="sec" id="a5" data-toc="Two business models, one system"><span class="no">A5</span>Two business models, one system</h2>
+<p>Every order is marked <strong>Agency</strong> (you earn a commission) or <strong>Direct export</strong> (you sell the goods). The same screens serve both; the money and the accounts follow the model.</p>
+
+<table class="tbl">
+  <tr><th style="width:22%"></th><th>Agency (buying-house commission)</th><th>Direct export</th></tr>
+  <tr><td class="k">Who sells to the buyer</td><td>The factory sells; you arrange and control the order</td><td>You sell and invoice the buyer</td></tr>
+  <tr><td class="k">What counts as your income</td><td>The commission only. The goods value is shown for information</td><td>The sale value, with cost of goods and margin</td></tr>
+  <tr><td class="k">Commercial invoice</td><td>Raised for the shipment. Booked as buyer money held (pass-through) or not at all (commission only); never as your sale</td><td>Finalised and posted as the export sale</td></tr>
+  <tr><td class="k">Factory</td><td>Nominated; its PO, production and QC are followed up</td><td>Booked and followed up; stock and costing apply</td></tr>
+  <tr><td class="k">LC</td><td>Buyer's LC to the factory is tracked; your own LC kept separate</td><td>Your own export LC, back-to-back LC and bank papers</td></tr>
+  <tr><td class="k">Profit view</td><td>Commission less costs, per order</td><td>Sale less all costs, per order</td></tr>
+</table>
+
+<h3>Commission set once, applied by rule</h3>
+<div class="g2">
+  <div class="card">
+    <h4><span class="ic sm c-blue">[[i:adjustments-horizontal]]</span>How commission is worked out</h4>
+    <ul class="check">
+      <li>Basis: percent of FOB value, per piece, per dozen, or fixed per order</li>
+      <li>Set at buyer level, in a commission agreement, on the order, or on one style line; the narrower setting wins</li>
+      <li>Frozen when the order is confirmed, so a later change never alters an old order</li>
+      <li>Paid in the currency of the order</li>
+      <li>A warning appears when the rate goes above the limit you set</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h4><span class="ic sm c-green">[[i:arrows-exchange]]</span>Two ways the money can travel</h4>
+    <ul class="check">
+      <li><strong>Commission only:</strong> the buyer pays the factory directly and you invoice your commission</li>
+      <li><strong>Pass-through:</strong> the buyer pays you, you keep your commission and pay the factory the rest</li>
+      <li>Factory payables, claims and recoveries are tracked in either case</li>
+      <li>Your own LC and a factory's LC kept apart, so one never mixes with the other</li>
+    </ul>
+  </div>
+</div>
+<div class="callout y"><h4><span class="ic sm c-yellow">[[i:alert-triangle]]</span>When is commission your income?</h4>
+<p>Your policy is a setting, not code. By default, commission is counted as income <strong>when the money is received</strong>; at shipment it stays as a memo (a receivable you can age). If your auditor prefers income at shipment, one setting changes it. Cash and bank books are correct either way. We suggest confirming the policy with your auditor before go-live.</p></div>
+</section>
+
+<!-- A6 -->
+<section class="pb">
+<h2 class="sec" id="a6" data-toc="Features 1: from inquiry to factory"><span class="no">A6</span>Features 1: from inquiry to factory</h2>
+<div class="g2">
+  <div class="card"><h4><span class="ic c-blue">[[i:users-group]]</span>Buyers, factories &amp; CRM</h4>
+    <ul class="check">
+      <li>Buyers, brands, factories and suppliers with contacts, addresses and bank accounts</li>
+      <li>Certificates and compliance papers with expiry dates</li>
+      <li>Opportunities, communication log and buyer visits with their costs</li>
+      <li>Factory evaluations and compliance audits with scores and results</li>
+      <li>Quick find from the top of every page</li>
+    </ul></div>
+  <div class="card"><h4><span class="ic c-green">[[i:shirt]]</span>Product &amp; samples</h4>
+    <ul class="check">
+      <li>Styles with size sets, colours and sizes</li>
+      <li>Bill of materials (BOM) for each style</li>
+      <li>Samples by type, with buyer comments and revisions</li>
+      <li>Lab dips and trims approvals tracked to approval</li>
+      <li>Seasons and HS codes kept as master lists</li>
+    </ul></div>
+  <div class="card"><h4><span class="ic c-red">[[i:report-money]]</span>Costing &amp; price offers</h4>
+    <ul class="check">
+      <li>Inquiries turned into cost sheets with cost heads and margin</li>
+      <li>Buyer Price Offer made from the cost sheet</li>
+      <li>Approval by amount: a larger offer goes to a higher approver</li>
+      <li>Commission agreements for each buyer</li>
+      <li>Cost sheet revisions kept, so an earlier cost can be compared</li>
+    </ul></div>
+  <div class="card"><h4><span class="ic c-yellow">[[i:calendar-stats]]</span>Orders &amp; Time and Action</h4>
+    <ul class="check">
+      <li>New order form for both agency and direct export orders</li>
+      <li>Order changes go through a revision, with approval above a set value</li>
+      <li>T&amp;A templates for the order kinds you run, such as commission with sampling, repeat without sampling, direct export</li>
+      <li>Delay reasons recorded for every late task</li>
+      <li>Order Board with filters and saved views</li>
+    </ul></div>
+  <div class="card"><h4><span class="ic c-blue">[[i:building-factory]]</span>Sourcing &amp; factory POs</h4>
+    <ul class="check">
+      <li>RFQ sent to chosen factories; quotes entered or sent back by the factory</li>
+      <li>Comparative statement and nomination of the factory</li>
+      <li>Factory PO with its own lines, accepted in the portal</li>
+      <li>Material booking for fabric and trims on direct orders</li>
+      <li>Factory evaluation history kept for the next order</li>
+    </ul></div>
+  <div class="card"><h4><span class="ic c-green">[[i:progress]]</span>Production follow-up</h4>
+    <ul class="check">
+      <li>Daily or stage-wise updates by the factory, with photos</li>
+      <li>Quantity done against the order, and expected ship date</li>
+      <li>Entry from a phone page, without logging in to the full system</li>
+      <li>Late stages flagged on the Order Board and in the daily e-mail</li>
+      <li>Everything kept on the order for later review</li>
+    </ul></div>
+</div>
+</section>
+
+<!-- A7 -->
+<section class="pb">
+<h2 class="sec" id="a7" data-toc="Features 2: quality, shipment, bank and commission"><span class="no">A7</span>Features 2: quality, shipment, bank and commission</h2>
+<div class="g2">
+  <div class="card"><h4><span class="ic c-red">[[i:microscope]]</span>Quality &amp; compliance</h4>
+    <ul class="check">
+      <li>AQL plans and inline and final inspections</li>
+      <li>Defect codes, defect counts by tap on a phone, photos</li>
+      <li>CAPA with root cause, action, owner and due date</li>
+      <li>Lab tests with pass or fail results</li>
+      <li>Factory sees its own QC results in the portal</li>
+    </ul></div>
+  <div class="card"><h4><span class="ic c-yellow">[[i:building-warehouse]]</span>Warehouse &amp; stock</h4>
+    <ul class="check">
+      <li>Goods received notes (GRN), lots and bins</li>
+      <li>Stock on hand, movements, transfers and counts</li>
+      <li>Reservation of stock for an order</li>
+      <li>Bill matching: PO, GRN and supplier bill</li>
+      <li>Stock reports and inventory valuation</li>
+    </ul></div>
+  <div class="card"><h4><span class="ic c-blue">[[i:file-invoice]]</span>Shipment &amp; export papers</h4>
+    <ul class="check">
+      <li>Proforma invoice and sales contract</li>
+      <li>Shipments with ex-factory date, ETD, ETA and bill of lading</li>
+      <li>Commercial invoice and packing list, ready to print</li>
+      <li>EXP form, bill of export, certificate of origin</li>
+      <li>Shipping instruction and permits</li>
+    </ul></div>
+  <div class="card"><h4><span class="ic c-green">[[i:container]]</span>Logistics &amp; tracking</h4>
+    <ul class="check">
+      <li>Bookings with forwarder, vessel and container details</li>
+      <li>Containers and seals</li>
+      <li>Tracking events from booking to arrival</li>
+      <li>Freight bills posted to cost</li>
+      <li>Shipment tracking visible to the buyer</li>
+    </ul></div>
+  <div class="card"><h4><span class="ic c-red">[[i:building-bank]]</span>LC &amp; bank desk</h4>
+    <ul class="check">
+      <li>Export LCs, amendments and orders on an LC</li>
+      <li>Back-to-back LCs and their acceptances</li>
+      <li>Documents sent to the bank, and discrepancies</li>
+      <li>Bank limits, packing credit and EDF</li>
+      <li>LC expiry and BTB maturity alerts by e-mail</li>
+    </ul></div>
+  <div class="card"><h4><span class="ic c-yellow">[[i:coin]]</span>Commission, claims &amp; export money</h4>
+    <ul class="check">
+      <li>Commission invoices and commission received</li>
+      <li>Bills for collection and export money received</li>
+      <li>Share of money to factories; factory payables</li>
+      <li>Buyer claims with lines, credit and debit notes</li>
+      <li>Recoveries from factory and post-costing</li>
+    </ul></div>
+</div>
+</section>
+
+<!-- A8 -->
+<section class="pb">
+<h2 class="sec" id="a8" data-toc="Features 3: accounts, people and setup"><span class="no">A8</span>Features 3: accounts, people and setup</h2>
+<div class="g2">
+  <div class="card"><h4><span class="ic c-blue">[[i:calculator]]</span>Accounts &amp; treasury</h4>
+    <ul class="check">
+      <li>Chart of accounts, journal and the ledger</li>
+      <li>Cash book, bank accounts, deposits, withdrawals, transfers</li>
+      <li>Cheque register and bank reconciliation with statement lines</li>
+      <li>Expenses, cash advances and approval by amount</li>
+      <li>Budgets with budget-versus-actual and a cash forecast</li>
+      <li>Foreign currency revaluation, month locks and year-end closing</li>
+      <li>Tax rates and tax deducted at source (TDS) report</li>
+    </ul></div>
+  <div class="card"><h4><span class="ic c-green">[[i:id-badge-2]]</span>People &amp; payroll</h4>
+    <ul class="check">
+      <li>Employees, departments, designations, holidays</li>
+      <li>Attendance, leave and correction requests</li>
+      <li>Payroll: salary types, process, payment, payslip, increment, arrear, overtime, deductions</li>
+      <li>Employee loans, advances and conveyance</li>
+      <li>Provident fund with member ledger and festival bonus</li>
+      <li>Recruitment, performance reviews and office travel</li>
+    </ul></div>
+  <div class="card"><h4><span class="ic c-red">[[i:device-desktop]]</span>Assets &amp; administration</h4>
+    <ul class="check">
+      <li>Asset register with categories and depreciation</li>
+      <li>Who holds which asset, handovers and repairs</li>
+      <li>Vehicles and office travel</li>
+      <li>Support tickets and reminders</li>
+      <li>Files attached to any record, with a size limit you set</li>
+    </ul></div>
+  <div class="card"><h4><span class="ic c-yellow">[[i:settings]]</span>Setup you control</h4>
+    <ul class="check">
+      <li>Currencies and exchange rates, branches and cost centres</li>
+      <li>Units, incoterms, payment terms, ports, HS codes, seasons</li>
+      <li>Posting rules, tax rates, number formats</li>
+      <li>Approval workflows and limits for each kind of document</li>
+      <li>Rates and limits are settings, not code, so they can change without a developer</li>
+    </ul></div>
+</div>
+
+<h3>Standard reports</h3>
+<table class="tbl compact">
+  <tr><th style="width:22%">Group</th><th>Reports</th></tr>
+  <tr><td class="k">Accounts</td><td>Trial balance, general ledger, income statement, balance sheet, cash flow, cash register, financial ratios, profit and loss, budget versus actual</td></tr>
+  <tr><td class="k">Buyers and suppliers</td><td>Customer and supplier ledgers, receivable and payable ageing, sales collection, party register</td></tr>
+  <tr><td class="k">Sales, purchase and cost</td><td>Order profit, purchase and sale summary, product purchase and sales, operating cost, expense report, tax deducted at source</td></tr>
+  <tr><td class="k">Stock</td><td>Stock report, inventory valuation, stock adjustment, stock on hand by warehouse, stock movements</td></tr>
+  <tr><td class="k">People and assets</td><td>Who holds which asset, provident fund register and fund statement</td></tr>
+</table>
+<p class="small muted">Most reports can be printed or exported. Extra reports can be added during the project.</p>
+</section>
+
+<!-- A9 -->
+<section class="pb">
+<h2 class="sec" id="a9" data-toc="The management view"><span class="no">A9</span>The management view</h2>
+<p>The Managing Director opens the system and sees the state of the business on one page. Other roles see the tab for their own area.</p>
+<div class="g4">
+  <div class="card"><h4><span class="ic c-blue">[[i:layout-dashboard]]</span>Management</h4><p>Orders confirmed, goods shipped, money received, cash position and items that need attention.</p></div>
+  <div class="card"><h4><span class="ic c-green">[[i:shirt]]</span>Merchandising</h4><p>Late T&amp;A tasks, samples due and open CAPAs, with the order and the person responsible.</p></div>
+  <div class="card"><h4><span class="ic c-red">[[i:file-invoice]]</span>Commercial</h4><p>Shipments due and late, LCs expiring, BTB bills falling due, EXP forms to submit.</p></div>
+  <div class="card"><h4><span class="ic c-yellow">[[i:calculator]]</span>Accounts</h4><p>Money to receive, factory payables, cash and bank, and the treasury position.</p></div>
+</div>
+
+<div class="g2">
+  <div class="card soft">
+    <h4><span class="ic sm c-navy">[[i:target-arrow]]</span>KPI targets against actual</h4>
+    <p>Set a monthly target and see the actual next to it:</p>
+    <ul class="check">
+      <li>Orders confirmed, in taka and in number</li>
+      <li>Goods shipped</li>
+      <li>Shipments on time (%)</li>
+      <li>Final inspections passed (%)</li>
+      <li>Commission received</li>
+      <li>Export money received</li>
+    </ul>
+  </div>
+  <div class="card soft">
+    <h4><span class="ic sm c-navy">[[i:mail-forward]]</span>Reports that come to your inbox</h4>
+    <p>Choose daily, weekly or monthly, and who receives each:</p>
+    <ul class="check">
+      <li>Management summary of the month</li>
+      <li>Shipments due and late (next 14 days)</li>
+      <li>Money to receive: open invoices and export money</li>
+      <li>LCs expiring, BTB bills due, EXP forms to submit</li>
+      <li>Late work in merchandising</li>
+      <li>Everything that needs attention, with approvals waiting</li>
+    </ul>
+  </div>
+</div>
+
+<div class="callout"><h4><span class="ic sm">[[i:filter]]</span>Saved views</h4>
+<p>Set the filters you like on the dashboard, the Order Board, Budget versus Actual or the audit log, and save them under a name. The next time you open the page, one click brings the same view back.</p></div>
+
+<h3>Order profit: the number most buying houses never see</h3>
+<div class="g3">
+  <div class="stat b"><div class="n">Pre-costing</div><div class="l">expected margin from the cost sheet</div></div>
+  <div class="stat g"><div class="n">Live</div><div class="l">income, claims and costs as they happen</div></div>
+  <div class="stat r"><div class="n">Post-costing</div><div class="l">final result when the order is closed</div></div>
+</div>
+<p class="small muted">Each order ends with a post-costing, so the next price offer to the same buyer is based on what the last order really earned.</p>
+</section>
+
+<!-- A10 -->
+<section class="pb">
+<h2 class="sec" id="a10" data-toc="Portals, phones and ease of use"><span class="no">A10</span>Portals, phones and ease of use</h2>
+<div class="g3">
+  <div class="card"><h4><span class="ic c-blue">[[i:user-circle]]</span>Buyer portal</h4>
+    <ul class="check">
+      <li>Own orders and Time &amp; Action</li>
+      <li>Samples to review; answer approve or comment online</li>
+      <li>Shipments with tracking</li>
+      <li>Invoices and packing lists to print</li>
+      <li>Always the latest status, no e-mail needed</li>
+    </ul></div>
+  <div class="card"><h4><span class="ic c-green">[[i:building-factory]]</span>Factory portal</h4>
+    <ul class="check">
+      <li>Own purchase orders, with PO price only</li>
+      <li>Accept or answer a PO</li>
+      <li>Report production, with photos</li>
+      <li>Upload files and documents</li>
+      <li>QC results for its own orders</li>
+    </ul></div>
+  <div class="card"><h4><span class="ic c-red">[[i:id-badge-2]]</span>Employee panel</h4>
+    <ul class="check">
+      <li>Check in and out; month view; correction request</li>
+      <li>Leave, loan and advance requests, with status</li>
+      <li>Payslip and own records</li>
+      <li>Expense claims and conveyance</li>
+      <li>Sees only their own data</li>
+    </ul></div>
+</div>
+
+<div class="g2">
+  <div class="feat"><span class="ic c-yellow">[[i:device-mobile]]</span><div><h4>Phone pages for the factory floor</h4><p>Quick production entry, camera photos and tap-to-count defects, on any phone with a browser. No app to install.</p></div></div>
+  <div class="feat"><span class="ic c-blue">[[i:language]]</span><div><h4>English and Bangla (বাংলা)</h4><p>Each user chooses the language of the screens. Switch any time from the top bar.</p></div></div>
+  <div class="feat"><span class="ic c-green">[[i:search]]</span><div><h4>Find anything fast</h4><p>One search box finds an order, style, buyer, factory, invoice or LC. A second box filters the menu as you type.</p></div></div>
+  <div class="feat"><span class="ic c-red">[[i:file-spreadsheet]]</span><div><h4>Excel in, Excel out</h4><p>Master data can be imported from Excel. Lists and reports can be exported or printed.</p></div></div>
+  <div class="feat"><span class="ic c-yellow">[[i:bell-ringing]]</span><div><h4>Notifications and reminders</h4><p>A bell for approvals and alerts, reminders on a record, and templates for e-mail and SMS messages.</p></div></div>
+  <div class="feat"><span class="ic c-blue">[[i:list-check]]</span><div><h4>My Approvals</h4><p>Every document waiting for you, in one list: open it, approve or send it back.</p></div></div>
+</div>
+
+<div class="callout g"><h4><span class="ic sm c-green">[[i:thumb-up]]</span>Why this matters</h4>
+<p>A system is only as good as the data in it. When factories report in their own portal and merchandisers see the answer at once, the data is fresh and trusted. That is what makes the dashboard and the profit figures reliable.</p></div>
+</section>
+
+<!-- A11 -->
+<section class="pb">
+<h2 class="sec" id="a11" data-toc="Control, approvals and security"><span class="no">A11</span>Control, approvals and security</h2>
+<p>A system that holds orders, prices and bank papers must also protect them. The controls below are built in and set by you.</p>
+<div class="g2">
+  <div class="card"><h4><span class="ic c-blue">[[i:user-shield]]</span>Who can do what</h4>
+    <ul class="check">
+      <li>Roles and permissions down to each screen and action</li>
+      <li>Create your own roles, for example Merchandiser, QC, Commercial, Accounts</li>
+      <li>Buyers, factories and employees see only their own data</li>
+    </ul></div>
+  <div class="card"><h4><span class="ic c-green">[[i:signature]]</span>Approval with limits</h4>
+    <ul class="check">
+      <li>Approval chains for price offers, order changes, factory POs, expenses, buyer-visit costs and leave</li>
+      <li>Two levels by amount: a larger value needs a higher approver</li>
+      <li>The person who prepares a document cannot approve it (separation of duties)</li>
+    </ul></div>
+  <div class="card"><h4><span class="ic c-red">[[i:history]]</span>Audit trail</h4>
+    <ul class="check">
+      <li>Every change is logged: who, what, when, old and new value</li>
+      <li>Login history for every user</li>
+      <li>Saved views of the log for quick review</li>
+    </ul></div>
+  <div class="card"><h4><span class="ic c-yellow">[[i:lock-check]]</span>Safe sign-in</h4>
+    <ul class="check">
+      <li>Password length, mixed case, symbols, expiry and no re-use</li>
+      <li>Lock after five wrong tries; automatic sign-out when idle</li>
+      <li>2-step sign-in with an authenticator app, optional or required for chosen roles</li>
+      <li>List of where each user is signed in, with a button to end a session</li>
+    </ul></div>
+  <div class="card"><h4><span class="ic c-blue">[[i:calendar-check]]</span>Books that stay closed</h4>
+    <ul class="check">
+      <li>Month locks and year-end closing stop edits to past periods</li>
+      <li>Money cannot leave an account that has no balance</li>
+      <li>Every ledger entry must balance</li>
+    </ul></div>
+  <div class="card"><h4><span class="ic c-green">[[i:database-export]]</span>Backups and health</h4>
+    <ul class="check">
+      <li>Nightly backup, checked after it is made</li>
+      <li>Off-site copy to an FTP(S) or S3 store</li>
+      <li>A System Health page and go-live check: PHP, folders, database, scheduled jobs and backups</li>
+    </ul></div>
+</div>
+</section>
+
+<!-- A12 -->
+<section class="pb">
+<h2 class="sec" id="a12" data-toc="How the project will run"><span class="no">A12</span>How the project will run</h2>
+<p>The system is built. The project is about <strong>fitting it to your house</strong> and moving your people and your live orders onto it safely.</p>
+
+<div class="steps" style="grid-template-columns:repeat(4,1fr);margin-top:10px">
+  <div class="step"><span class="ic lg c-blue">[[i:presentation]]</span><div class="num">WEEKS 1–2</div><div class="t">Study and set up</div><div class="d">Kick-off workshop. Map your workflow, documents, commission rules, approval limits and T&amp;A templates. Prepare the server.</div></div>
+  <div class="step"><span class="ic lg c-green">[[i:file-import]]</span><div class="num">WEEKS 3–4</div><div class="t">Data and rules</div><div class="d">Load buyers, factories, styles, banks and opening balances. Create users and roles. Set document formats.</div></div>
+  <div class="step"><span class="ic lg c-red">[[i:checklist]]</span><div class="num">WEEKS 5–6</div><div class="t">Test and train</div><div class="d">Your team tests with real orders. Role-wise training. We fix the points found.</div></div>
+  <div class="step"><span class="ic lg c-yellow">[[i:rocket]]</span><div class="num">WEEK 7 ON</div><div class="t">Go live and support</div><div class="d">Live orders move in. Close support for 30 days. Review at the end of the first month.</div></div>
+</div>
+
+<h3>Milestones and sign-off</h3>
+<table class="tbl">
+  <tr><th style="width:5%">#</th><th style="width:25%">Milestone</th><th>What you get</th><th style="width:16%">Indicative</th></tr>
+  <tr><td class="c">1</td><td class="k">Scope confirmed</td><td>Workshop notes, final list of rules, approval limits, formats and open decisions</td><td>Week 2</td></tr>
+  <tr><td class="c">2</td><td class="k">System ready</td><td>Server set up, masters and opening balances loaded, users and roles created</td><td>Week 4</td></tr>
+  <tr><td class="c">3</td><td class="k">UAT passed</td><td>All acceptance tests in Part C passed, with a signed UAT note</td><td>Week 6</td></tr>
+  <tr><td class="c">4</td><td class="k">Go-live</td><td>Live orders on the system; users trained; user guide handed over</td><td>Week 7</td></tr>
+  <tr><td class="c">5</td><td class="k">Close of support</td><td>30-day review: open issues closed, first month-end reviewed with accounts</td><td>Week 11</td></tr>
+</table>
+
+<div class="callout g"><h4><span class="ic sm c-green">[[i:shield-check]]</span>A safe way to start</h4>
+<p>We suggest a <strong>parallel run</strong> in weeks 5 and 6: take 3 to 5 live orders, run them in the ERP and in your current way, and compare. When your team is sure, all new orders go in the ERP, and old open orders are entered when they next change.</p></div>
+</section>
+
+<!-- A13 -->
+<section class="pb">
+<h2 class="sec" id="a13" data-toc="What we need from you, training and support"><span class="no">A13</span>What we need from you, training and support</h2>
+<div class="g3">
+  <div class="card"><h4><span class="ic c-blue">[[i:user-star]]</span>People</h4>
+    <ul class="check">
+      <li>One project owner with authority to decide</li>
+      <li>One champion from each team: merchandising, QC, commercial, accounts, HR</li>
+      <li>Two or three hours a week from each champion in the first six weeks</li>
+      <li>Testers for UAT</li>
+    </ul></div>
+  <div class="card"><h4><span class="ic c-green">[[i:file-spreadsheet]]</span>Data and papers</h4>
+    <ul class="check">
+      <li>Buyer, factory and supplier lists</li>
+      <li>Style list and current open orders</li>
+      <li>Bank accounts, LC and limit details</li>
+      <li>Opening balances and your chart of accounts</li>
+      <li>Employee list and salary structure</li>
+      <li>Samples of your invoice, packing list and other papers</li>
+    </ul></div>
+  <div class="card"><h4><span class="ic c-red">[[i:gavel]]</span>Decisions</h4>
+    <ul class="check">
+      <li>Commission rules and the income policy</li>
+      <li>Approval limits by amount</li>
+      <li>Who holds which role</li>
+      <li>Hosting choice and server access</li>
+      <li>Date for the parallel run and go-live</li>
+    </ul></div>
+</div>
+
+<h3>Training</h3>
+<table class="tbl compact">
+  <tr><th style="width:24%">Group</th><th>Covers</th><th style="width:14%">Format</th></tr>
+  <tr><td class="k">Management</td><td>Dashboard, KPIs, approvals, e-mail reports, order profit</td><td>Half day</td></tr>
+  <tr><td class="k">Merchandising and costing</td><td>Inquiry, cost sheet, price offer, order, T&amp;A, samples, revisions</td><td>1 day</td></tr>
+  <tr><td class="k">Sourcing, production and QC</td><td>RFQ, factory PO, production updates, inspection, CAPA, phone pages</td><td>1 day</td></tr>
+  <tr><td class="k">Commercial and shipping</td><td>Export papers, bookings, LC, BTB LC, bank documents</td><td>1 day</td></tr>
+  <tr><td class="k">Accounts and finance</td><td>Posting, commission and claims, bank reconciliation, month close, reports</td><td>1.5 days</td></tr>
+  <tr><td class="k">HR and admin</td><td>Employees, attendance, payroll, PF, assets</td><td>1 day</td></tr>
+  <tr><td class="k">Buyers and factories</td><td>A short guide and a live session for portal users</td><td>1 hour each</td></tr>
+</table>
+
+<div class="g2">
+  <div class="card soft"><h4><span class="ic sm c-navy">[[i:headset]]</span>Support after go-live</h4>
+    <ul class="check">
+      <li>Close support for 30 days: phone, WhatsApp and e-mail</li>
+      <li>Support hours Saturday to Thursday, 10:00 AM to 7:00 PM</li>
+      <li>Fixes for errors found after go-live</li>
+      <li>An annual support plan to follow; terms in the commercial offer</li>
+    </ul></div>
+  <div class="card soft"><h4><span class="ic sm c-navy">[[i:books]]</span>Handover</h4>
+    <ul class="check">
+      <li>User guide for each role</li>
+      <li>Technical document for your IT team</li>
+      <li>Admin guide: backups, users, settings</li>
+      <li>Source and database handover terms as agreed in the offer</li>
+    </ul></div>
+</div>
+</section>
+
+<!-- A14 -->
+<section class="pb">
+<h2 class="sec" id="a14" data-toc="Risks and how we handle them"><span class="no">A14</span>Risks and how we handle them</h2>
+<table class="tbl">
+  <tr><th style="width:24%">Risk</th><th>How we handle it</th><th style="width:9%">Level</th></tr>
+  <tr><td class="k">Data is not ready; lists are in many files</td><td>We give Excel templates for each master list and load them with the import tool. We start with open orders only, not the whole history.</td><td><span class="pill y">Medium</span></td></tr>
+  <tr><td class="k">Staff keep working the old way</td><td>Role-wise training, a champion in each team, a parallel run, Bangla screens, phone pages. Management reads the dashboard, not Excel.</td><td><span class="pill r">High</span></td></tr>
+  <tr><td class="k">Accounting policy is not decided (commission income, exchange rates)</td><td>Both policies are settings. We decide with you and your auditor in week 2 and record it in the SRS.</td><td><span class="pill y">Medium</span></td></tr>
+  <tr><td class="k">Hosting does not suit the system (PHP version, scheduled jobs)</td><td>We check the server in week 1. The go-live check page tests PHP, folders, database, scheduled jobs and backups. We suggest a VPS if a shared server falls short.</td><td><span class="pill y">Medium</span></td></tr>
+  <tr><td class="k">Scope grows during the project</td><td>Every extra item is written down, estimated and agreed before work starts. Ideas that are not urgent go into a later phase.</td><td><span class="pill y">Medium</span></td></tr>
+  <tr><td class="k">Loss of data or a security incident</td><td>Nightly backup with an off-site copy, 2-step sign-in, audit trail, roles and month locks.</td><td><span class="pill g">Low</span></td></tr>
+  <tr><td class="k">Key person leaves on either side</td><td>Written documents, a second trained user per area, and Softech names a backup contact.</td><td><span class="pill g">Low</span></td></tr>
+</table>
+
+<h3>What is not in this proposal</h3>
+<div class="g2">
+  <ul class="cross">
+    <li>Direct bank or customs system connections (bank APIs)</li>
+    <li>Buyer EDI links</li>
+    <li>Native Android or iPhone apps (phone pages work in the browser)</li>
+  </ul>
+  <ul class="cross">
+    <li>Several companies in one installation (one company, many branches)</li>
+    <li>Machine or biometric device integration</li>
+    <li>AI or forecasting features</li>
+  </ul>
+</div>
+<p class="small muted">These can be added later as separate work if you need them. We list them so that nothing is assumed.</p>
+</section>
+
+<!-- A15 -->
+<section class="pb">
+<h2 class="sec" id="a15" data-toc="Commercial terms and about Softech Bangladesh"><span class="no">A15</span>Commercial terms and about Softech Bangladesh</h2>
+<div class="callout y"><h4><span class="ic sm c-yellow">[[i:receipt]]</span>Commercial terms</h4>
+<p>We will share commercial terms separately, after the workshop has confirmed the scope. The offer will state: price for setup, data loading and training; hosting advice and cost; the warranty period; annual support; and the terms for ownership and handover of the source code and database.</p></div>
+
+<h3>About Softech Bangladesh</h3>
+<p>Softech Bangladesh designs and builds business software, websites and ERP systems for companies in Bangladesh, from offices in Dhaka and Mymensingh. Our motto is <strong>Changes for the Better</strong>: we measure our work by what changes in your business after go-live, not by the number of screens delivered.</p>
+<div class="g3">
+  <div class="card"><h4><span class="ic sm c-blue">[[i:tools]]</span>We build</h4><p>The system is our own work, built on open and well-known technology, so your IT team and other developers can maintain it.</p></div>
+  <div class="card"><h4><span class="ic sm c-green">[[i:users]]</span>We train</h4><p>Your people learn on their own work, role by role, in the language they prefer.</p></div>
+  <div class="card"><h4><span class="ic sm c-red">[[i:headset]]</span>We stay</h4><p>One contact person, close support after go-live and a plan for the years after.</p></div>
+</div>
+
+<div class="g2">
+  <div class="office"><span class="ic lg c-blue">[[i:building]]</span><div><h4>Dhaka office</h4><p>148, Nur Mension, South Pirerbag, Dhaka</p></div></div>
+  <div class="office"><span class="ic lg c-green">[[i:building]]</span><div><h4>Mymensingh office</h4><p>9/B, Shayamachoron Ray Road, Mymensingh Sadar, Mymensingh-2200</p></div></div>
+  <div class="office"><span class="ic lg c-red">[[i:phone]]</span><div><h4>Phone &amp; WhatsApp</h4><p>+880 1779-325718<br>Saturday to Thursday, 10:00 AM to 7:00 PM</p></div></div>
+  <div class="office"><span class="ic lg c-yellow">[[i:mail]]</span><div><h4>E-mail &amp; web</h4><p>info@softech.com.bd<br>softech.com.bd</p></div></div>
+</div>
+<p class="small muted">Softech Bangladesh · VAT BIN 006308938-1301</p>
+
+<h2 class="sec" id="a16" data-toc="Next steps" style="margin-top:20px"><span class="no">A16</span>Next steps</h2>
+<div class="steps" style="grid-template-columns:repeat(4,1fr)">
+  <div class="step"><span class="ic lg c-blue">[[i:presentation]]</span><div class="num">STEP 1</div><div class="t">See it working</div><div class="d">A live walk-through with sample orders, for management and each department.</div></div>
+  <div class="step"><span class="ic lg c-green">[[i:list-check]]</span><div class="num">STEP 2</div><div class="t">Shape the scope</div><div class="d">You tell us what to add, remove or change. We update Part C.</div></div>
+  <div class="step"><span class="ic lg c-red">[[i:receipt]]</span><div class="num">STEP 3</div><div class="t">Agree terms</div><div class="d">Commercial offer and agreement signed; Part C approved.</div></div>
+  <div class="step"><span class="ic lg c-yellow">[[i:rocket]]</span><div class="num">STEP 4</div><div class="t">Kick-off</div><div class="d">The workshop opens week 1 of the project.</div></div>
+</div>
+</section>

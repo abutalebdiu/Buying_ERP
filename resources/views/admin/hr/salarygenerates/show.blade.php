@@ -162,5 +162,3 @@
 
 @endsection
 
-@include('admin.components.toster')
-@include('admin.components.tosterjs')

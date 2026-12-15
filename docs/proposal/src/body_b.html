@@ -1,0 +1,173 @@
+<!-- ===================== PART B ===================== -->
+<section class="pb">
+<div class="part" id="pb" data-toc-part="Part B · Technical overview for your IT team">
+  <div class="lbl">Part B</div>
+  <h1>Technical overview for your IT team</h1>
+  <p>How the system is built, how it posts the accounts, how it is protected, and what it needs to run.</p>
+</div>
+
+<h2 class="sec" id="b1" data-toc="Architecture"><span class="no">B1</span>Architecture</h2>
+<p>A web system with one database. Everyone, inside or outside your office, uses it through a browser. Business rules sit in one layer, so the admin panel, the portals and the phone pages all follow the same rules.</p>
+
+<div class="flowbox">
+  <h4><span class="ic sm c-blue">[[i:users]]</span>Who uses it</h4>
+  <div class="g6" style="margin-bottom:6px">
+    <div class="stat b"><div class="l"><strong>Staff</strong><br>admin panel</div></div>
+    <div class="stat g"><div class="l"><strong>Buyers</strong><br>buyer portal</div></div>
+    <div class="stat r"><div class="l"><strong>Factories</strong><br>factory portal</div></div>
+    <div class="stat y"><div class="l"><strong>Employees</strong><br>employee panel</div></div>
+    <div class="stat b"><div class="l"><strong>Floor staff</strong><br>phone pages</div></div>
+    <div class="stat g"><div class="l"><strong>Management</strong><br>dashboard, e-mail</div></div>
+  </div>
+</div>
+
+<div class="card" style="display:flex;gap:12px;align-items:center;margin-bottom:6px"><span class="pill" style="min-width:104px;text-align:center">PRESENTATION</span><div><strong>Blade pages with Bootstrap 5.</strong> English and Bangla language files; the same screens work on desktop and phone.</div></div>
+<div class="card" style="display:flex;gap:12px;align-items:center;margin-bottom:6px"><span class="pill g" style="min-width:104px;text-align:center">APPLICATION</span><div><strong>Laravel 13 on PHP 8.5.</strong> Routes, controllers, input validation, permission checks on every screen and action, throttling on sign-in and portal actions.</div></div>
+<div class="card" style="display:flex;gap:12px;align-items:center;margin-bottom:6px"><span class="pill r" style="min-width:104px;text-align:center">BUSINESS RULES</span><div><strong>One rule layer:</strong> commission, costing and price offers, order and T&amp;A, approvals, export documents, LC, income and claims, treasury, posting engine, security and backup.</div></div>
+<div class="card" style="display:flex;gap:12px;align-items:center;margin-bottom:6px"><span class="pill y" style="min-width:104px;text-align:center">DATA</span><div><strong>MySQL or MariaDB, 284 tables.</strong> Records are marked deleted, not erased. Every change is written to the audit log. Files and photos in a protected folder.</div></div>
+<div class="card" style="display:flex;gap:12px;align-items:center;margin-bottom:12px"><span class="pill n" style="min-width:104px;text-align:center">SERVICES</span><div><strong>Scheduled jobs</strong> (one cron line): nightly backup, e-mailed reports, reminders. <strong>E-mail and SMS</strong> gateways. <strong>Off-site backup</strong> to FTP(S) or S3.</div></div>
+
+<div class="callout"><h4><span class="ic sm">[[i:bulb]]</span>Why this design</h4>
+<p>One database and one rule layer mean one version of the truth. A factory update, a bank submission and a ledger entry all pass through the same checks. There is no nightly "sync" between modules that can fail.</p></div>
+</section>
+
+<!-- B2 -->
+<section class="pb">
+<h2 class="sec" id="b2" data-toc="Technology and server needs"><span class="no">B2</span>Technology and server needs</h2>
+<table class="tbl">
+  <tr><th style="width:24%">Item</th><th>Choice</th><th style="width:34%">Note</th></tr>
+  <tr><td class="k">Language and framework</td><td>PHP 8.5, Laravel 13</td><td>Open source, large community</td></tr>
+  <tr><td class="k">Database</td><td>MySQL 8 or MariaDB 10.6 and above (InnoDB, utf8mb4)</td><td>Bangla text stored correctly</td></tr>
+  <tr><td class="k">Front end</td><td>Blade templates, Bootstrap 5, Bootstrap Icons</td><td>No separate app to install</td></tr>
+  <tr><td class="k">Printing and export</td><td>mPDF and DomPDF for PDF; Laravel Excel for Excel</td><td>Invoices, packing lists, payslips, reports</td></tr>
+  <tr><td class="k">Scheduler</td><td>Laravel scheduler, started by one cron line each minute</td><td>Backups, reports, reminders</td></tr>
+  <tr><td class="k">Web server</td><td>Apache or Nginx with PHP-FPM, HTTPS</td><td>cPanel or a VPS</td></tr>
+  <tr><td class="k">Browsers</td><td>Current Chrome, Edge, Firefox, Safari; phone browsers</td><td></td></tr>
+</table>
+
+<h3>Suggested hosting</h3>
+<div class="g2">
+  <div class="card"><h4><span class="ic sm c-blue">[[i:server]]</span>Option 1: cPanel server</h4>
+    <ul class="check">
+      <li>Lowest cost and quick to start</li>
+      <li>Needs PHP 8.5, cron access and enough disk for files and backups</li>
+      <li>We check the server in week 1 and tell you if it falls short</li>
+    </ul></div>
+  <div class="card"><h4><span class="ic sm c-green">[[i:server]]</span>Option 2: VPS (suggested)</h4>
+    <ul class="check">
+      <li>Full control of PHP version, cron, backups and security</li>
+      <li>A server with 2 vCPU and 4 GB RAM is a comfortable start; we confirm at kick-off</li>
+      <li>Room to grow with users, photos and documents</li>
+    </ul></div>
+</div>
+<p class="small muted">Hosting fees are paid by you to the hosting provider and are not part of the software price, unless the commercial offer says otherwise.</p>
+
+<h3>Sizing and growth</h3>
+<p>The system has no fixed user limit. How many people can work at the same time depends on the server. Photos and documents are the part that grows fastest, so the file store and backup space are planned at kick-off and checked in the monthly review.</p>
+</section>
+
+<!-- B3 -->
+<section class="pb">
+<h2 class="sec" id="b3" data-toc="Automatic accounting"><span class="no">B3</span>Automatic accounting</h2>
+<p>Accounts staff should review, not re-type. When a business record is saved, the system makes its ledger entry from a <strong>posting rule</strong>. Each rule names the account debited and the account credited, and you can read and change the rules on the Posting Rules screen.</p>
+
+<table class="tbl">
+  <tr><th style="width:27%">When this is saved</th><th>The ledger shows</th></tr>
+  <tr><td class="k">Commercial invoice (final)</td><td>The export sale (direct export), or buyer money held for the factory (pass-through). Nothing for commission-only orders, where the buyer pays the factory.</td></tr>
+  <tr><td class="k">Commission invoice</td><td>A memo under the default policy (income on receipt). Income at shipment if the IFRS 15 setting is chosen.</td></tr>
+  <tr><td class="k">Commission received</td><td>Money into the bank and the commission as income, or the receivable cleared.</td></tr>
+  <tr><td class="k">Export money received and shared out</td><td>Money into the bank; each factory's share moved to what you owe it, then paid.</td></tr>
+  <tr><td class="k">Factory payable and payment</td><td>What you owe a factory out of the buyer's money, and its payment.</td></tr>
+  <tr><td class="k">Credit or debit note, factory recovery</td><td>The effect of a claim on the buyer, the factory and your commission.</td></tr>
+  <tr><td class="k">Freight bill</td><td>Freight cost and what is owed to the forwarder, then payment.</td></tr>
+  <tr><td class="k">BTB bill, packing credit, EDF</td><td>The bank liability when accepted or drawn, and its settlement.</td></tr>
+  <tr><td class="k">Foreign currency revaluation</td><td>Exchange gain or loss on open foreign balances, reversed at the start of the next period.</td></tr>
+  <tr><td class="k">Expenses, payments, payroll, depreciation</td><td>Posted by the accounts module with its own rules and approvals.</td></tr>
+</table>
+
+<div class="g2">
+  <div class="callout g"><h4><span class="ic sm c-green">[[i:checks]]</span>Built-in guards</h4>
+    <ul class="check">
+      <li>Debits always equal credits</li>
+      <li>A changed record restates its entry; a deleted record reverses it</li>
+      <li>Nothing posts in a closed year or a locked month</li>
+      <li>Money cannot leave an account with no balance</li>
+    </ul></div>
+  <div class="callout y"><h4><span class="ic sm c-yellow">[[i:alert-triangle]]</span>No half entries</h4>
+    <p>If a posting rule is missing, the record posts nothing and appears on the Finance Desk as "needs a rule". It never posts half an entry. Your accountant fixes the rule once and the record posts.</p></div>
+</div>
+<p class="small muted">Your chart of accounts and opening balances are loaded in weeks 3 and 4. The rules are reviewed with your accountant, and your auditor can see exactly which account each event uses.</p>
+</section>
+
+<!-- B4 -->
+<section class="pb">
+<h2 class="sec" id="b4" data-toc="Security and data protection"><span class="no">B4</span>Security and data protection</h2>
+<div class="g2">
+  <div class="card"><h4><span class="ic c-blue">[[i:lock-check]]</span>Sign-in</h4>
+    <ul class="check">
+      <li>Password rules: length, mixed case, symbols, expiry, no re-use of old passwords</li>
+      <li>Name locked for a while after five wrong tries</li>
+      <li>Sign-out after a set idle time</li>
+      <li>2-step sign-in with an authenticator app (TOTP) and recovery codes; off, optional or required for chosen roles</li>
+      <li>List of where each user is signed in, with a button to end a session</li>
+    </ul></div>
+  <div class="card"><h4><span class="ic c-green">[[i:user-shield]]</span>Access</h4>
+    <ul class="check">
+      <li>Permission on every screen and action; roles are groups of permissions</li>
+      <li>Separate sign-in and rules for staff, buyers, factories and employees</li>
+      <li>Portal users see only their own records, checked on the server for each request</li>
+      <li>A factory sees its PO price, never the buyer's price</li>
+    </ul></div>
+  <div class="card"><h4><span class="ic c-red">[[i:history]]</span>Accountability</h4>
+    <ul class="check">
+      <li>Audit log: who changed what, when, and the old and new value</li>
+      <li>Login history for all users</li>
+      <li>Approvals with amount limits and separation of duties</li>
+      <li>Records are marked deleted rather than erased, so history stays</li>
+    </ul></div>
+  <div class="card"><h4><span class="ic c-yellow">[[i:shield-check]]</span>Application safety</h4>
+    <ul class="check">
+      <li>Input checked on every form; protection against form forgery (CSRF)</li>
+      <li>Rate limits on sign-in and portal actions</li>
+      <li>Stored passwords hashed; stored secrets such as FTP passwords encrypted</li>
+      <li>Uploaded files kept in a protected folder, with a size limit you set</li>
+      <li>HTTPS for all traffic</li>
+    </ul></div>
+</div>
+<div class="callout"><h4><span class="ic sm">[[i:info-circle]]</span>Your data is yours</h4>
+<p>The database sits on your server. Backups are in your hands. Handover terms for the database and source code are written in the commercial offer.</p></div>
+</section>
+
+<!-- B5 -->
+<section class="pb">
+<h2 class="sec" id="b5" data-toc="Backup, operations and integrations"><span class="no">B5</span>Backup, operations and integrations</h2>
+<div class="g2">
+  <div class="card"><h4><span class="ic c-blue">[[i:database-export]]</span>Backup</h4>
+    <ul class="check">
+      <li>Nightly backup at a time you choose (default 2:00 AM)</li>
+      <li>Each backup is checked after it is made, and shown as "done and checked" or "failed"</li>
+      <li>A number of recent backups kept on the server (default 14)</li>
+      <li>Off-site copy to an FTP(S) server or S3 store, with its own retention (default 30)</li>
+      <li>A restore test is part of the acceptance tests</li>
+    </ul></div>
+  <div class="card"><h4><span class="ic c-green">[[i:heartbeat]]</span>Health and go-live check</h4>
+    <ul class="check">
+      <li>A System Health page shows PHP version, settings, folders, database, scheduled jobs and backup state</li>
+      <li>A go-live check lists what to fix before live use: debug off, production mode, correct URL, backup on, off-site copy on</li>
+      <li>A maintenance mode for planned updates</li>
+    </ul></div>
+</div>
+
+<h3>Integrations and data exchange</h3>
+<table class="tbl">
+  <tr><th style="width:26%">Connection</th><th>What it does</th><th style="width:15%">In this offer</th></tr>
+  <tr><td class="k">E-mail (SMTP)</td><td>Notifications, scheduled management reports, password reset; message templates you can edit</td><td><span class="pill g">Included</span></td></tr>
+  <tr><td class="k">SMS gateway</td><td>SMS alerts and a history of messages sent. You supply the gateway account.</td><td><span class="pill g">Included</span></td></tr>
+  <tr><td class="k">Excel import and export</td><td>Master data in; lists and reports out</td><td><span class="pill g">Included</span></td></tr>
+  <tr><td class="k">FTP(S) or S3</td><td>Off-site copy of backups</td><td><span class="pill g">Included</span></td></tr>
+  <tr><td class="k">Integration log</td><td>A record of calls to outside services, for IT review</td><td><span class="pill g">Included</span></td></tr>
+  <tr><td class="k">Bank and customs links</td><td>Direct connection to bank or customs systems (bank APIs)</td><td><span class="pill n">Not included</span></td></tr>
+  <tr><td class="k">Buyer EDI</td><td>Electronic order exchange with a buyer's system</td><td><span class="pill n">Not included</span></td></tr>
+</table>
+<p class="small muted">Items marked "not included" can be quoted as separate work once the exact formats are known.</p>
+</section>

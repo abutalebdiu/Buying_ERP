@@ -71,7 +71,7 @@ class Board
     /** Query keys a saved view may keep (filters only; never a page number or a token). */
     public const VIEW_KEYS = ['tab', 'month', 'branch_id', 'year', 'financial_year_id', 'budget_id', 'upto', 'cost_center_id', 'department_id',
         'employee_id', 'search', 'start_date', 'end_date', 'event', 'actor', 'model', 'guard', 'status', 'stage', 'buyer_id', 'factory_id',
-        'merchandiser_id', 'service', 'direction', 'per_page'];
+        'merchandiser_id', 'service', 'direction', 'per_page', 'order_status', 'customer_id'];
 
     public static function setting(string $key)
     {

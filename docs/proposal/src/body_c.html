@@ -1,0 +1,249 @@
+<!-- ===================== PART C ===================== -->
+<section class="pb">
+<div class="part" id="pc" data-toc-part="Part C · Software Requirement Specification (SRS)">
+  <div class="lbl">Part C</div>
+  <h1>Software Requirement Specification</h1>
+  <p>Scope, users, business rules, requirements, acceptance tests and decisions. This part is the basis for sign-off.</p>
+</div>
+
+<h2 class="sec" id="c1" data-toc="Introduction and scope"><span class="no">C1</span>Introduction and scope</h2>
+<div class="g2">
+  <div class="card"><h4><span class="ic sm c-blue">[[i:target-arrow]]</span>Purpose</h4>
+    <p>To define what the Buying House ERP will do for A Reputed Buying House, so that both sides agree on the scope, can test the result and can judge the work as done.</p>
+    <h4 style="margin-top:8px"><span class="ic sm c-green">[[i:users-group]]</span>Audience</h4>
+    <p>Management, department heads and IT of A Reputed Buying House; the Softech Bangladesh project team.</p></div>
+  <div class="card"><h4><span class="ic sm c-green">[[i:circle-check]]</span>In scope</h4>
+    <ul class="check">
+      <li>Buying-house (agency) and direct export orders</li>
+      <li>Buyers, factories, products, samples, costing, price offers</li>
+      <li>Orders, T&amp;A, sourcing, production follow-up, quality, stock</li>
+      <li>Export papers, logistics, LC, BTB LC, bank documents</li>
+      <li>Commission, export money, claims, notes, recoveries</li>
+      <li>Accounts, treasury, HR, payroll, assets</li>
+      <li>Buyer portal, factory portal, employee panel, phone pages</li>
+      <li>Dashboards, reports, roles, approvals, audit, backup</li>
+      <li>Setup, data loading, training and support</li>
+    </ul></div>
+</div>
+<div class="g2">
+  <div class="card"><h4><span class="ic sm c-red">[[i:circle-x]]</span>Out of scope</h4>
+    <ul class="cross">
+      <li>Bank, customs and buyer EDI connections</li>
+      <li>Native mobile apps</li>
+      <li>More than one company in one installation</li>
+      <li>Machine, biometric or RFID integration</li>
+      <li>Hosting fees, SMS and e-mail provider fees</li>
+    </ul></div>
+  <div class="card"><h4><span class="ic sm c-yellow">[[i:info-circle]]</span>Definitions</h4>
+    <div class="kv" style="font-size:8.4pt">
+      <div>T&amp;A</div><div>Time and Action calendar of an order</div>
+      <div>BTB LC</div><div>Back-to-back letter of credit</div>
+      <div>CAPA</div><div>Corrective and preventive action</div>
+      <div>AQL</div><div>Acceptable quality level (inspection plan)</div>
+      <div>EXP</div><div>Export form to the bank</div>
+      <div>EDF</div><div>Export development fund loan</div>
+      <div>FOB</div><div>Free on board value</div>
+      <div>UAT</div><div>User acceptance test</div>
+    </div></div>
+</div>
+
+</section>
+<section class="pb">
+<h2 class="sec" id="c2" data-toc="Users, roles and access"><span class="no">C2</span>Users, roles and access</h2>
+<p>Roles are made by you. This is a starting set that we adjust in the workshop. <strong>P</strong> prepares or operates, <strong>A</strong> approves, <strong>V</strong> views only, <strong>–</strong> no access.</p>
+<table class="tbl matrix compact">
+  <tr><th>Area</th><th>MD</th><th>Merch</th><th>Sourcing &amp; QC</th><th>Commercial</th><th>Accounts</th><th>HR</th><th>IT admin</th></tr>
+  <tr><td>Buyers, factories, CRM</td><td>V</td><td>P</td><td>V</td><td>V</td><td>V</td><td>–</td><td>–</td></tr>
+  <tr><td>Costing and price offers</td><td>A</td><td>P</td><td>V</td><td>V</td><td>V</td><td>–</td><td>–</td></tr>
+  <tr><td>Orders and T&amp;A</td><td>A</td><td>P</td><td>V</td><td>V</td><td>V</td><td>–</td><td>–</td></tr>
+  <tr><td>Sourcing and factory POs</td><td>A</td><td>V</td><td>P</td><td>V</td><td>V</td><td>–</td><td>–</td></tr>
+  <tr><td>Production and quality</td><td>V</td><td>V</td><td>P</td><td>V</td><td>–</td><td>–</td><td>–</td></tr>
+  <tr><td>Export papers and logistics</td><td>V</td><td>V</td><td>V</td><td>P/A</td><td>V</td><td>–</td><td>–</td></tr>
+  <tr><td>LC and bank desk</td><td>A</td><td>–</td><td>–</td><td>P</td><td>V</td><td>–</td><td>–</td></tr>
+  <tr><td>Commission, claims, money in</td><td>A</td><td>V</td><td>–</td><td>V</td><td>P</td><td>–</td><td>–</td></tr>
+  <tr><td>Accounts and treasury</td><td>V</td><td>–</td><td>–</td><td>–</td><td>P/A</td><td>–</td><td>–</td></tr>
+  <tr><td>HR and payroll</td><td>A</td><td>–</td><td>–</td><td>–</td><td>V</td><td>P</td><td>–</td></tr>
+  <tr><td>Users, roles, settings</td><td>A</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>P</td></tr>
+</table>
+<div class="g3">
+  <div class="card soft"><h4><span class="ic sm c-blue">[[i:user-circle]]</span>Buyer (portal)</h4><p>Own orders, samples, shipments, invoices and packing lists.</p></div>
+  <div class="card soft"><h4><span class="ic sm c-green">[[i:building-factory]]</span>Factory (portal)</h4><p>Own POs, production reports, files and QC results.</p></div>
+  <div class="card soft"><h4><span class="ic sm c-red">[[i:id-badge-2]]</span>Employee (panel)</h4><p>Own attendance, leave, requests, payslips and claims.</p></div>
+</div>
+</section>
+
+<!-- C3 -->
+<section class="pb">
+<h2 class="sec" id="c3" data-toc="Business rules"><span class="no">C3</span>Business rules</h2>
+<table class="tbl compact ids">
+  <tr><th style="width:8%">ID</th><th>Rule</th></tr>
+  <tr><td class="k">BR-01</td><td>Every order is either <strong>Agency</strong> or <strong>Direct export</strong>. The choice drives the money path and the accounts.</td></tr>
+  <tr><td class="k">BR-02</td><td>Commission basis is percent of FOB, per piece, per dozen or per order. The narrowest setting wins: style line, then order, then commission agreement, then buyer default.</td></tr>
+  <tr><td class="k">BR-03</td><td>The commission on an order is frozen when the order is confirmed. A later change in settings does not alter it.</td></tr>
+  <tr><td class="k">BR-04</td><td>A warning is shown when a commission percent is above the warning limit in Settings (default 5%).</td></tr>
+  <tr><td class="k">BR-05</td><td>An agency order uses one money path: commission only (the buyer pays the factory) or pass-through (the buyer pays you, you pay the factory).</td></tr>
+  <tr><td class="k">BR-06</td><td>Commission income is counted on receipt by default. A setting can count it at shipment (IFRS 15).</td></tr>
+  <tr><td class="k">BR-07</td><td>Your own LC and a factory's LC are separate records; a factory's LC is for tracking only.</td></tr>
+  <tr><td class="k">BR-08</td><td>A change to a confirmed order is made as a revision with a reason, and needs approval according to its value.</td></tr>
+  <tr><td class="k">BR-09</td><td>A document above an approval limit goes to the higher approver. The person who prepared a document cannot approve it.</td></tr>
+  <tr><td class="k">BR-10</td><td>Each ledger entry balances. A changed record restates its entry; a deleted record reverses it.</td></tr>
+  <tr><td class="k">BR-11</td><td>A closed year or a locked month accepts no new or changed entry.</td></tr>
+  <tr><td class="k">BR-12</td><td>Money cannot be paid out of a cash or bank account that has less than the amount.</td></tr>
+  <tr><td class="k">BR-13</td><td>A record without a posting rule posts nothing and is listed on the Finance Desk.</td></tr>
+  <tr><td class="k">BR-14</td><td>A factory sees only its own POs and the PO price. A buyer sees only its own orders.</td></tr>
+  <tr><td class="k">BR-15</td><td>Every create, change and delete is logged with user, time and values. Records are marked deleted, not erased.</td></tr>
+  <tr><td class="k">BR-16</td><td>Rates, limits, tax rates, number formats and policies are settings that an authorised user can change.</td></tr>
+</table>
+</section>
+
+<!-- C4 -->
+<section class="pb">
+<h2 class="sec" id="c4" data-toc="Functional requirements"><span class="no">C4</span>Functional requirements</h2>
+<p class="small muted">Priority: <span class="pill r">Must</span> needed for go-live, <span class="pill y">Should</span> expected, can follow in the first month.</p>
+
+<div class="avoid"><h3 style="margin-top:4px">Buyers, products and costing</h3>
+<table class="tbl compact ids">
+  <tr><th style="width:9%">ID</th><th>The system shall</th><th style="width:9%">Priority</th></tr>
+  <tr><td class="k">FR-01</td><td>keep buyers, brands, factories and suppliers with contacts, addresses, bank accounts and certificates with expiry dates</td><td><span class="pill r">Must</span></td></tr>
+  <tr><td class="k">FR-02</td><td>record opportunities, communications and buyer visits, with visit costs sent for approval</td><td><span class="pill y">Should</span></td></tr>
+  <tr><td class="k">FR-03</td><td>keep styles with size sets, colours and sizes, and a BOM for each style</td><td><span class="pill r">Must</span></td></tr>
+  <tr><td class="k">FR-04</td><td>track samples, lab dips and trims approvals, including buyer comments, revisions and the answer given in the buyer portal</td><td><span class="pill r">Must</span></td></tr>
+  <tr><td class="k">FR-05</td><td>record inquiries and make cost sheets with cost heads and margin, keeping revisions</td><td><span class="pill r">Must</span></td></tr>
+  <tr><td class="k">FR-06</td><td>make a Buyer Price Offer from a cost sheet and route it for approval by amount</td><td><span class="pill r">Must</span></td></tr>
+</table></div>
+
+<div class="avoid"><h3>Orders, sourcing, production and quality</h3>
+<table class="tbl compact ids">
+  <tr><th style="width:9%">ID</th><th>The system shall</th><th style="width:9%">Priority</th></tr>
+  <tr><td class="k">FR-07</td><td>create an order, agency or direct, with style lines, quantities, prices, delivery dates and commission, and give it a number</td><td><span class="pill r">Must</span></td></tr>
+  <tr><td class="k">FR-08</td><td>make a T&amp;A calendar from a template, record actual dates and delay reasons, and show late tasks on the Order Board</td><td><span class="pill r">Must</span></td></tr>
+  <tr><td class="k">FR-09</td><td>record order revisions with reason and approval, and keep the earlier values</td><td><span class="pill r">Must</span></td></tr>
+  <tr><td class="k">FR-10</td><td>send RFQs, record quotes, compare them and nominate a factory</td><td><span class="pill y">Should</span></td></tr>
+  <tr><td class="k">FR-11</td><td>issue a factory PO that the factory can accept in its portal; record material bookings on direct orders</td><td><span class="pill r">Must</span></td></tr>
+  <tr><td class="k">FR-12</td><td>accept production updates with photos from the factory portal and phone pages</td><td><span class="pill r">Must</span></td></tr>
+  <tr><td class="k">FR-13</td><td>record inline and final inspections by AQL plan with defect codes and counts, and open a CAPA for a failed result</td><td><span class="pill r">Must</span></td></tr>
+  <tr><td class="k">FR-14</td><td>record lab tests and compliance audits and score factories</td><td><span class="pill y">Should</span></td></tr>
+  <tr><td class="k">FR-15</td><td>receive goods (GRN) into lots and bins; show stock, movements, transfers and counts; match PO, GRN and bill</td><td><span class="pill y">Should</span></td></tr>
+</table></div>
+
+<div class="avoid"><h3>Shipment, LC and bank</h3>
+<table class="tbl compact ids">
+  <tr><th style="width:9%">ID</th><th>The system shall</th><th style="width:9%">Priority</th></tr>
+  <tr><td class="k">FR-16</td><td>make proforma invoices and sales contracts and keep them linked to the order</td><td><span class="pill r">Must</span></td></tr>
+  <tr><td class="k">FR-17</td><td>make shipments with the commercial invoice and packing list for printing, and record EXP, bill of export, certificate of origin, shipping instruction and permits</td><td><span class="pill r">Must</span></td></tr>
+  <tr><td class="k">FR-18</td><td>record bookings, containers, tracking events and freight bills, and show tracking to the buyer</td><td><span class="pill y">Should</span></td></tr>
+  <tr><td class="k">FR-19</td><td>record export LCs with amendments and the orders on each LC</td><td><span class="pill r">Must</span></td></tr>
+  <tr><td class="k">FR-20</td><td>record back-to-back LCs and acceptances, documents sent to the bank, discrepancies, bank limits, packing credit and EDF</td><td><span class="pill r">Must</span></td></tr>
+  <tr><td class="k">FR-21</td><td>warn by e-mail of LCs expiring, BTB bills falling due and EXP forms to submit</td><td><span class="pill y">Should</span></td></tr>
+</table></div>
+
+<div class="avoid"><h3>Commission, claims and accounts</h3>
+<table class="tbl compact ids">
+  <tr><th style="width:9%">ID</th><th>The system shall</th><th style="width:9%">Priority</th></tr>
+  <tr><td class="k">FR-22</td><td>work out commission by the rules in BR-02 to BR-04 and raise commission invoices</td><td><span class="pill r">Must</span></td></tr>
+  <tr><td class="k">FR-23</td><td>record commission received and export money received, in part or in full, and share money to factories</td><td><span class="pill r">Must</span></td></tr>
+  <tr><td class="k">FR-24</td><td>record buyer claims with lines, make credit and debit notes, and record the recovery from the factory</td><td><span class="pill r">Must</span></td></tr>
+  <tr><td class="k">FR-25</td><td>show pre-costing, live and post-costing profit for each order</td><td><span class="pill r">Must</span></td></tr>
+  <tr><td class="k">FR-26</td><td>post ledger entries automatically by BR-10 to BR-13 and show the postings that need a rule</td><td><span class="pill r">Must</span></td></tr>
+  <tr><td class="k">FR-27</td><td>keep a chart of accounts, journal, cash book, bank accounts, cheque register and bank reconciliation</td><td><span class="pill r">Must</span></td></tr>
+  <tr><td class="k">FR-28</td><td>handle expenses and cash advances with approval; budgets with actual comparison; cash forecast</td><td><span class="pill y">Should</span></td></tr>
+  <tr><td class="k">FR-29</td><td>revalue foreign currency balances, lock months and close years</td><td><span class="pill r">Must</span></td></tr>
+  <tr><td class="k">FR-30</td><td>produce trial balance, ledger, income statement, balance sheet, cash flow, ageing and tax deducted at source reports</td><td><span class="pill r">Must</span></td></tr>
+</table></div>
+
+<div class="avoid"><h3>People, assets and management</h3>
+<table class="tbl compact ids">
+  <tr><th style="width:9%">ID</th><th>The system shall</th><th style="width:9%">Priority</th></tr>
+  <tr><td class="k">FR-31</td><td>keep employees, departments and designations, attendance, leave and holidays</td><td><span class="pill r">Must</span></td></tr>
+  <tr><td class="k">FR-32</td><td>run monthly payroll with overtime, deductions, loans, advances and arrears, make payslips, and post to the accounts</td><td><span class="pill r">Must</span></td></tr>
+  <tr><td class="k">FR-33</td><td>run a provident fund with member ledger and a festival bonus sheet</td><td><span class="pill y">Should</span></td></tr>
+  <tr><td class="k">FR-34</td><td>keep an asset register with depreciation, handovers and repairs</td><td><span class="pill y">Should</span></td></tr>
+  <tr><td class="k">FR-35</td><td>give an employee panel for attendance, requests, payslips and claims</td><td><span class="pill y">Should</span></td></tr>
+  <tr><td class="k">FR-36</td><td>show a management dashboard with tabs, KPI targets against actual, saved views and scheduled e-mail reports</td><td><span class="pill r">Must</span></td></tr>
+  <tr><td class="k">FR-37</td><td>show a buyer portal and a factory portal as described in A10</td><td><span class="pill r">Must</span></td></tr>
+  <tr><td class="k">FR-38</td><td>find a record from the search box, attach files to records, and list the user's pending approvals</td><td><span class="pill r">Must</span></td></tr>
+  <tr><td class="k">FR-39</td><td>let each user choose English or Bangla</td><td><span class="pill r">Must</span></td></tr>
+  <tr><td class="k">FR-40</td><td>let an authorised user import master data from Excel and export lists and reports</td><td><span class="pill y">Should</span></td></tr>
+</table></div>
+</section>
+
+<!-- C5 -->
+<section class="pb">
+<h2 class="sec" id="c5" data-toc="Non-functional requirements"><span class="no">C5</span>Non-functional requirements</h2>
+<table class="tbl ids">
+  <tr><th style="width:9%">ID</th><th style="width:19%">Area</th><th>Requirement</th></tr>
+  <tr><td class="k">NFR-01</td><td class="k">Performance</td><td>Common list and form pages open in about 3 seconds on normal office internet with the data of your first year. Heavy reports may take longer and show a wait message.</td></tr>
+  <tr><td class="k">NFR-02</td><td class="k">Availability</td><td>The system is available during office hours. Planned updates are done outside office hours, with notice.</td></tr>
+  <tr><td class="k">NFR-03</td><td class="k">Backup and recovery</td><td>A backup is made every night and checked. An off-site copy is kept. Data can be restored from the last backup, so at most one day of work is at risk.</td></tr>
+  <tr><td class="k">NFR-04</td><td class="k">Security</td><td>As in B4: password rules, lock after wrong tries, optional or required 2-step sign-in, roles, approvals, audit log, HTTPS.</td></tr>
+  <tr><td class="k">NFR-05</td><td class="k">Usability</td><td>A trained user can enter a standard order without help. Screens are available in English and Bangla. Pages work on a phone browser.</td></tr>
+  <tr><td class="k">NFR-06</td><td class="k">Compatibility</td><td>Current versions of Chrome, Edge, Firefox and Safari. Printed documents on A4.</td></tr>
+  <tr><td class="k">NFR-07</td><td class="k">Integrity and audit</td><td>Ledger entries always balance. Records are marked deleted, not erased. Closed periods cannot be changed. Any change to money, prices or approvals can be traced to a user and a time.</td></tr>
+  <tr><td class="k">NFR-08</td><td class="k">Scale and upkeep</td><td>No fixed limit on users, orders or records; capacity depends on the server, which can be upgraded. Standard Laravel structure, documented, so your IT team or another developer can maintain it.</td></tr>
+</table>
+</section>
+
+<!-- C6 -->
+<section style="margin-top:6px">
+<h2 class="sec" id="c6" data-toc="Acceptance tests"><span class="no">C6</span>Acceptance tests</h2>
+<p>These tests are run by your team in weeks 5 and 6, with real or realistic orders. The system is accepted when every test passes. Points that fail are fixed and tested again.</p>
+<table class="tbl compact ids">
+  <tr><th style="width:9%">ID</th><th style="width:27%">Scenario</th><th>Passes when</th></tr>
+  <tr><td class="k">UAT-01</td><td>Price offer</td><td>A cost sheet becomes a price offer; a large one goes to the higher approver; the preparer cannot approve it.</td></tr>
+  <tr><td class="k">UAT-02</td><td>Order and T&amp;A</td><td>A confirmed order gets its calendar from the template. A late task shows its reason on the Order Board.</td></tr>
+  <tr><td class="k">UAT-03</td><td>Order revision</td><td>A change after confirmation needs a reason and the right approval, and the earlier values are kept.</td></tr>
+  <tr><td class="k">UAT-04</td><td>Factory portal</td><td>A factory accepts a PO, uploads a production photo, and sees only its own POs with the PO price.</td></tr>
+  <tr><td class="k">UAT-05</td><td>Buyer portal</td><td>A buyer answers a sample, sees shipment tracking, prints an invoice, and sees no other buyer's data.</td></tr>
+  <tr><td class="k">UAT-06</td><td>Inspection</td><td>A failed final inspection opens a CAPA; the re-inspection passes and the CAPA is closed.</td></tr>
+  <tr><td class="k">UAT-07</td><td>Export papers</td><td>The proforma invoice, commercial invoice and packing list print in your format with correct totals.</td></tr>
+  <tr><td class="k">UAT-08</td><td>LC and bank</td><td>An LC with an amendment, a BTB LC, a bank submission and a discrepancy are recorded; an expiry alert appears.</td></tr>
+  <tr><td class="k">UAT-09</td><td>Commission</td><td>A commission invoice is raised, paid in two parts, and the balance is correct; the factory share is paid out.</td></tr>
+  <tr><td class="k">UAT-10</td><td>Claim</td><td>A buyer claim leads to a credit or debit note and a recovery from the factory, and the order profit changes accordingly.</td></tr>
+  <tr><td class="k">UAT-11</td><td>Accounts</td><td>After the tests above the trial balance balances. A locked month refuses a new entry. Bank reconciliation agrees.</td></tr>
+  <tr><td class="k">UAT-12</td><td>Payroll</td><td>One month of payroll is run for all staff; payslips agree to the cash book and the ledger.</td></tr>
+  <tr><td class="k">UAT-13</td><td>Security</td><td>Five wrong passwords lock the name; 2-step sign-in works; the audit log shows who changed what.</td></tr>
+  <tr><td class="k">UAT-14</td><td>Backup and restore</td><td>The nightly backup is made and checked, the off-site copy is present, and a restore on a copy works.</td></tr>
+  <tr><td class="k">UAT-15</td><td>Language and phone</td><td>A user switches to Bangla; a floor user enters a production update from a phone page.</td></tr>
+</table>
+</section>
+
+<!-- C7 -->
+<section style="margin-top:6px">
+<h2 class="sec" id="c7" data-toc="Assumptions, decisions and approval"><span class="no">C7</span>Assumptions, decisions and approval</h2>
+<div class="g2">
+  <div class="card"><h4><span class="ic sm c-blue">[[i:list-details]]</span>Assumptions</h4>
+    <ul class="check">
+      <li>One company, with branches and cost centres as needed</li>
+      <li>Your data is given in Excel, in the templates we supply</li>
+      <li>The server has PHP 8.5, cron access and HTTPS</li>
+      <li>Buyers and factories have internet access for the portals</li>
+      <li>Exchange rates are entered by an authorised user; e-mail and SMS accounts are supplied by you</li>
+      <li>A standard set of printed documents is included; special buyer formats are quoted separately</li>
+    </ul></div>
+  <div class="card"><h4><span class="ic sm c-yellow">[[i:gavel]]</span>Decisions needed from you</h4>
+    <table class="tbl compact" style="margin:4px 0 0">
+      <tr><th style="width:11%">#</th><th>Decision</th></tr>
+      <tr><td class="k">D1</td><td>Commission income policy: on receipt or at shipment</td></tr>
+      <tr><td class="k">D2</td><td>Approval limits by amount, and who approves</td></tr>
+      <tr><td class="k">D3</td><td>Chart of accounts and opening balances</td></tr>
+      <tr><td class="k">D4</td><td>Hosting: cPanel or VPS</td></tr>
+      <tr><td class="k">D5</td><td>Roles and users</td></tr>
+      <tr><td class="k">D6</td><td>Branches and cost centres</td></tr>
+      <tr><td class="k">D7</td><td>Warning limit for commission percent</td></tr>
+      <tr><td class="k">D8</td><td>Dates: parallel run and go-live</td></tr>
+    </table></div>
+</div>
+
+<div class="callout"><h4><span class="ic sm">[[i:info-circle]]</span>Change control</h4>
+<p>After approval, a change to scope is written as a short change note with its effect on time and cost. Work starts only when both sides agree to the note.</p></div>
+
+<div class="avoid"><h3>Approval</h3>
+<p class="small muted">By signing, both sides agree that this document describes the scope of the Buying House ERP project.</p>
+<div class="g2">
+  <div class="card" style="padding:14px 16px"><h4>For A Reputed Buying House</h4>
+    <div class="sig" style="margin-top:22px"><div class="line"></div>Name:<br>Designation:<br>Date:</div></div>
+  <div class="card" style="padding:14px 16px"><h4>For Softech Bangladesh</h4>
+    <div class="sig" style="margin-top:22px"><div class="line"></div><strong>Md. Abu Taleb</strong><br>Director &amp; Software Engineer<br>Date:</div></div>
+</div>
+</div>
+</section>

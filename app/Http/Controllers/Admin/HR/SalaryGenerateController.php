@@ -280,7 +280,10 @@ class SalaryGenerateController extends Controller
 
     public function show(SalaryGenerate $salarygenerate)
     {
-        return view('admin.hr.salarygenerates.show', compact('salarygenerate'));
+        $employee    = $salarygenerate->employee;
+        $salarytypes = \App\Models\HR\SalaryType::get();   // the page also carries the employee's salary setup form
+
+        return view('admin.hr.salarygenerates.show', compact('salarygenerate', 'employee', 'salarytypes'));
     }
 
     public function edit(SalaryGenerate $salarygenerate)

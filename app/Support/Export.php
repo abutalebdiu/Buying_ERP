@@ -415,7 +415,9 @@ class Export
             if (DB::table('shipments')->where('id', $ci->shipment_id)->value('stage') === 'cancelled') {
                 self::fail(__('The shipment is cancelled.'));
             }
-            DB::table('commercial_invoices')->where('id', $id)->update(['stage' => 'final', 'finalized_by' => auth('admin')->id(), 'finalized_at' => now(), 'updated_at' => now()]);
+            // Through the model, not DB::table(): saving a final invoice is what posts its export-bill journal (erp.ci).
+            \App\Models\Commercial\CommercialInvoice::findOrFail($id)
+                ->update(['stage' => 'final', 'finalized_by' => auth('admin')->id(), 'finalized_at' => now()]);
         });
     }
 

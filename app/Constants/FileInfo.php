@@ -47,6 +47,10 @@ class FileInfo
             'path'      =>'assets/admin/images/service',
             'size'      =>'1440x300',
         ];
+        $data['ticket'] = [
+            'path'      =>'assets/support/tickets',
+            'size'      =>null,
+        ];
         $data['service_content'] = [
             'path'      =>'assets/admin/images/service',
             'size'      =>'400x400',

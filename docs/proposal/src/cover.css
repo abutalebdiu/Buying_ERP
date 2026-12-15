@@ -1,0 +1,42 @@
+@page{ size:A4; margin:0; }
+html,body{ margin:0; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+body{ font-family:"Inter",sans-serif; }
+.cover{ width:210mm; height:297mm; position:relative; overflow:hidden; color:#fff; padding:18mm 18mm 0;
+  background:
+    radial-gradient(circle at 92% 8%, rgba(31,99,181,.55) 0, rgba(31,99,181,0) 38%),
+    radial-gradient(circle at 0% 100%, rgba(18,144,74,.35) 0, rgba(18,144,74,0) 40%),
+    linear-gradient(160deg,#0f1b2d 0%,#14243d 60%,#0f1b2d 100%); box-sizing:border-box; }
+.cover::before{ content:""; position:absolute; right:-40mm; top:70mm; width:150mm; height:150mm; border-radius:28mm; transform:rotate(45deg);
+  border:1.2mm solid rgba(255,255,255,.06); }
+.cover::after{ content:""; position:absolute; right:-10mm; top:100mm; width:90mm; height:90mm; border-radius:18mm; transform:rotate(45deg);
+  border:1.2mm solid rgba(246,201,21,.16); }
+.cv-top{ display:flex; justify-content:space-between; align-items:center; position:relative; z-index:2; }
+.logo-pill{ background:#fff; border-radius:14px; padding:10px 16px; display:inline-flex; }
+.logo-pill.sm{ padding:7px 12px; border-radius:12px; }
+.cv-for{ display:flex; align-items:center; gap:10px; font:600 8pt "Poppins"; letter-spacing:.12em; text-transform:uppercase; color:#9fb6d6; }
+.cv-main{ margin-top:46mm; position:relative; z-index:2; }
+.cv-eyebrow{ display:inline-block; font:600 9pt "Poppins"; letter-spacing:.14em; text-transform:uppercase; color:#0f1b2d; background:#f6c915; padding:5px 12px; border-radius:30px; }
+.cover h1{ font:700 31pt/1.15 "Poppins"; margin:9mm 0 6mm; color:#fff; }
+.cv-sub{ font-size:11.5pt; line-height:1.6; color:#cfdaea; max-width:174mm; margin:0; }
+.cv-chips{ display:flex; flex-wrap:wrap; gap:8px; margin-top:11mm; }
+.cv-chips span{ display:inline-flex; align-items:center; gap:7px; border:1px solid rgba(255,255,255,.25); background:rgba(255,255,255,.06);
+  border-radius:30px; padding:7px 13px; font:600 9pt "Poppins"; color:#fff; }
+.cv-chips svg{ width:15px; height:15px; stroke-width:2; color:#f6c915; }
+.cv-meta{ position:absolute; left:18mm; right:18mm; bottom:34mm; display:grid; grid-template-columns:1.25fr 1.1fr 1fr; gap:10px; z-index:2; }
+.cv-meta > div{ border-left:3px solid #1f63b5; padding:2px 0 2px 10px; font-size:8.8pt; color:#cfdaea; line-height:1.45; }
+.cv-meta > div:nth-child(2){ border-color:#12904a; } .cv-meta > div:nth-child(3){ border-color:#d42a2a; }
+.cv-meta span{ display:block; font:600 7.5pt "Poppins"; letter-spacing:.12em; text-transform:uppercase; color:#8ea6c8; }
+.cv-meta b{ display:block; font:600 11pt "Poppins"; color:#fff; margin:1px 0 1px; }
+.cv-conf{ position:absolute; left:18mm; right:18mm; bottom:16mm; font-size:8pt; color:#8ea6c8; border-top:1px solid rgba(255,255,255,.14); padding-top:5mm; z-index:2; }
+.cv-stripe{ position:absolute; left:0; right:0; bottom:0; height:7mm;
+  background:linear-gradient(90deg,#12904a 0 25%,#d42a2a 25% 50%,#f6c915 50% 75%,#1f63b5 75% 100%); }
+.bk-offices{ position:absolute; left:18mm; right:18mm; bottom:36mm; display:grid; grid-template-columns:1fr 1fr; gap:14px 18px; z-index:2; }
+.bk-offices > div{ font-size:9.5pt; color:#cfdaea; line-height:1.5; padding-left:44px; position:relative; }
+.bk-offices b{ display:block; font:600 11pt "Poppins"; color:#fff; }
+.bk-ic{ position:absolute; left:0; top:2px; width:34px; height:34px; border-radius:10px; background:rgba(255,255,255,.1); display:flex; align-items:center; justify-content:center; }
+.bk-ic svg{ width:19px; height:19px; color:#f6c915; stroke-width:1.8; }
+.cv-person{ margin-top:10mm; border-left:3px solid #f6c915; padding:2px 0 2px 12px; font-size:10pt; color:#cfdaea; line-height:1.5; }
+.cv-person span{ display:block; font:600 7.5pt "Poppins"; letter-spacing:.12em; text-transform:uppercase; color:#8ea6c8; }
+.cv-person b{ display:block; font:600 14pt "Poppins"; color:#fff; margin:2px 0 1px; }
+
+.logo-pill svg{width:26px;height:26px;stroke-width:1.8;color:#1f63b5;}

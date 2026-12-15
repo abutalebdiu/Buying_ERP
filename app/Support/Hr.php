@@ -278,7 +278,10 @@ class Hr
         $trips = DB::table('travel_requests as t')->join('employees as e', 'e.id', '=', 't.employee_id')
             ->whereNull('t.deleted_at')->whereIn('t.stage', ['pending', 'approved'])
             ->orderBy('t.from_on')->get(['t.*', 'e.name as employee_name', 'e.emp_id']);
-        $trips->each(fn ($t) => $t->to_settle = $t->stage === 'approved' && $t->to_on < $today);
+        // foreach, not each(): each() stops at the first closure that returns false.
+        foreach ($trips as $t) {
+            $t->to_settle = $t->stage === 'approved' && $t->to_on < $today;
+        }
 
         $held = self::custodyReport();
         $leavers = $held->filter(fn ($r) => $r->employee_status !== 'Active')->values();

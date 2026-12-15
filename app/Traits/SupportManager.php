@@ -186,7 +186,7 @@ trait SupportManager
             try {
                 $attachment = new SupportAttachment();
                 $attachment->support_message_id = $messageId;
-                $attachment->attachment = fileUploader($file, $path);
+                $attachment->name = fileUploader($file, $path);
                 $attachment->save();
             } catch (\Exception $exp) {
                 $notify[] = ['error', 'File could not upload'];
@@ -254,7 +254,7 @@ trait SupportManager
                 abort(404);
             }
         }
-        $file = $attachment->attachment;
+        $file = $attachment->name;
         $path = getFilePath('ticket');
         $full_path = $path . '/' . $file;
         $title = slug($attachment->supportMessage->ticket->subject);

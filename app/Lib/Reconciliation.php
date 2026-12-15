@@ -155,12 +155,19 @@ class Reconciliation
         return $account->status === 'Active' ? (float) $account->opening_balance : 0.0;
     }
 
-    /** Net cash book movement on an account up to and including a date. */
+    /**
+     * Net cash book movement on an account up to and including a date.
+     *
+     * The cash book also lists the account's opening balance as a row (Account::syncOpeningRow: module 1,
+     * NoDebitCredit). `books` adds the opening balance itself, so that row is left out here; counted twice, the
+     * books would be higher than the account's own balance by exactly the opening balance.
+     */
     public static function movementUpTo(int $accountId, string $date): float
     {
         $row = TransactionHistory::query()
             ->where('account_id', $accountId)
             ->whereDate('date', '<=', $date)
+            ->whereNot(fn ($q) => $q->where('module_id', 1)->where('cdf_type', 'NoDebitCredit'))
             ->selectRaw("COALESCE(SUM(CASE WHEN cdf_type = 'debit' THEN -amount ELSE amount END), 0) AS net")
             ->first();
 
