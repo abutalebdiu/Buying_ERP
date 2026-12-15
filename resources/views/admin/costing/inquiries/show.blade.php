@@ -15,6 +15,9 @@
                 </div>
                 <div class="d-flex gap-2">
                     <a href="{{ route('admin.inquiry.index') }}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-list-ul"></i> @lang('Inquiries')</a>
+                    @if (adminCan('admin.quotation.create'))
+                        <a href="{{ route('admin.quotation.create', ['inquiry_id' => $inquiry->id]) }}" class="btn btn-outline-primary btn-sm"><i class="bi bi-tags"></i> @lang('Make Price Offer')</a>
+                    @endif
                     @if (adminCan('admin.inquiry.edit'))
                         <a href="{{ route('admin.inquiry.edit', $inquiry->id) }}" class="btn btn-primary btn-sm"><i class="bi bi-pencil"></i> @lang('Edit')</a>
                     @endif

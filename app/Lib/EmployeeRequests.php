@@ -33,7 +33,7 @@ class EmployeeRequests
         'requisition'    => ['label' => 'Requisition',       'model' => Requisition::class,           'column' => 'approval_status', 'review' => false, 'icon' => 'bi-box-seam'],
         'expense'        => ['label' => 'Expense Claim',     'model' => Expense::class,               'column' => 'approval_status', 'review' => false, 'icon' => 'bi-receipt'],
         'serviceinvoice' => ['label' => 'Service Bill',      'model' => ServiceInvoice::class,        'column' => 'approval_status', 'review' => false, 'icon' => 'bi-tools', 'with' => ['customer:id,name,company_name']],
-        'quotation'      => ['label' => 'Quotation',         'model' => Quotation::class,             'column' => 'approval_status', 'review' => false, 'icon' => 'bi-file-earmark-text'],
+        'quotation'      => ['label' => 'Price Offer',       'model' => Quotation::class,             'column' => 'approval_status', 'review' => false, 'icon' => 'bi-file-earmark-text'],
     ];
 
     public static function pending(string $type)
@@ -42,7 +42,9 @@ class EmployeeRequests
 
         return $config['model']::query()
             ->with($config['with'] ?? [])
-            ->where($config['column'], 'Pending');
+            ->where($config['column'], 'Pending')
+            // Price offers made in the office wait on My Approvals; only staff-panel ones are requests.
+            ->when($type === 'quotation', fn ($q) => $q->whereNotNull('employee_id'));
     }
 
     /** @return array<string, int> */

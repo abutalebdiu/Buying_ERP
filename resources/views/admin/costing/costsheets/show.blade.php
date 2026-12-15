@@ -15,6 +15,9 @@
                 </div>
                 <div class="d-flex gap-2">
                     <a href="{{ route('admin.costsheet.index') }}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-list-ul"></i> @lang('Cost Sheets')</a>
+                    @if (adminCan('admin.quotation.create'))
+                        <a href="{{ route('admin.quotation.create', ['cost_sheet_id' => $costsheet->id]) }}" class="btn btn-outline-primary btn-sm"><i class="bi bi-tags"></i> @lang('Make Price Offer')</a>
+                    @endif
                     @if (adminCan('admin.costsheet.copy'))
                         <form method="POST" action="{{ route('admin.costsheet.copy', $costsheet->id) }}" class="d-inline" onsubmit="return confirm('{{ __('Make a new cost sheet copied from this one?') }}')">
                             @csrf

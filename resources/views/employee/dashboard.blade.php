@@ -44,6 +44,7 @@
                     ['employee.quotation.create', 'quotation', 'bi-file-earmark-text', 'Quotation'],
                     ['employee.serviceinvoice.create', 'serviceinvoice', 'bi-tools', 'Service Bill'],
                 ] as [$route, $type, $icon, $label])
+                    @continue(in_array($type, ['requisition', 'quotation'], true) && ! \App\Support\OldSales::open())
                     <div class="col-6 col-md-4 col-xl-3">
                         <a href="{{ route($route) }}" class="btn btn-outline-primary w-100 h-100 text-start py-3 position-relative">
                             <i class="bi {{ $icon }} me-1"></i> {{ __($label) }}

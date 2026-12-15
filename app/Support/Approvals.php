@@ -27,6 +27,7 @@ class Approvals
         'bank' => ['Party bank accounts', 'bi bi-bank', 'admin.party.verifybank', 'verify the bank account'],
         'trip' => ['Office travel', 'bi bi-airplane', 'admin.hrdesk.tripapprove', 'approve the trip'],
         'review' => ['Performance reviews', 'bi bi-star-half', 'admin.hrdesk.finalise', 'finalise the review'],
+        'offer' => ['Price offers', 'bi bi-tags', 'admin.quotation.approve', 'approve the price offer'],
     ];
 
     /**
@@ -154,6 +155,16 @@ class Approvals
                     ->where(fn ($w) => $w->whereNull('p.stage')->orWhere('p.stage', '!=', 'final'));
                 return $by($q, 'p.entry_id')->latest('p.id')->limit(50)->get(['p.id', 'p.period', 'p.entry_id', 'p.created_at', 'e.name as employee'])
                     ->map(fn ($r) => $row($r->employee, $r->period, $r->entry_id, $r->created_at, route('admin.performancereview.show', $r->id)));
+
+            case 'offer':
+                // Its maker may approve it too (his decision), so an approver sees every waiting offer.
+                $q = DB::table('quotations as q')->leftJoin('users as u', 'u.id', '=', 'q.customer_id')->whereNull('q.employee_id')
+                    ->where('q.approval_status', 'Pending')->where('q.status', 'Active');
+                if ($mine) {
+                    $q->where('q.entry_id', $me);
+                }
+                return $q->latest('q.id')->limit(50)->get(['q.id', 'q.qid', 'q.entry_id', 'q.created_at', 'q.totalamount', DB::raw('coalesce(u.company_name, u.name) as buyer')])
+                    ->map(fn ($r) => $row($r->qid, trim($r->buyer . ' · ' . number_format((float) $r->totalamount, 2), ' ·'), $r->entry_id, $r->created_at, route('admin.quotation.show', $r->id)));
         }
 
         return collect();

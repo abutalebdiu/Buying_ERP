@@ -94,21 +94,10 @@
                 </li>
             </ul>
         </li>
-        {{-- Quotation → Requisition → Order is the order work actually flows in --}}
-        <li class="sidebar--menu sidebar--dropdown {{ menuActive('admin.quotation*') }}">
-            <a class="has-arrow" href="javascript:;">
-                <div class="parent-icon"><i class="bi bi-file-earmark-text"></i></div>
-                <div class="menu-title">@lang('Quotations')</div>
-            </a>
-            <ul>
-                <li class="{{ menuActive('admin.quotation.create') }}">
-                    <a href="{{ route('admin.quotation.create') }}"><i class="bi bi-plus-circle"></i>@lang('New Quotation')</a>
-                </li>
-                <li class="{{ menuActive('admin.quotation.index') }}">
-                    <a href="{{ route('admin.quotation.index') }}"><i class="bi bi-list-ul"></i>@lang('Quotation List')</a>
-                </li>
-            </ul>
-        </li>
+        {{-- The work goes Inquiry → Cost Sheet → Price Offer (Product & Costing) → Order (Order Board) → RFQ/PO.
+             Requisitions and the old sale order screens are local-sale steps; they show only when the
+             Finance Desk setting takes orders the old way (App\Support\OldSales). --}}
+        @if (\App\Support\OldSales::open())
         <li class="sidebar--menu sidebar--dropdown {{ menuActive('admin.requisition*') }}">
             <a class="has-arrow" href="javascript:;">
                 <div class="parent-icon"><i class="bi bi-clipboard-check"></i></div>
@@ -130,6 +119,7 @@
                 </li>
             </ul>
         </li>
+        @endif
 
         <li class="menu-label">@lang('Product & Costing')</li>
 
@@ -155,6 +145,7 @@
         <li class="menu-label">@lang('Orders')</li>
 
         @include('admin.partials.sidenav_crud', ['only' => ['Merchandising']])
+        @if (\App\Support\OldSales::open())
         <li class="sidebar--menu sidebar--dropdown {{ menuActive(['admin.order*', 'admin.orderpayment*', 'admin.orderreturn*']) }}">
             <a class="has-arrow" href="javascript:;">
                 <div class="parent-icon"><i class="bi bi-cart-check"></i></div>
@@ -178,6 +169,22 @@
                 </li>
             </ul>
         </li>
+        @endif
+
+        @if (! \App\Support\OldSales::open() && ($oldSaleLists = \App\Support\OldSales::listsWithRecords()))
+            {{-- Records entered on the closed local-sale screens, to look at only. --}}
+            <li class="sidebar--menu sidebar--dropdown {{ menuActive(['admin.requisition*', 'admin.orderpayment*', 'admin.orderreturn*']) }}">
+                <a class="has-arrow" href="javascript:;">
+                    <div class="parent-icon"><i class="bi bi-archive"></i></div>
+                    <div class="menu-title">@lang('Old Local Sales')</div>
+                </a>
+                <ul>
+                    @foreach ($oldSaleLists as $route => $label)
+                        <li class="{{ menuActive($route) }}"><a href="{{ route($route) }}"><i class="bi bi-list-ul"></i>{{ __($label) }}</a></li>
+                    @endforeach
+                </ul>
+            </li>
+        @endif
 
         <li class="menu-label">@lang('Sourcing & Production')</li>
 

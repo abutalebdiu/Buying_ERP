@@ -19,7 +19,7 @@
                     <div class="col-6 col-md-4"><dt>@lang('Qty') × @lang('Buyer Price')</dt><dd>{{ $num($line->qty) }} × {{ $num($line->price) }}</dd></div>
                     <div class="col-12 col-md-4"><dt>@lang('Line Value')</dt><dd>{{ number_format((float) $line->qty * (float) $line->price, 2) }}</dd></div>
                 </dl>
-                <div class="form-text">@lang('Product, quantity and price are changed on the order screen; here you set what merchandising needs.')</div>
+                <div class="form-text">@lang('Product, quantity and buyer price are changed with Edit Order; here you set what merchandising needs.')</div>
                 @if ($confirmed)
                     <div class="alert alert-info mt-2 mb-0"><i class="bi bi-info-circle"></i> @lang('This order is confirmed. Your change is applied at once and kept as a revision, which someone else approves.')</div>
                 @endif

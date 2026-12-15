@@ -88,34 +88,38 @@ Route::middleware('admin', 'adminPermission')->group(function () {
     Route::resource('documentterm', \App\Http\Controllers\Admin\Setting\DocumentTermController::class)
         ->only(['index', 'store', 'update', 'destroy']);
 
-    // Quotation Order
-    Route::resource('quotation', QuotationController::class);
+    // Buyer price offers (the quotations table): made from an inquiry or a cost sheet, approved, then made into a
+    // Draft order on the Order Board. Route names stay admin.quotation.* so the granted permissions carry on.
+    Route::resource('quotation', \App\Http\Controllers\Admin\Costing\PriceOfferController::class);
+    Route::post('quotation/{quotation}/revise', [\App\Http\Controllers\Admin\Costing\PriceOfferController::class, 'revise'])->name('quotation.revise');
+    Route::post('quotation/{quotation}/outcome', [\App\Http\Controllers\Admin\Costing\PriceOfferController::class, 'outcome'])->name('quotation.outcome');
 
     Route::group(['prefix' => 'quotations', 'as' => 'quotations.'], function () {
         Route::get('/search-product', [QuotationController::class, 'searchProduct'])->name('searchProduct');
         Route::get('/search-customers', [QuotationController::class, 'searchCustomer'])->name('searchCustomer');
     });
     // Employee-submitted quotations wait in ?approval_status=Pending until one of these runs.
-    Route::post('quotation/approve/{quotation}', [QuotationController::class, 'approve'])->name('quotation.approve');
-    Route::post('quotation/reject/{quotation}', [QuotationController::class, 'reject'])->name('quotation.reject');
+    Route::post('quotation/approve/{quotation}', [\App\Http\Controllers\Admin\Costing\PriceOfferController::class, 'approve'])->name('quotation.approve');
+    Route::post('quotation/reject/{quotation}', [\App\Http\Controllers\Admin\Costing\PriceOfferController::class, 'reject'])->name('quotation.reject');
 
-    Route::get('quotation/invoice/print/{id}', [QuotationController::class, 'printinvoice'])->name('quotation.invoice.print');
+    Route::get('quotation/invoice/print/{id}', [\App\Http\Controllers\Admin\Costing\PriceOfferController::class, 'printinvoice'])->name('quotation.invoice.print');
     // Line items have no screens of their own — only the delete button on the
     // parent document's show page. Phase 0 dropped the rest of the resource:
     // those views never existed and every one of them returned 500.
-    Route::resource('quotationdetail', QuotationDetailController::class)->only(['destroy']);
+    Route::resource('quotationdetail', QuotationDetailController::class)->only(['destroy'])->middleware('oldsales:admin.quotation.index');
 
 
 
     // Requisition Order
-    Route::resource('requisition', RequisitionController::class);
+    // Old local-sale screens (App\Support\OldSales): open for new entries only under the old finance setting.
+    Route::resource('requisition', RequisitionController::class)->middleware('oldsales:admin.requisition.index');
 
     // Goods taken out in the morning and brought back in the evening
     Route::get('requisitions/pending-return', [RequisitionController::class, 'pendingReturn'])->name('requisition.pending');
     Route::get('requisitions/sale-report', [RequisitionController::class, 'salesReport'])->name('requisition.report');
-    Route::get('requisitions/return/{requisition}', [RequisitionController::class, 'returnForm'])->name('requisition.return');
-    Route::post('requisitions/return/{requisition}', [RequisitionController::class, 'saveReturn'])->name('requisition.return.save');
-    Route::post('requisitions/reopen/{requisition}', [RequisitionController::class, 'reopen'])->name('requisition.reopen');
+    Route::get('requisitions/return/{requisition}', [RequisitionController::class, 'returnForm'])->name('requisition.return')->middleware('oldsales:admin.requisition.index');
+    Route::post('requisitions/return/{requisition}', [RequisitionController::class, 'saveReturn'])->name('requisition.return.save')->middleware('oldsales:admin.requisition.index');
+    Route::post('requisitions/reopen/{requisition}', [RequisitionController::class, 'reopen'])->name('requisition.reopen')->middleware('oldsales:admin.requisition.index');
 
     Route::group(['prefix' => 'requisitions', 'as' => 'requisitions.'], function () {
         Route::get('/search-product', [RequisitionController::class, 'searchProduct'])->name('searchProduct');
@@ -123,8 +127,8 @@ Route::middleware('admin', 'adminPermission')->group(function () {
     });
 
     // Employee submission review queues (?approval_status=Pending on each list)
-    Route::post('requisition/approve/{requisition}', [RequisitionController::class, 'approve'])->name('requisition.approve');
-    Route::post('requisition/reject/{requisition}', [RequisitionController::class, 'reject'])->name('requisition.reject');
+    Route::post('requisition/approve/{requisition}', [RequisitionController::class, 'approve'])->name('requisition.approve')->middleware('oldsales:admin.requisition.index');
+    Route::post('requisition/reject/{requisition}', [RequisitionController::class, 'reject'])->name('requisition.reject')->middleware('oldsales:admin.requisition.index');
     Route::post('expense/approve/{expense}', [ExpenseController::class, 'approve'])->name('expense.approve');
     Route::post('expense/reject/{expense}', [ExpenseController::class, 'reject'])->name('expense.reject');
     // Look at an employee's bill, and correct the tax, before approving it
@@ -134,10 +138,11 @@ Route::middleware('admin', 'adminPermission')->group(function () {
     Route::post('serviceinvoice/reject/{serviceinvoice}', [ServiceInvoiceController::class, 'reject'])->name('serviceinvoice.reject');
 
     Route::get('requisition/invoice/print/{id}', [RequisitionController::class, 'printinvoice'])->name('requisition.invoice.print');
-    Route::resource('requisitiondetail', RequisitionDetailController::class)->only(['destroy']);
+    Route::resource('requisitiondetail', RequisitionDetailController::class)->only(['destroy'])->middleware('oldsales:admin.requisition.index');
 
     // Sales Order
-    Route::resource('order', OrderController::class);
+    // The old BDT order form: under the export flow its create and edit open the Order Board's own form.
+    Route::resource('order', OrderController::class)->middleware('oldsales:order');
 
     Route::get('sale/order/search-product', [OrderController::class, 'searchProduct'])->name('order.searchProduct');
     Route::get('sale/order/search-customer', [OrderController::class, 'searchCustomer'])->name('order.searchCustomer');
@@ -145,14 +150,14 @@ Route::middleware('admin', 'adminPermission')->group(function () {
 
     Route::get('order/invoice/print/{id}', [OrderController::class, 'printinvoice'])->name('order.invoice.print');
     Route::get('order/challan/print/{id}', [OrderController::class, 'printchallan'])->name('order.challan.print');
-    Route::resource('orderdetail', OrderDetailController::class)->only(['destroy']);
-    Route::resource('orderpayment', OrderPaymentController::class)->except(['show']);
+    Route::resource('orderdetail', OrderDetailController::class)->only(['destroy'])->middleware('oldsales:admin.ordermerch.index');
+    Route::resource('orderpayment', OrderPaymentController::class)->except(['show'])->middleware('oldsales:admin.orderpayment.index');
 
     // The customer statement that is sent out: ledger on screen, PDF and Excel
     Route::get('customer/ledger/{id}', [\App\Http\Controllers\Admin\Order\CustomerLedgerController::class, 'show'])->name('customers.ledger');
 
-    Route::resource('orderreturn',OrderReturnController::class);
-    Route::resource('orderreturnpayment',OrderReturnPaymentController::class)->except(['show']);
+    Route::resource('orderreturn',OrderReturnController::class)->middleware('oldsales:admin.orderreturn.index');
+    Route::resource('orderreturnpayment',OrderReturnPaymentController::class)->except(['show'])->middleware('oldsales:admin.orderreturnpayment.index');
 
     // purchase route
     Route::group(['prefix' => 'purchase', 'as' => 'purchase.'], function () {
