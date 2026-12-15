@@ -26,29 +26,19 @@ class SitemapController extends Controller
             $add(route($route));
         }
 
-        $products = Frontend::where('data_keys', 'products.element')->orderBy('id')->get();
+        $products = \App\Lib\Site::products();
 
-        // Only categories that show something: an empty listing is not worth indexing.
+        // Only groups that show something: an empty listing is not worth indexing.
         $tree = ProductCategories::tree();
-        $used = $products->flatMap(fn ($row) => (array) (@$row->data_values->category_ids ?? []))->map(fn ($id) => (int) $id)->unique();
+        $used = $products->pluck('category_id')->filter()->unique();
         foreach ($tree as $category) {
             if ($used->intersect(ProductCategories::withDescendants($category['id'], $tree))->isNotEmpty()) {
                 $add(route('products', ['category' => $category['id']]));
             }
         }
 
-        foreach ($products as $row) {
-            $add(route('products.show', $row->id), $row->updated_at);
-        }
-
-        foreach (Frontend::where('data_keys', 'events_section.element')->orderBy('id')->get() as $row) {
-            $data = $row->data_values;
-            $hasDetail = trim(strip_tags((string) @$data->details)) !== '' || !empty($data->gallery);
-
-            // An event that only links elsewhere has no page of its own to list.
-            if ($hasDetail || trim((string) @$data->url) === '') {
-                $add(route('events.show', $row->id), $row->updated_at);
-            }
+        foreach ($products as $product) {
+            $add($product['url'], $product['updated_at']);
         }
 
         foreach (Frontend::where('data_keys', 'policy_pages.element')->orderBy('id')->get() as $row) {
@@ -101,34 +91,47 @@ class SitemapController extends Controller
      */
     public function llms()
     {
-        $site = getContent('site_settings.content', true)?->data_values;
+        $site = \App\Lib\Site::settings();
         $line = fn ($text) => trim(preg_replace('/\s+/u', ' ', html_entity_decode(strip_tags((string) $text), ENT_QUOTES | ENT_HTML5, 'UTF-8')));
         $link = fn ($label, $url, $note = '') => '- [' . str_replace(['[', ']'], ['(', ')'], $line($label)) . '](' . $url . ')'
             . ($note !== '' ? ': ' . Str::limit($line($note), 200) : '');
+        $fill = fn ($text) => str_replace('{site}', Seo::siteName(), (string) $text);
 
-        $out = ['# ' . $line(@$site->company_name ?: 'Tetra Technology Ltd.'), ''];
-        $out[] = '> ' . $line(@$site->tagline ?: Seo::PAGES['home']['description']);
+        $out = ['# ' . $line(Seo::siteName()), ''];
+        $out[] = '> ' . $line(@$site->tagline ?: $fill(Seo::PAGES['home']['description']));
         $out[] = '';
         $out[] = '## Contact';
-        foreach (['Head office' => @$site->head_office, 'Second office' => @$site->secondary_office, 'Phone' => @$site->phone, 'WhatsApp' => @$site->whatsapp, 'Email' => @$site->email] as $label => $value) {
+        foreach (['Office' => @$site->head_office, 'Second office' => @$site->secondary_office, 'Phone' => @$site->phone, 'WhatsApp' => @$site->whatsapp, 'Email' => @$site->email] as $label => $value) {
             if ($line($value) !== '') {
                 $out[] = '- ' . $label . ': ' . $line($value);
             }
         }
+        $out[] = $link('Send an inquiry', route('inquiry'));
         $out[] = $link('Contact form', route('contact'));
 
-        $out[] = '';
-        $out[] = '## Products';
-        foreach (Frontend::where('data_keys', 'products.element')->orderBy('id')->get() as $row) {
-            $data = $row->data_values;
-            $out[] = $link(@$data->name ?: @$data->title, route('products.show', $row->id), (string) (@$data->description ?: @$data->product_type));
+        $products = \App\Lib\Site::products();
+        if ($products->isNotEmpty()) {
+            $out[] = '';
+            $out[] = '## Products';
+            foreach ($products as $p) {
+                $out[] = $link($p['name_en'], $p['url'], trim(@$p['moq'] ? $p['description'] . ' MOQ ' . $p['moq'] . '.' : $p['description']));
+            }
         }
 
-        $partners = array_filter(array_map(fn ($partner) => $line($partner['name'] ?? ''), \App\Lib\WebPartners::items()));
-        if ($partners) {
+        $markets = Frontend::where('data_keys', 'markets_section.element')->orderBy('id')->get()
+            ->map(fn ($row) => $line(@$row->data_values->country))->filter()->all();
+        if ($markets) {
             $out[] = '';
-            $out[] = '## Technology partners';
-            $out[] = implode(', ', $partners);
+            $out[] = '## Markets';
+            $out[] = implode(', ', $markets);
+        }
+
+        $certificates = Frontend::where('data_keys', 'certifications_section.element')->orderBy('id')->get()
+            ->map(fn ($row) => $line(@$row->data_values->name))->filter()->all();
+        if ($certificates) {
+            $out[] = '';
+            $out[] = '## Certificates and compliance';
+            $out[] = implode(', ', $certificates);
         }
 
         $faqs = Frontend::where('data_keys', 'faq_section.element')->orderBy('id')->get();
@@ -142,8 +145,8 @@ class SitemapController extends Controller
 
         $out[] = '';
         $out[] = '## Pages';
-        foreach (['aboutus', 'company.profile', 'solutions', 'products', 'partners', 'events'] as $route) {
-            $out[] = $link(Seo::PAGES[$route]['label'], route($route), Seo::PAGES[$route]['description']);
+        foreach (['aboutus', 'products', 'sourcing', 'quality', 'how.to.order', 'inquiry'] as $route) {
+            $out[] = $link(Seo::PAGES[$route]['label'], route($route), $fill(Seo::PAGES[$route]['description']));
         }
 
         return $this->text(implode("\n", $out) . "\n");

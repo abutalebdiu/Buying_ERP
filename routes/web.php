@@ -42,18 +42,24 @@ Route::controller(SupportController::class)->prefix('support')->name('support.')
 Route::controller(WebController::class)->middleware([CaptureTrafficSource::class, CountCrawlers::class])->group(function () {
     Route::get('/contact', 'contact')->name('contact');
     Route::post('/contact', [WebLeadController::class, 'store'])->name('contact.submit');
-
+    Route::get('/inquiry', 'inquiry')->name('inquiry');
+    Route::post('/inquiry', [WebLeadController::class, 'store'])->name('inquiry.submit');
 
     Route::get('/aboutus', 'aboutus')->name('aboutus');
-    Route::get('/solutions', 'solutions')->name('solutions');
     Route::get('/products', 'products')->name('products');
     Route::get('/products/{id}', 'productShow')->whereNumber('id')->name('products.show');
-    Route::get('/partners', 'partners')->name('partners');
+    Route::get('/sourcing', 'sourcing')->name('sourcing');
+    Route::get('/quality-compliance', 'quality')->name('quality');
+    Route::get('/how-to-order', 'howToOrder')->name('how.to.order');
     Route::get('/faq', 'faq')->name('faq');
-    Route::get('/events', 'eventsPage')->name('events');
-    Route::get('/events/{id}', 'eventShow')->whereNumber('id')->name('events.show');
-    Route::get('/company-profile', 'companyProfile')->name('company.profile');
-    Route::get('/management-team', 'managementTeam')->name('management.team');
+
+    // Pages of the old (machinery) website, sent to their nearest new page so old links and search results still work.
+    Route::permanentRedirect('/solutions', '/how-to-order');
+    Route::permanentRedirect('/partners', '/sourcing');
+    Route::permanentRedirect('/events', '/');
+    Route::permanentRedirect('/events/{id}', '/')->whereNumber('id');
+    Route::permanentRedirect('/company-profile', '/aboutus');
+    Route::permanentRedirect('/management-team', '/aboutus');
 
     //web
     Route::get('/change/{lang?}', 'changeLanguage')->name('lang');

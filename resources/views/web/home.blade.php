@@ -1,143 +1,77 @@
 @extends('web.layouts.master')
 
 @php
-    $homeMetaDescription = \Illuminate\Support\Str::limit(
-        strip_tags(@$hero->description ?: @$software->description ?: ''),
-        150,
-        '…',
-        true
-    ) ?: 'Technology and automation solutions for the Bangladesh apparel and textile industries.';
+    use App\Lib\Site;
+    $bg = Site::image('hero_section', @$hero->background);
+    $title = Site::t($hero, 'title');
+    $highlight = Site::t($hero, 'highlight');
+    $tiles = $categories->take(4);
+    $regions = collect($markets)->groupBy(fn ($m) => $m['region'] ? __($m['region']) : __('Other'));
 @endphp
-@section('meta_description', $homeMetaDescription)
-
-@push('styles')
-    @if($hero)
-        <link rel="preload" as="image" href="{{ @$hero->poster && is_file(public_path('assets/images/frontend/hero_section/' . $hero->poster)) ? asset('assets/images/frontend/hero_section/' . $hero->poster) : asset('assets/web/images/automation-software.jpg') }}">
-    @endif
-@endpush
 
 @section('content')
-@if($hero)
-@php
-    $heroPosterPath = @$hero->poster ? 'assets/images/frontend/hero_section/' . $hero->poster : null;
-    $heroPoster = $heroPosterPath && is_file(public_path($heroPosterPath)) ? asset($heroPosterPath) : asset('assets/web/images/automation-software.jpg');
-    $heroVideoPath = @$hero->video ? 'assets/videos/frontend/hero_section/' . basename($hero->video) : null;
-    $heroVideo = $heroVideoPath && is_file(public_path($heroVideoPath))
-        ? asset($heroVideoPath)
-        : asset('assets/web/videos/garments-software-hero.mp4');
-    $industries = array_values(array_filter(array_map('trim', preg_split('/[*•|,]/u', (string) @$hero->industries))));
-@endphp
-<section class="home-hero">
-    <video class="home-hero-video" muted loop playsinline preload="none" poster="{{ $heroPoster }}" aria-hidden="true">
-        <source src="{{ $heroVideo }}" type="video/mp4">
-    </video>
-    <div class="home-hero-shade" aria-hidden="true"></div>
-    <div class="fabric-layer" data-fabric="hero" aria-hidden="true"></div>
-
-    <div class="home-hero-inner">
-        <div class="home-hero-copy">
-            @if(@$hero->kicker)<span class="eyebrow eyebrow-light" data-hero-item>{{ $hero->kicker }}</span>@endif
-            <h1 data-hero-title>
-                @foreach(array_filter([@$hero->title_line_one, @$hero->title_line_two, @$hero->title_line_three]) as $line)
-                    <span class="line"><span>{{ $line }}</span></span>
-                @endforeach
-            </h1>
-            @if(@$hero->description)
-                <p class="home-hero-lead" data-hero-item>{{ \Illuminate\Support\Str::limit($hero->description, 230) }}</p>
+{{-- Top banner --}}
+<section @class(['xs-hero', 'has-photo' => $bg]) @if($bg) style="--hero-photo:url('{{ $bg }}')" @endif>
+    <div class="container xs-hero-in">
+        <div class="xs-hero-copy">
+            @if($k = Site::t($hero, 'kicker'))<span class="xs-pill"><i class="bi bi-globe2"></i> {{ $k }}</span>@endif
+            <h1>{{ $title ?: Site::name() }} @if($highlight)<span class="xs-accent">{{ $highlight }}</span>@endif</h1>
+            @if($d = Site::t($hero, 'description'))<p class="xs-hero-text">{{ $d }}</p>@endif
+            <div class="xs-hero-actions">
+                <a class="xs-btn xs-btn-accent xs-btn-lg" href="{{ route('inquiry') }}"><i class="bi bi-send"></i> {{ __('Send an Inquiry') }}</a>
+                <a class="xs-btn xs-btn-ghost-light xs-btn-lg" href="{{ route('products') }}">{{ __('See Products') }} <i class="bi bi-arrow-right"></i></a>
+            </div>
+            @if($certificates)
+                <div class="xs-hero-trust">
+                    <span>{{ __('Factories audited for') }}</span>
+                    @foreach(array_slice($certificates, 0, 5) as $c)<b>{{ $c['name'] }}</b>@endforeach
+                </div>
             @endif
-            <div class="home-hero-actions" data-hero-item>
-                <a href="{{ url(@$hero->primary_url ?: '/contact') }}" class="btn-dna btn-accent">{{ @$hero->primary_button ?: 'Request an Offer' }}</a>
-                {{-- Both CMS buttons currently point at /contact; a second link to the same page wastes the slot. --}}
-                @if(@$hero->secondary_button && trim((string) (@$hero->secondary_url ?: 'contact'), '/') !== trim((string) (@$hero->primary_url ?: 'contact'), '/'))
-                    <a href="{{ url($hero->secondary_url ?: '/contact') }}" class="btn-dna btn-ghost-light">{{ $hero->secondary_button }}</a>
-                @else
-                    <a href="{{ route('products') }}" class="btn-dna btn-ghost-light">Explore products</a>
+        </div>
+        @if(!$bg && $tiles->isNotEmpty())
+            <div class="xs-hero-visual" aria-hidden="true">
+                <div class="xs-hero-grid">
+                    @foreach($tiles as $t)
+                        <div class="xs-hero-tile">
+                            @if($t['image'])<img src="{{ $t['image'] }}" alt="">@else @include('web.partials.garment', ['icon' => $t['icon']]) @endif
+                            <span>{{ $t['name'] }}</span>
+                        </div>
+                    @endforeach
+                </div>
+                <div class="xs-float xs-float-a"><i class="bi bi-patch-check-fill"></i><div><b>{{ __('AQL inspection') }}</b><small>{{ __('Before every shipment') }}</small></div></div>
+                @if($markets)
+                    <div class="xs-float xs-float-b"><i class="bi bi-airplane-fill"></i><div><b>{{ count($markets) }}+ {{ __('countries') }}</b><small>{{ __('Shipped by sea and air') }}</small></div></div>
                 @endif
             </div>
-        </div>
-        @if($industries)
-            <ul class="home-hero-industries" data-hero-item aria-label="Industries we serve">
-                @foreach($industries as $industry)<li>{{ $industry }}</li>@endforeach
-            </ul>
         @endif
     </div>
-
-    <button class="hero-video-toggle" type="button" aria-label="Play background video" aria-pressed="false">
-        <span class="play-icon" aria-hidden="true"></span>
-    </button>
-    <a href="#home-stats" class="scroll-cue" aria-label="Scroll to content"><span></span></a>
 </section>
 
-@if(count($stats))
-<section class="home-stats" id="home-stats" aria-label="Tetra in numbers">
-    <div class="home-stats-inner">
-        @foreach($stats as $stat)
-            <div class="stat" data-reveal>
-                <strong><span data-count="{{ $stat['value'] }}">{{ $stat['value'] }}</span>{{ $stat['suffix'] }}</strong>
-                <span>{{ $stat['label'] }}</span>
-            </div>
-        @endforeach
-    </div>
-</section>
-@endif
-@endif
-
-@if($software)
-@php
-    $softwareImagePath = @$software->image ? 'assets/images/frontend/software_section/' . $software->image : null;
-    $softwareImage = $softwareImagePath && is_file(public_path($softwareImagePath)) ? asset($softwareImagePath) : asset('assets/web/images/prod-dev-header-500x500.jpg');
-    $partnerLogoPath = @$software->partner_logo ? 'assets/images/frontend/software_section/' . $software->partner_logo : null;
-    $partnerLogo = $partnerLogoPath && is_file(public_path($partnerLogoPath)) ? asset($partnerLogoPath) : asset('assets/web/images/gemini-logo.png');
-@endphp
-<section class="dna-section home-software">
-    <div class="dna-container split">
-        <div class="split-media" data-reveal="left">
-            <div class="media-frame" data-tilt>
-                <img src="{{ $softwareImage }}" alt="{{ @$software->title }}" loading="lazy" decoding="async">
-            </div>
-            <div class="float-card float-logo"><img src="{{ $partnerLogo }}" alt="{{ @$software->badge_title ?: 'Partner logo' }}" loading="lazy" decoding="async"></div>
-            @if(@$software->badge_title)
-                <div class="float-card float-badge"><span>{{ @$software->badge_label }}</span><strong>{{ $software->badge_title }}</strong></div>
-            @endif
-        </div>
-        <div class="split-copy" data-reveal>
-            <span class="eyebrow">{{ @$software->label }}</span>
-            <h2 class="h2">{{ @$software->title }}</h2>
-            <p class="lead">{{ @$software->description }}</p>
-            @if(count($softwarePoints))
-                <ul class="check-grid">
-                    @foreach($softwarePoints as $point)<li>{{ @$point->data_values->title }}</li>@endforeach
-                </ul>
-            @endif
-            <div class="btn-row">
-                <a href="{{ url(@$software->primary_url ?: '/contact') }}" class="btn-dna btn-primary">{{ @$software->primary_button ?: 'Request an Offer' }}</a>
-                <a href="{{ url(@$software->secondary_url ?: '/products') }}" class="btn-dna btn-outline">{{ @$software->secondary_button ?: 'Discover Solutions' }}</a>
-            </div>
+@if($stats->isNotEmpty())
+<section class="xs-stats">
+    <div class="container">
+        <div class="xs-stats-grid">
+            @foreach($stats as $s)
+                <div class="xs-stat"><b>{{ $s['value'] }}</b><span>{{ $s['label'] }}</span></div>
+            @endforeach
         </div>
     </div>
 </section>
 @endif
 
-@if($productContent && count($products))
-<section class="dna-section dna-soft home-products" id="products">
-    <div class="dna-container">
-        <div class="section-head section-head-split" data-reveal>
-            <div>
-                <span class="eyebrow">{{ @$productContent->label }}</span>
-                <h2 class="h2">{{ @$productContent->title }}</h2>
-            </div>
-            <a href="{{ route('products') }}" class="btn-dna btn-outline">View all products</a>
-        </div>
-        <div class="bento">
-            @foreach($products as $product)
-                <a class="product-tile {{ $loop->first ? 'is-feature' : '' }}" href="{{ $product['url'] }}" data-reveal>
-                    <div class="product-tile-media"><img src="{{ $product['image'] }}" alt="{{ $product['name'] }}" loading="lazy" decoding="async"></div>
-                    <div class="product-tile-body">
-                        <span class="chip">{{ $product['category_names'][0] ?? $product['category'] }}</span>
-                        <h3>{{ $product['name'] }}</h3>
-                        <p>{{ \Illuminate\Support\Str::limit($product['description'], $loop->first ? 220 : 110) }}</p>
-                        <span class="arrow-link">{{ $product['link_text'] }}</span>
+@if($categories->isNotEmpty())
+<section class="xs-section">
+    <div class="container">
+        @include('web.partials.section_head', ['head' => ['data' => $productContent, 'kicker' => __('What we export'), 'title' => Site::t($productContent, 'title'), 'text' => Site::t($productContent, 'description')]])
+        <div class="xs-cat-grid">
+            @foreach($categories as $c)
+                <a class="xs-cat" href="{{ route('products', ['category' => $c['id']]) }}">
+                    <div class="xs-cat-icon">
+                        @if($c['image'])<img src="{{ $c['image'] }}" alt="" loading="lazy">@else @include('web.partials.garment', ['icon' => $c['icon']]) @endif
                     </div>
+                    <h3>{{ $c['name'] }}</h3>
+                    @if($c['text'])<p>{{ Site::excerpt($c['text'], 110) }}</p>@endif
+                    <span class="xs-link">{{ __('See styles') }} <i class="bi bi-arrow-right"></i></span>
                 </a>
             @endforeach
         </div>
@@ -145,52 +79,94 @@
 </section>
 @endif
 
-@if($catalog)
-<section class="dna-section home-catalog">
-    <div class="dna-container">
-        <div class="catalog-panel" data-reveal>
-            <div class="catalog-panel-copy">
-                <span class="eyebrow eyebrow-light">{{ $catalog['label'] }}</span>
-                <h2 class="h2">{{ $catalog['title'] }}</h2>
-                <p>{{ $catalog['description'] }}</p>
-                <a href="{{ $catalog['url'] }}" class="btn-dna btn-light" target="_blank" rel="noopener">{{ $catalog['button'] }}</a>
-            </div>
-            <a class="catalog-book {{ $catalog['cover'] ? 'has-cover' : '' }}" href="{{ $catalog['url'] }}" target="_blank" rel="noopener" aria-label="{{ $catalog['button'] }}" data-tilt>
-                @if($catalog['cover'])
-                    <img src="{{ $catalog['cover'] }}" alt="{{ $catalog['title'] }}" loading="lazy" decoding="async">
-                @else
-                    <span class="catalog-book-mark" aria-hidden="true">PDF</span>
-                    <strong>{{ $catalog['title'] }}</strong>
-                    <small>{{ $catalog['button'] }} &rarr;</small>
-                @endif
-            </a>
+@if($products->isNotEmpty())
+<section class="xs-section xs-section-tint">
+    <div class="container">
+        <div class="xs-head-row">
+            @include('web.partials.section_head', ['head' => ['kicker' => __('Product lines'), 'title' => __('Styles we make most often'), 'text' => null]])
+            <a class="xs-btn xs-btn-outline" href="{{ route('products') }}">{{ __('All products') }} <i class="bi bi-arrow-right"></i></a>
+        </div>
+        <div class="xs-pgrid">
+            @foreach($products as $p)
+                @include('web.partials.product_card', ['p' => $p])
+            @endforeach
         </div>
     </div>
 </section>
 @endif
 
-@if($eventContent && count($events))
-<section class="dna-section dna-dark home-events">
-    <div class="dna-container">
-        <div class="section-head section-head-split" data-reveal>
-            <div>
-                <span class="eyebrow eyebrow-light">{{ @$eventContent->kicker }}</span>
-                <h2 class="h2">{{ @$eventContent->title }}</h2>
-            </div>
-            <a href="{{ route('events') }}" class="btn-dna btn-ghost-light">All events</a>
+@if($sourcing || $quality)
+<section class="xs-section">
+    <div class="container">
+        <div class="row g-4">
+            @foreach([['sourcing', $sourcing, 'bi-buildings', 'sourcing'], ['quality', $quality, 'bi-clipboard2-check', 'quality']] as [$key, $sec, $icon, $route])
+                @if($sec)
+                <div class="col-lg-6">
+                    <div class="xs-split-card">
+                        <div class="xs-split-icon"><i class="bi {{ $icon }}"></i></div>
+                        @if($k = Site::t($sec, 'kicker'))<span class="xs-kicker">{{ $k }}</span>@endif
+                        <h2>{{ Site::t($sec, 'title') }}</h2>
+                        <p>{{ Site::t($sec, 'description') }}</p>
+                        <a class="xs-link" href="{{ route($route) }}">{{ __('Learn more') }} <i class="bi bi-arrow-right"></i></a>
+                    </div>
+                </div>
+                @endif
+            @endforeach
         </div>
     </div>
-    <div class="movie-slider">
-        @foreach($events as $event)
-            <div class="movie-slide">
-                <img src="{{ $event['image'] }}" alt="{{ $event['title'] }}" loading="lazy" decoding="async">
-                <div class="text">
-                    <span>{{ $event['label'] }}</span>
-                    <h3>{{ $event['title'] }}</h3>
-                    <a href="{{ $event['url'] }}" class="btn-dna btn-light btn-sm">{{ $event['button'] }}</a>
+</section>
+@endif
+
+@if($steps)
+<section class="xs-section xs-section-navy">
+    <div class="container">
+        @include('web.partials.section_head', ['head' => ['data' => $processContent, 'center' => true, 'light' => true]])
+        <ol class="xs-steps">
+            @foreach($steps as $i => $s)
+                <li>
+                    <span class="xs-step-no">{{ str_pad($i + 1, 2, '0', STR_PAD_LEFT) }}</span>
+                    <h3>{{ $s['title'] }}</h3>
+                    <p>{{ Site::excerpt($s['text'], 120) }}</p>
+                    @if($s['duration'])<small><i class="bi bi-clock"></i> {{ $s['duration'] }}</small>@endif
+                </li>
+            @endforeach
+        </ol>
+        <div class="text-center mt-4"><a class="xs-btn xs-btn-ghost-light" href="{{ route('how.to.order') }}">{{ __('How ordering works') }} <i class="bi bi-arrow-right"></i></a></div>
+    </div>
+</section>
+@endif
+
+@if($markets)
+<section class="xs-section">
+    <div class="container">
+        @include('web.partials.section_head', ['head' => ['data' => $marketContent]])
+        <div class="xs-markets">
+            @foreach($regions as $region => $list)
+                <div class="xs-region">
+                    <h3><i class="bi bi-geo"></i> {{ $region }}</h3>
+                    <div class="xs-chips">
+                        @foreach($list as $m)<span class="xs-chip" @if($m['note']) title="{{ $m['note'] }}" @endif>{{ $m['country'] }}</span>@endforeach
+                    </div>
                 </div>
-            </div>
-        @endforeach
+            @endforeach
+        </div>
+    </div>
+</section>
+@endif
+
+@if($certificates)
+<section class="xs-section xs-section-tint">
+    <div class="container">
+        @include('web.partials.section_head', ['head' => ['data' => $certContent, 'center' => true]])
+        <div class="xs-certs">
+            @foreach($certificates as $c)
+                <div class="xs-cert">
+                    @if($c['logo'])<img src="{{ $c['logo'] }}" alt="{{ $c['name'] }}" loading="lazy">@else<span class="xs-cert-badge"><i class="bi bi-award"></i></span>@endif
+                    <b>{{ $c['name'] }}</b>
+                    @if($c['text'])<small>{{ Site::excerpt($c['text'], 70) }}</small>@endif
+                </div>
+            @endforeach
+        </div>
     </div>
 </section>
 @endif

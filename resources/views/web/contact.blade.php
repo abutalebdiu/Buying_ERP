@@ -1,70 +1,62 @@
 @extends('web.layouts.master')
+@php use App\Lib\Site; $site = Site::settings(); $map = trim((string) (@$contactContent->map_address ?: @$site->head_office)); @endphp
 
 @section('content')
-<main>
-    @if($contactContent)
-    <section class="contact-hero">
-        <span class="about-kicker">{{ @$contactContent->kicker }}</span>
-        <h1>{{ @$contactContent->title }}</h1>
-        <p>{{ @$contactContent->description }}</p>
-    </section>
-    <section class="contact-layout">
-        <div class="contact-info reveal">
-            <span class="section-label">{{ @$contactContent->info_label }}</span>
-            <h2>{{ @$contactContent->info_title }}</h2>
-            <div class="contact-block">
-                <h3>{{ @$contactContent->primary_office_title }}</h3>
-                <p>{{ @$site->head_office }}</p>
+@include('web.partials.page_hero', ['head' => ['kicker' => Site::t($contactContent, 'kicker'), 'title' => Site::t($contactContent, 'title') ?: __('Contact'), 'text' => Site::t($contactContent, 'description'), 'crumb' => __('Contact')]])
+
+<section class="xs-section">
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-lg-5">
+                <div class="xs-contact-cards">
+                    @if($a = Site::t($site, 'head_office'))
+                        <div class="xs-contact-card"><i class="bi bi-geo-alt"></i><div><b>{{ __('Office') }}</b><p>{!! nl2br(e($a)) !!}</p></div></div>
+                    @endif
+                    @if($a2 = Site::t($site, 'secondary_office'))
+                        <div class="xs-contact-card"><i class="bi bi-building"></i><div><b>{{ __('Second office') }}</b><p>{!! nl2br(e($a2)) !!}</p></div></div>
+                    @endif
+                    @if(@$site->phone)
+                        <a class="xs-contact-card" href="{{ Site::phoneHref($site->phone) }}"><i class="bi bi-telephone"></i><div><b>{{ __('Phone') }}</b><p>{{ $site->phone }}</p></div></a>
+                    @endif
+                    @if($wa = Site::whatsapp())
+                        <a class="xs-contact-card" href="{{ $wa }}" target="_blank" rel="noopener"><i class="bi bi-whatsapp"></i><div><b>WhatsApp</b><p>{{ $site->whatsapp }}</p></div></a>
+                    @endif
+                    @if(@$site->email)
+                        <a class="xs-contact-card" href="mailto:{{ $site->email }}"><i class="bi bi-envelope"></i><div><b>{{ __('Email') }}</b><p>{{ $site->email }}</p></div></a>
+                    @endif
+                    @if($h = Site::t($site, 'business_hours'))
+                        <div class="xs-contact-card"><i class="bi bi-clock"></i><div><b>{{ __('Office hours') }}</b><p>{{ $h }}</p></div></div>
+                    @endif
+                </div>
             </div>
-            <div class="contact-block">
-                <h3>{{ @$contactContent->secondary_office_title }}</h3>
-                <p>{{ @$site->secondary_office }}</p>
-            </div>
-            <div class="contact-methods">
-                <a href="tel:{{ preg_replace('/[^0-9+]/', '', @$site->phone) }}"><span>{{ @$site->phone_label }}</span><strong>{{ @$site->phone }}</strong></a>
-                <a href="mailto:{{ @$site->email }}"><span>{{ @$site->email_label }}</span><strong>{{ @$site->email }}</strong></a>
-                <a href="{{ @$site->website }}" target="_blank" rel="noopener"><span>{{ @$site->website_label }}</span><strong>{{ preg_replace('#^https?://#', '', @$site->website) }}</strong></a>
+            <div class="col-lg-7">
+                <form class="xs-form verify-gcaptcha" action="{{ route('contact.submit') }}" method="POST" novalidate>
+                    @csrf
+                    @include('web.partials.honeypot')
+                    <input type="hidden" name="type" value="contact">
+                    <h2>{{ __('Send us a message') }}</h2>
+                    <p class="xs-muted">{{ __('For a price or a sample, the inquiry form gets you a faster answer.') }} <a href="{{ route('inquiry') }}">{{ __('Send an Inquiry') }}</a></p>
+                    @include('web.partials.form_errors')
+                    <div class="row g-3">
+                        <div class="col-md-6"><label class="xs-label" for="c-name">{{ __('Your name') }} <span>*</span></label><input class="form-control" id="c-name" name="name" value="{{ old('name') }}" maxlength="120" autocomplete="name" required></div>
+                        <div class="col-md-6"><label class="xs-label" for="c-company">{{ __('Company') }}</label><input class="form-control" id="c-company" name="company" value="{{ old('company') }}" maxlength="150" autocomplete="organization"></div>
+                        <div class="col-md-6"><label class="xs-label" for="c-email">{{ __('Email') }}</label><input class="form-control" id="c-email" type="email" name="email" value="{{ old('email') }}" maxlength="190" autocomplete="email"></div>
+                        <div class="col-md-6"><label class="xs-label" for="c-phone">{{ __('Phone or WhatsApp') }}</label><input class="form-control" id="c-phone" type="tel" name="phone" value="{{ old('phone') }}" maxlength="30" autocomplete="tel"></div>
+                        <div class="col-12"><small class="xs-muted">{{ __('Give an email or a phone number, so we can reply.') }}</small></div>
+                        <div class="col-12"><label class="xs-label" for="c-subject">{{ __('Subject') }} <span>*</span></label><input class="form-control" id="c-subject" name="subject" value="{{ old('subject') }}" maxlength="255" required></div>
+                        <div class="col-12"><label class="xs-label" for="c-message">{{ __('Message') }} <span>*</span></label><textarea class="form-control" id="c-message" name="message" rows="5" maxlength="3000" required>{{ old('message') }}</textarea></div>
+                        <div class="col-12"><x-captcha /></div>
+                        <div class="col-12"><button class="xs-btn xs-btn-accent xs-btn-lg" type="submit"><i class="bi bi-send"></i> {{ __('Send message') }}</button></div>
+                    </div>
+                </form>
             </div>
         </div>
-        <form class="contact-form reveal verify-gcaptcha" action="{{ route('contact.submit') }}" method="POST">
-            @csrf
-            @include('web.partials.honeypot')
-            <span class="section-label">{{ @$contactContent->form_label }}</span>
-            <h2>{{ @$contactContent->form_title }}</h2>
-            @if ($errors->any())
-                <div class="form-note" role="alert" style="color:#b42318"><ul style="margin:0;padding-left:1.1em">@foreach ($errors->all() as $e)<li>{{ $e }}</li>@endforeach</ul></div>
-            @endif
-            @if($product)
-                <input type="hidden" name="product_id" value="{{ $product['id'] }}">
-                <p class="form-note">Enquiry about: <strong>{{ $product['name'] }}</strong></p>
-            @endif
-            <label for="name">{{ @$contactContent->name_label }}<input id="name" type="text" name="name" value="{{ old('name', $user->name ?? '') }}" maxlength="120" autocomplete="name" required></label>
-            <label for="email">{{ @$contactContent->email_label }}<input id="email" type="email" name="email" value="{{ old('email', $user->email ?? '') }}" maxlength="190" autocomplete="email"></label>
-            <label for="phone">{{ @$contactContent->phone_label }}<input id="phone" type="tel" name="phone" value="{{ old('phone', $user->mobile ?? '') }}" maxlength="30" autocomplete="tel"></label>
-            <p class="form-note">Give a phone number or an email address, so we can reply.</p>
-            <label for="subject">{{ @$contactContent->subject_label }}<input id="subject" type="text" name="subject" value="{{ old('subject', $product ? 'Enquiry: ' . $product['name'] : '') }}" maxlength="255" required></label>
-            <label for="message">{{ @$contactContent->message_label }}<textarea id="message" name="message" rows="5" maxlength="3000" required>{{ old('message') }}</textarea></label>
-            <x-captcha />
-            <button type="submit">{{ @$contactContent->submit_label }}</button>
-        </form>
-    </section>
-    <section class="contact-map reveal">
-        <div>
-            <span class="section-label">{{ @$contactContent->map_label }}</span>
-            <h2>{{ @$contactContent->map_title }}</h2>
-            <p>{{ @$contactContent->map_description }}</p>
-        </div>
-        @if(@$site->head_office)
-            <iframe class="map-frame" title="Map of our head office" loading="lazy" referrerpolicy="no-referrer-when-downgrade"
-                    src="https://www.google.com/maps?q={{ rawurlencode($site->head_office) }}&output=embed"></iframe>
-            <p class="map-links">
-                <a href="https://www.google.com/maps/dir/?api=1&destination={{ rawurlencode($site->head_office) }}" target="_blank" rel="noopener">Directions: {{ @$contactContent->primary_office_title ?: 'Head Office' }} &nearr;</a>
-                @if(@$site->secondary_office)
-                    <a href="https://www.google.com/maps/dir/?api=1&destination={{ rawurlencode($site->secondary_office) }}" target="_blank" rel="noopener">Directions: {{ @$contactContent->secondary_office_title ?: 'Second Office' }} &nearr;</a>
-                @endif
-            </p>
-        @endif
-    </section>
-    @endif
-</main>
+    </div>
+</section>
+
+@if($map !== '')
+<section class="xs-map">
+    <iframe title="{{ __('Map of our office') }}" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://www.google.com/maps?q={{ rawurlencode($map) }}&output=embed"></iframe>
+</section>
+@endif
 @endsection

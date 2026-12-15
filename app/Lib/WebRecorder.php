@@ -108,7 +108,7 @@ class WebRecorder
         }
 
         $name = (string) $route->getName();
-        $public = isset(Seo::PAGES[$name]) || in_array($name, ['products.show', 'events.show', 'policy.pages', 'cookie.policy', 'pages'], true);
+        $public = isset(Seo::PAGES[$name]) || in_array($name, ['products.show', 'policy.pages', 'cookie.policy', 'pages'], true);
 
         // "/{slug}" matches any single word, so it counts only for a page that exists.
         if ($public && $name === 'pages' && !DB::table('pages')->where('slug', $route->parameter('slug'))->exists()) {

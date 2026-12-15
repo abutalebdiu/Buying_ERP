@@ -3,7 +3,7 @@
 @section('content')
     @if($sections != null)
         @foreach(json_decode($sections) as $sec)
-            @include('sections.'.$sec)
+            @includeIf('sections.' . $sec)
         @endforeach
     @endif
 @endsection

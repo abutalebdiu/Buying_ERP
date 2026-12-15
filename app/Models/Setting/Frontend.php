@@ -17,18 +17,16 @@ class Frontend extends Model
         return Frontend::where('data_keys', $data_keys);
     }
 
+    /**
+     * A field in the visitor's language: `title_bn` when the site is shown in
+     * Bangla and that field has been filled, otherwise the main (English) one.
+     */
     public function lang($colum = null)
     {
         if (!$colum) {
             return 'Colum name empty';
         }
-        if (Session::get('lang') == 'ar') {
-            $langCode = Session::get('lang');
-            $columName = $colum . '_' . $langCode;
-            if ($this->data_values->$columName ?? false) {
-                return $this->data_values->$columName;
-            }
-        }
-        return $this->data_values->$colum;
+
+        return \App\Lib\Site::t($this->data_values, $colum);
     }
 }

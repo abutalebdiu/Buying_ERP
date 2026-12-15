@@ -50,12 +50,28 @@
                         <dt>@lang('Merchandiser')</dt>
                         <dd>{{ collect([optional($inquiry->merchandiser)->emp_id, optional($inquiry->merchandiser)->name])->filter()->implode(' - ') }}</dd>
                     </div>
+                    @if($inquiry->website_lead_id)
+                        <div class="col-12 col-md-4">
+                            <dt>@lang('From website')</dt>
+                            <dd>
+                                @if(adminCan('admin.websitelead.show'))
+                                    <a href="{{ route('admin.websitelead.show', $inquiry->website_lead_id) }}"><i class="bi bi-globe"></i> @lang('Website lead') #{{ $inquiry->website_lead_id }}</a>
+                                @else @lang('Website lead') #{{ $inquiry->website_lead_id }} @endif
+                            </dd>
+                        </div>
+                    @endif
                     @isset($inquiry->status)
                         <div class="col-12 col-md-4">
                             <dt>@lang('Status')</dt>
                             <dd><span class="badge bg-{{ statusButton($inquiry->status) }}">{{ $inquiry->status }}</span></dd>
                         </div>
                     @endisset
+                    @if($inquiry->notes)
+                        <div class="col-12">
+                            <dt>@lang('Notes')</dt>
+                            <dd class="text-wrap">{!! nl2br(e($inquiry->notes)) !!}</dd>
+                        </div>
+                    @endif
                 </dl>
             </div>
             <div class="card-footer erp-audit d-flex flex-wrap gap-4">

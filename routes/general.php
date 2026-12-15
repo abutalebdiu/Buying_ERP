@@ -159,6 +159,7 @@ Route::middleware('admin', 'adminPermission')->group(function () {
         Route::get('{id}', [WebsiteLeadController::class, 'show'])->whereNumber('id')->name('show');
         Route::post('{id}', [WebsiteLeadController::class, 'update'])->whereNumber('id')->name('update');
         Route::post('{id}/delete', [WebsiteLeadController::class, 'destroy'])->whereNumber('id')->name('destroy');
+        Route::post('{id}/make-inquiry', [WebsiteLeadController::class, 'makeInquiry'])->whereNumber('id')->name('makeinquiry');
     });
 
     // Subscriber

@@ -29,6 +29,11 @@ class Inquiry extends Model
         return $this->belongsTo(\App\Models\User::class, 'buyer_id');
     }
 
+    public function websiteLead()
+    {
+        return $this->belongsTo(\App\Models\Website\WebsiteLead::class, 'website_lead_id');
+    }
+
     public function season()
     {
         return $this->belongsTo(\App\Models\Setting\Season::class, 'season_id');

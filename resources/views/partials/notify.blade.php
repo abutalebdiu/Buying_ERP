@@ -17,6 +17,8 @@
         $errors = $collection->unique();
     @endphp
 
+    {{-- The public website marks the fields and shows one line over the form instead. --}}
+    @unless ($noErrorToasts ?? false)
     <script>
         "use strict";
         @foreach ($errors as $error)
@@ -26,6 +28,7 @@
         });
         @endforeach
     </script>
+    @endunless
 
     {{-- Older forms only showed the toast above. Mark each failed field on the form too, with its
          message under it, unless the form already does that itself (x-form-field). --}}

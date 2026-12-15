@@ -10,98 +10,69 @@
                 }
             },
             "company_name": "text",
+            "company_name_bn": "text-optional",
             "tagline": "textarea",
-            "home_label": "text",
-            "about_label": "text",
-            "products_label": "text",
-            "contact_label": "text",
-            "quick_links_title": "text",
-            "solutions_title": "text",
-            "products_title": "text",
-            "office_title": "text",
-            "contact_title": "text",
+            "tagline_bn": "textarea-optional",
             "head_office": "textarea",
-            "secondary_office": "textarea",
-            "phone_label": "text",
-            "email_label": "text",
-            "website_label": "text",
+            "head_office_bn": "textarea-optional",
+            "secondary_office": "textarea-optional",
+            "secondary_office_bn": "textarea-optional",
             "phone": "text",
-            "email": "text",
-            "website": "text",
-            "location": "text",
-            "copyright_text": "text",
             "whatsapp": "text-optional",
+            "email": "text",
+            "website": "text-optional",
+            "business_hours": "text-optional",
+            "business_hours_bn": "text-optional",
+            "copyright_text": "text",
+            "copyright_text_bn": "text-optional",
             "facebook_url": "text-optional",
             "linkedin_url": "text-optional",
+            "instagram_url": "text-optional",
             "youtube_url": "text-optional"
         }
     },
     "hero_section": {
         "builder": true,
-        "no_selection": false,
-        "name": "Home Hero Section",
+        "no_selection": true,
+        "name": "Home Top Banner",
         "content": {
-            "videos": {
-                "video": {
-                    "types": "mp4,webm,ogg",
-                    "max": 102400
-                }
-            },
             "images": {
-                "poster": {
+                "background": {
                     "size": "1920x1080"
                 }
             },
             "kicker": "text",
-            "title_line_one": "text",
-            "title_line_two": "text",
-            "title_line_three": "text",
-            "industries": "text",
+            "kicker_bn": "text-optional",
+            "title": "text",
+            "title_bn": "text-optional",
+            "highlight": "text-optional",
+            "highlight_bn": "text-optional",
             "description": "textarea",
-            "primary_button": "text",
-            "primary_url": "text",
-            "secondary_button": "text",
-            "secondary_url": "text"
+            "description_bn": "textarea-optional"
         }
     },
-    "software_section": {
+    "stats_section": {
         "builder": true,
-        "no_selection": false,
-        "name": "Home Software Section",
-        "content": {
-            "images": {
-                "image": {
-                    "size": "700x700"
-                },
-                "partner_logo": {
-                    "size": "400x160"
-                }
-            },
-            "label": "text",
-            "title": "text",
-            "description": "textarea",
-            "badge_label": "text",
-            "badge_title": "text",
-            "primary_button": "text",
-            "primary_url": "text",
-            "secondary_button": "text",
-            "secondary_url": "text"
-        },
+        "no_selection": true,
+        "name": "Home Numbers",
         "element": {
-            "title": "text",
-            "modal": true
+            "value": "text",
+            "label": "text",
+            "label_bn": "text-optional",
+            "modal": false
         }
     },
     "products": {
         "builder": true,
         "no_selection": false,
-        "name": "Website Products",
+        "name": "Products We Export",
         "content": {
-            "label": "text",
+            "kicker": "text",
+            "kicker_bn": "text-optional",
             "title": "text",
-            "page_kicker": "text",
-            "page_title": "text",
-            "page_description": "textarea"
+            "title_bn": "text-optional",
+            "description": "textarea-optional",
+            "description_bn": "textarea-optional"
         },
         "element": {
             "images": {
@@ -109,226 +80,233 @@
                     "size": "800x800"
                 }
             },
-            "documents": {
-                "catalog": {
-                    "types": "pdf",
-                    "max": 51200
-                }
-            },
-            "category_ids": "multi-select-from:product_categories",
-            "origin_id": "select-from:product_origins",
-            "product_type": "text",
+            "category_id": "select-from:product_categories",
             "name": "text",
+            "name_bn": "text-optional",
             "description": "textarea",
-            "features": "textarea",
-            "details": "textarea-nic-optional",
-            "selects": {
-                "link": {
-                    "name": "link_type",
-                    "options": {
-                        "detail": "Product detail page",
-                        "company_url": "Company website (shown inside our site)"
-                    }
-                }
-            },
-            "company_url": "text-optional",
-            "button_text": "text",
+            "description_bn": "textarea-optional",
+            "fabrics": "text-optional",
+            "fabrics_bn": "text-optional",
+            "sizes": "text-optional",
+            "moq": "text-optional",
+            "moq_bn": "text-optional",
+            "lead_time": "text-optional",
+            "lead_time_bn": "text-optional",
+            "features": "textarea-optional",
+            "features_bn": "textarea-optional",
             "seo_title": "text-optional",
             "meta_description": "textarea-optional",
-            "modal": false
-        }
-    },
-    "events_section": {
-        "builder": true,
-        "no_selection": false,
-        "name": "Events",
-        "content": {
-            "kicker": "text",
-            "title": "text"
-        },
-        "element": {
-            "images": {
-                "image": {
-                    "size": "1400x700"
-                }
-            },
-            "galleries": {
-                "gallery": {
-                    "max_files": 30,
-                    "max_kb": 10240
-                }
-            },
-            "label": "text",
-            "event_date": "text-optional",
-            "title": "text",
-            "summary": "textarea-optional",
-            "details": "textarea-nic-optional",
-            "button_text": "text-optional",
-            "url": "text-optional",
-            "seo_title": "text-optional",
-            "meta_description": "textarea-optional",
-            "modal": false
-        }
-    },
-    "catalog_section": {
-        "builder": true,
-        "no_selection": false,
-        "name": "Home Catalog Section",
-        "content": {
-            "documents": {
-                "pdf": {
-                    "types": "pdf",
-                    "max": 51200
-                }
-            },
-            "images": {
-                "cover": {
-                    "size": "600x800"
-                }
-            },
-            "label": "text",
-            "title": "text",
-            "description": "textarea",
-            "button_text": "text",
-            "url": "text"
-        }
-    },
-    "about_section": {
-        "builder": true,
-        "no_selection": false,
-        "name": "About Introduction",
-        "content": {
-            "images": {
-                "image": {
-                    "size": "1000x800"
-                }
-            },
-            "kicker": "text",
-            "hero_title": "text",
-            "hero_description": "textarea",
-            "label": "text",
-            "title": "text",
-            "description": "textarea-nic"
-        }
-    },
-    "solutions_section": {
-        "builder": true,
-        "no_selection": false,
-        "name": "About Solutions",
-        "element": {
-            "title": "text",
-            "description": "textarea",
-            "modal": false
-        }
-    },
-    "our_mission_section": {
-        "builder": true,
-        "no_selection": false,
-        "name": "Our Mission",
-        "content": {
-            "label": "text",
-            "title": "text",
-            "description": "textarea"
-        }
-    },
-    "our_vision_section": {
-        "builder": true,
-        "no_selection": false,
-        "name": "Our Vision",
-        "content": {
-            "label": "text",
-            "title": "text",
-            "description": "textarea"
-        }
-    },
-    "our_values_section": {
-        "builder": true,
-        "no_selection": false,
-        "name": "Our Values",
-        "content": {
-            "label": "text",
-            "title": "text"
-        },
-        "element": {
-            "title": "text",
-            "description": "textarea",
-            "modal": false
-        }
-    },
-    "contact_section": {
-        "builder": true,
-        "no_selection": false,
-        "name": "Contact Page",
-        "content": {
-            "kicker": "text",
-            "title": "text",
-            "description": "textarea",
-            "info_label": "text",
-            "info_title": "text",
-            "primary_office_title": "text",
-            "secondary_office_title": "text",
-            "form_label": "text",
-            "form_title": "text",
-            "name_label": "text",
-            "email_label": "text",
-            "phone_label": "text",
-            "subject_label": "text",
-            "message_label": "text",
-            "submit_label": "text",
-            "map_label": "text",
-            "map_title": "text",
-            "map_description": "textarea"
-        }
-    },
-    "policy_pages": {
-        "builder": true,
-        "no_selection": true,
-        "name": "Policy Pages",
-        "element": {
-            "title": "text",
-            "details": "textarea-nic",
             "modal": false
         }
     },
     "product_categories": {
         "builder": true,
         "no_selection": false,
-        "name": "Product Categories",
+        "name": "Product Groups",
         "element": {
             "images": {
-                "logo": {
-                    "size": "400x200"
+                "image": {
+                    "size": "800x600"
                 }
             },
             "parent_id": "select-from:product_categories",
+            "selects": {
+                "icon": {
+                    "name": "icon",
+                    "options": {
+                        "tshirt": "T-shirt / polo",
+                        "shirt": "Woven shirt",
+                        "sweater": "Sweater",
+                        "denim": "Denim / trousers",
+                        "jacket": "Jacket / outerwear",
+                        "kids": "Kids wear",
+                        "active": "Activewear",
+                        "home": "Home textile",
+                        "dress": "Dress / ladies wear",
+                        "under": "Underwear / nightwear"
+                    }
+                }
+            },
             "title": "text",
+            "title_bn": "text-optional",
             "description": "textarea-optional",
+            "description_bn": "textarea-optional",
             "modal": false
         }
     },
-    "product_origins": {
+    "markets_section": {
         "builder": true,
         "no_selection": false,
-        "name": "Product Origins",
+        "name": "Markets We Ship To",
+        "content": {
+            "kicker": "text",
+            "kicker_bn": "text-optional",
+            "title": "text",
+            "title_bn": "text-optional",
+            "description": "textarea-optional",
+            "description_bn": "textarea-optional"
+        },
+        "element": {
+            "country": "text",
+            "country_bn": "text-optional",
+            "region": "text",
+            "note": "text-optional",
+            "note_bn": "text-optional",
+            "modal": false
+        }
+    },
+    "process_section": {
+        "builder": true,
+        "no_selection": false,
+        "name": "How We Work (Order Steps)",
+        "content": {
+            "kicker": "text",
+            "kicker_bn": "text-optional",
+            "title": "text",
+            "title_bn": "text-optional",
+            "description": "textarea-optional",
+            "description_bn": "textarea-optional"
+        },
         "element": {
             "title": "text",
+            "title_bn": "text-optional",
+            "text": "textarea",
+            "text_bn": "textarea-optional",
+            "duration": "text-optional",
+            "duration_bn": "text-optional",
             "modal": false
         }
     },
-    "company_profile": {
+    "certifications_section": {
         "builder": true,
         "no_selection": false,
-        "name": "Company Profile Page",
+        "name": "Certificates & Compliance",
+        "content": {
+            "kicker": "text",
+            "kicker_bn": "text-optional",
+            "title": "text",
+            "title_bn": "text-optional",
+            "description": "textarea-optional",
+            "description_bn": "textarea-optional"
+        },
+        "element": {
+            "images": {
+                "logo": {
+                    "size": "300x200"
+                }
+            },
+            "name": "text",
+            "text": "textarea-optional",
+            "text_bn": "textarea-optional",
+            "modal": false
+        }
+    },
+    "sourcing_section": {
+        "builder": true,
+        "no_selection": false,
+        "name": "Sourcing & Factories",
         "content": {
             "images": {
                 "image": {
-                    "size": "1000x800"
+                    "size": "1200x900"
                 }
             },
             "kicker": "text",
+            "kicker_bn": "text-optional",
             "title": "text",
-            "description": "textarea-nic",
-            "button_text": "text"
+            "title_bn": "text-optional",
+            "description": "textarea-optional",
+            "description_bn": "textarea-optional"
+        },
+        "element": {
+            "title": "text",
+            "title_bn": "text-optional",
+            "value": "text-optional",
+            "value_bn": "text-optional",
+            "text": "textarea-optional",
+            "text_bn": "textarea-optional",
+            "modal": false
+        }
+    },
+    "quality_section": {
+        "builder": true,
+        "no_selection": false,
+        "name": "Quality Control",
+        "content": {
+            "images": {
+                "image": {
+                    "size": "1200x900"
+                }
+            },
+            "kicker": "text",
+            "kicker_bn": "text-optional",
+            "title": "text",
+            "title_bn": "text-optional",
+            "description": "textarea-optional",
+            "description_bn": "textarea-optional"
+        },
+        "element": {
+            "title": "text",
+            "title_bn": "text-optional",
+            "value": "text-optional",
+            "value_bn": "text-optional",
+            "text": "textarea-optional",
+            "text_bn": "textarea-optional",
+            "modal": false
+        }
+    },
+    "about_section": {
+        "builder": true,
+        "no_selection": true,
+        "name": "About Us",
+        "content": {
+            "images": {
+                "image": {
+                    "size": "1200x900"
+                }
+            },
+            "kicker": "text",
+            "kicker_bn": "text-optional",
+            "title": "text",
+            "title_bn": "text-optional",
+            "description": "textarea",
+            "description_bn": "textarea-optional",
+            "mission": "textarea-optional",
+            "mission_bn": "textarea-optional",
+            "vision": "textarea-optional",
+            "vision_bn": "textarea-optional",
+            "founded": "text-optional"
+        }
+    },
+    "contact_section": {
+        "builder": true,
+        "no_selection": true,
+        "name": "Contact Page",
+        "content": {
+            "kicker": "text",
+            "kicker_bn": "text-optional",
+            "title": "text",
+            "title_bn": "text-optional",
+            "description": "textarea-optional",
+            "description_bn": "textarea-optional",
+            "map_address": "text-optional"
+        }
+    },
+    "inquiry_section": {
+        "builder": true,
+        "no_selection": true,
+        "name": "Buyer Inquiry Form",
+        "content": {
+            "kicker": "text",
+            "kicker_bn": "text-optional",
+            "title": "text",
+            "title_bn": "text-optional",
+            "description": "textarea-optional",
+            "description_bn": "textarea-optional",
+            "reply_time": "text-optional",
+            "reply_time_bn": "text-optional",
+            "thank_you": "textarea",
+            "thank_you_bn": "textarea-optional"
         }
     },
     "faq_section": {
@@ -337,66 +315,29 @@
         "name": "FAQ",
         "content": {
             "kicker": "text",
+            "kicker_bn": "text-optional",
             "title": "text",
-            "description": "textarea-optional"
+            "title_bn": "text-optional",
+            "description": "textarea-optional",
+            "description_bn": "textarea-optional"
         },
         "element": {
             "question": "text",
+            "question_bn": "text-optional",
             "answer": "textarea",
+            "answer_bn": "textarea-optional",
             "modal": false
         }
     },
-    "management_team": {
+    "policy_pages": {
         "builder": true,
-        "no_selection": false,
-        "name": "Management Team",
-        "content": {
-            "kicker": "text",
-            "title": "text",
-            "description": "textarea"
-        },
+        "no_selection": true,
+        "name": "Policy Pages",
         "element": {
-            "images": {
-                "photo": {
-                    "size": "600x600"
-                }
-            },
-            "name": "text",
-            "designation": "text",
-            "mobile": "text-optional",
-            "email": "text-optional",
-            "speech": "textarea-optional",
-            "selects": {
-                "featured": {
-                    "name": "featured",
-                    "options": {
-                        "0": "No",
-                        "1": "Yes - show on top with speech"
-                    }
-                }
-            },
-            "modal": false
-        }
-    },
-    "partners_section": {
-        "builder": true,
-        "no_selection": false,
-        "name": "Technology Partners",
-        "content": {
-            "label": "text",
             "title": "text",
-            "description": "textarea-optional",
-            "button_text": "text"
-        },
-        "element": {
-            "images": {
-                "logo": {
-                    "size": "400x150"
-                }
-            },
-            "name": "text",
-            "tagline": "text-optional",
-            "url": "text-optional",
+            "title_bn": "text-optional",
+            "details": "textarea-nic",
+            "details_bn": "textarea-nic-optional",
             "modal": false
         }
     }

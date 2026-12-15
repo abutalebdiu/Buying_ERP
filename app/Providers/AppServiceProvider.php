@@ -64,24 +64,6 @@ class AppServiceProvider extends ServiceProvider
         $viewShare['emptyMessage'] = 'Data not found';
         view()->share($viewShare);
 
-        view()->composer('web.partials.header', function ($view) {
-            $view->with('navCategories', \App\Lib\ProductCategories::tree());
-            // Index for the header search dialog — small enough to filter client-side.
-            $view->with('navSearch', Frontend::where('data_keys', 'products.element')->orderBy('id')->get()
-                ->map(fn ($row) => [
-                    't' => (string) (@$row->data_values->name ?: @$row->data_values->title),
-                    'c' => (string) @$row->data_values->product_type,
-                    'u' => route('products.show', $row->id),
-                ])->filter(fn ($row) => $row['t'] !== '')->values());
-        });
-
-        view()->composer('web.partials.partners_strip', function ($view) {
-            $view->with([
-                'stripContent' => \App\Lib\WebPartners::content(),
-                'stripPartners' => \App\Lib\WebPartners::items(),
-            ]);
-        });
-
         view()->composer('partials.seo', function ($view) {
             $seo = Frontend::where('data_keys', 'seo.data')->first();
             $view->with([

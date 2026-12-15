@@ -29,28 +29,48 @@ class WebLeadController extends Controller
             return back()->withNotify([['success', self::THANKS]]);
         }
 
-        $input = $request->only(['type', 'name', 'phone', 'email', 'company', 'subject', 'message', 'product_id']);
+        $input = $request->only(['type', 'name', 'phone', 'email', 'company', 'country', 'subject', 'message', 'product_id', 'quantity', 'ship_by', 'target_price']);
 
         // Bangla digits are a normal way to type a phone number here.
         if (is_string($input['phone'] ?? null)) {
             $input['phone'] = trim(str_replace(['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'], range(0, 9), $input['phone']));
         }
 
-        $quote = ($input['type'] ?? null) === 'quote';
+        $type = in_array($input['type'] ?? null, array_keys(WebsiteLead::TYPES), true) ? $input['type'] : 'contact';
+        $quote = $type === 'quote';
+        $inquiry = $type === 'inquiry';
 
-        $validator = Validator::make($input, [
-            'type'       => 'nullable|in:contact,quote',
+        $rules = [
+            'type'       => 'nullable|in:' . implode(',', array_keys(WebsiteLead::TYPES)),
             'name'       => 'required|string|max:120',
             'phone'      => ['nullable', 'required_without:email', 'string', 'regex:/^\+?[0-9(][0-9 ()\-]{5,24}$/'],
             'email'      => 'nullable|required_without:phone|email|max:190',
             'company'    => 'nullable|string|max:150',
-            'subject'    => ($quote ? 'nullable' : 'required') . '|string|max:255',
+            'subject'    => ($quote || $inquiry ? 'nullable' : 'required') . '|string|max:255',
             'message'    => ($quote ? 'nullable' : 'required') . '|string|max:3000',
             'product_id' => ($quote ? 'required' : 'nullable') . '|integer',
-        ], [
+        ];
+        if ($inquiry) {
+            // A buyer abroad is answered by email, so it is asked for.
+            $rules['email'] = 'required|email|max:190';
+            $rules['phone'] = ['nullable', 'string', 'regex:/^\+?[0-9(][0-9 ()\-]{5,24}$/'];
+            $rules['company'] = 'required|string|max:150';
+            $rules['country'] = 'required|string|max:80';
+            $rules['quantity'] = 'required|integer|min:1|max:10000000';
+            $rules['ship_by'] = 'nullable|date|after:today';
+            $rules['target_price'] = 'nullable|numeric|min:0|max:100000';
+        }
+
+        $validator = Validator::make($input, $rules, [
             'phone.required_without' => 'Please give a phone number or an email address.',
             'email.required_without' => 'Please give a phone number or an email address.',
             'phone.regex'            => 'Please enter a valid phone number.',
+            'quantity.required'      => 'Please give the quantity in pieces.',
+            'ship_by.after'          => 'The ship date has to be in the future.',
+        ], [
+            'company'      => 'company / brand',
+            'ship_by'      => 'ship date',
+            'target_price' => 'target price',
         ]);
 
         if ($validator->fails()) {
@@ -73,22 +93,28 @@ class WebLeadController extends Controller
             : Frontend::where('data_keys', 'products.element')->find($data['product_id']);
         $productName = $product ? (@$product->data_values->name ?: @$product->data_values->title) : null;
 
-        if ($quote && !$product) {
+        if (($quote || ($inquiry && !empty($data['product_id']))) && !$product) {
             return back()->withInput()->withNotify([['error', 'That product is no longer listed.']]);
         }
 
         RateLimiter::hit($key, 600);
 
+        $subject = ($data['subject'] ?? null) ?: match ($type) {
+            'quote' => Str::limit('Quotation request: ' . $productName, 250),
+            'inquiry' => Str::limit('Inquiry: ' . number_format((int) $data['quantity']) . ' pcs ' . ($productName ?: 'garments') . ' for ' . $data['country'], 250),
+            default => null,
+        };
+
         $lead = WebsiteLead::create(array_merge($data, TrafficSource::current($request), [
-            'type'         => $data['type'] ?? 'contact',
+            'type'         => $type,
             'product_id'   => $product?->id,
             'product_name' => $productName,
-            'subject'      => ($data['subject'] ?? null) ?: Str::limit('Quotation request: ' . $productName, 250),
+            'subject'      => $subject,
         ]));
 
         $notification = new AdminNotification();
         $notification->user_id = 0;
-        $notification->title = 'New website lead from ' . Str::limit($lead->name, 60);
+        $notification->title = ($inquiry ? 'New buyer inquiry from ' : 'New website lead from ') . Str::limit($lead->company ?: $lead->name, 60);
         $notification->click_url = urlPath('admin.websitelead.show', $lead->id);
         $notification->save();
 
@@ -100,6 +126,10 @@ class WebLeadController extends Controller
         $request->session()->regenerateToken();
         // Lets Analytics and the Pixel count the enquiry on the next page.
         $request->session()->flash('lead_sent', $lead->type);
+
+        if ($inquiry) {
+            return back()->with('inquiry_sent', true);
+        }
 
         return back()->withNotify([['success', self::THANKS]]);
     }
