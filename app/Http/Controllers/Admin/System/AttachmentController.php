@@ -20,42 +20,11 @@ class AttachmentController extends Controller
     {
         $record = $this->record($type, $id, true);
 
-        $maxKb = (int) floor(Attachments::maxMb() * 1024);
-        $request->validate([
-            'files' => ['required', 'array', 'max:10'],
-            'files.*' => ['required', 'file', 'mimes:' . implode(',', Attachments::EXTENSIONS), 'max:' . $maxKb],
+        $request->validate(Attachments::uploadRules() + [
             'category' => ['nullable', 'string', 'in:' . implode(',', Attachments::CATEGORIES)],
-        ], [
-            'files.required' => 'Choose at least one file.',
-            'files.max' => 'At most 10 files at a time.',
-            'files.*.mimes' => 'Only these file kinds are taken: ' . implode(', ', Attachments::EXTENSIONS) . '.',
-            'files.*.max' => 'Each file can be at most ' . rtrim(rtrim(number_format($maxKb / 1024, 1), '0'), '.') . ' MB.',
-            'files.*.uploaded' => 'A file was too large for the server to take.',
-        ]);
+        ], Attachments::uploadMessages());
 
-        $saved = 0;
-        foreach ($request->file('files') as $file) {
-            $ext = strtolower($file->guessExtension() ?: $file->getClientOriginalExtension());
-            $ext = $ext === 'jpeg' ? 'jpg' : $ext;
-            if (! in_array($ext, Attachments::EXTENSIONS, true)) {
-                continue;
-            }
-            $name = Str::limit(preg_replace('/[^\pL\pN ._()-]+/u', '_', pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME)) ?: 'file', 150, '') . '.' . $ext;
-            $path = $file->storeAs("attachments/$type/{$record->getKey()}", Str::uuid() . '.' . $ext, 'local');
-
-            Attachment::create([
-                'attachable_type' => $type,
-                'attachable_id' => $record->getKey(),
-                'category' => $request->input('category') ?: (in_array($ext, Attachments::IMAGES, true) ? 'Photo' : 'Document'),
-                'file_path' => $path,
-                'file_name' => $name,
-                'mime' => $file->getMimeType(),
-                'size_kb' => (int) ceil($file->getSize() / 1024),
-                'status' => 'Active',
-                'entry_id' => auth('admin')->id(),
-            ]);
-            $saved++;
-        }
+        $saved = Attachments::save($request->file('files'), $type, (int) $record->getKey(), $request->input('category') ?: null, auth('admin')->id());
 
         $notify[] = $saved ? ['success', $saved . ' ' . ($saved === 1 ? 'file added' : 'files added')] : ['error', 'No file was added'];
 
@@ -87,6 +56,21 @@ class AttachmentController extends Controller
         $notify[] = ['success', 'File removed'];
 
         return back()->withNotify($notify);
+    }
+
+    /** Show or hide a staff file in the buyer / factory portal (only on records the portal shows). */
+    public function portal(Attachment $attachment)
+    {
+        $this->record($attachment->attachable_type, $attachment->attachable_id, true);
+        abort_unless(in_array($attachment->attachable_type, \App\Support\Portal::FILE_TYPES, true), 404);
+
+        if ($attachment->party_id) {
+            return back()->withNotify([['error', 'This file came from the party itself, so it always shows to them.']]);
+        }
+
+        $attachment->forceFill(['portal' => ! $attachment->portal, 'edit_id' => auth('admin')->id()])->save();
+
+        return back()->withNotify([['success', $attachment->portal ? 'File now shows in the portal' : 'File hidden from the portal']]);
     }
 
     private function record(string $type, $id, bool $change)

@@ -6,8 +6,8 @@
         <form class="searchbar">
             <div class="position-absolute top-50 translate-middle-y search-icon ms-3"><i class="bi bi-search"></i></div>
             {{-- On every screen there is, so an unlabelled one was 163 of them. --}}
-            <input class="form-control navbar-search-field" type="search" id="navbarSearch"
-                   aria-label="@lang('Search')" placeholder="@lang('Type here to search')">
+            <input class="form-control navbar-search-field" type="search" id="navbarSearch" data-find-url="{{ route('admin.find') }}" maxlength="80"
+                   aria-label="@lang('Search')" placeholder="@lang('Search menu, order, PO, style, LC, EXP, B/L, party')">
             <div class="position-absolute top-50 translate-middle-y search-close-icon"><i class="bi bi-x-lg"></i></div>
             <ul class="search-list d-none"></ul>
         </form>

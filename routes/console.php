@@ -25,3 +25,5 @@ Artisan::command('inspire', function () {
 */
 \Illuminate\Support\Facades\Schedule::command('erp:send-reports')->everyFiveMinutes()->withoutOverlapping();
 \Illuminate\Support\Facades\Schedule::command('erp:backup --if-due')->everyFiveMinutes()->withoutOverlapping();
+// Heartbeat for the go-live check and System Health page: proves the cron line runs.
+\Illuminate\Support\Facades\Schedule::call(fn () => \App\Support\GoLive::beat())->everyMinute()->name('erp-heartbeat');

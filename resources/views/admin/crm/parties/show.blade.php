@@ -61,6 +61,60 @@
             </div>
         </div>
 
+        @if (in_array($party->type, ['buyer', 'factory'], true) && adminCan('admin.party.portal'))
+            <div class="card mt-3" id="portal-access">
+                <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
+                    <div class="d-flex align-items-center gap-2">
+                        <span class="erp-icon erp-icon-sm"><i class="bi bi-door-open"></i></span>
+                        <h6 class="erp-title mb-0">@lang('Portal Access')</h6>
+                        @if ($party->portal_on_at)
+                            <span class="badge bg-success">@lang('On')</span>
+                        @else
+                            <span class="badge bg-secondary">@lang('Off')</span>
+                        @endif
+                    </div>
+                    @if ($party->portal_on_at)
+                        <form action="{{ route('admin.party.portal', $party->id) }}" method="POST" onsubmit="return confirm('{{ __('Turn off portal access for this party?') }}')">
+                            @csrf <input type="hidden" name="action" value="off">
+                            <button class="btn btn-outline-danger btn-sm"><i class="bi bi-door-closed"></i> @lang('Turn Off')</button>
+                        </form>
+                    @endif
+                </div>
+                <div class="card-body">
+                    <p class="small text-muted mb-2">
+                        {{ $party->type === 'buyer'
+                            ? __('The buyer sees its own orders, prices, T&A, samples, shipments, CI/PL and commission invoices. Factory names stay hidden unless the setting allows them.')
+                            : __('The factory sees its own issued POs with the PO price only, can accept or decline them, report production with photos, send its invoice and see QC results.') }}
+                    </p>
+                    <dl class="row erp-detail mb-2">
+                        <div class="col-12 col-md-4"><dt>@lang('Sign-in page')</dt><dd>{{ route('user.login') }}</dd></div>
+                        <div class="col-12 col-md-4"><dt>@lang('User name')</dt><dd>{{ $party->email ?: $party->mobile ?: __('Add an email or mobile first') }}</dd></div>
+                        <div class="col-12 col-md-4"><dt>@lang('Last sign-in')</dt><dd>{{ $party->portal_last_login_at ? \Carbon\Carbon::parse($party->portal_last_login_at)->format('d M Y h:i A') : '-' }}</dd></div>
+                    </dl>
+                    <form action="{{ route('admin.party.portal', $party->id) }}" method="POST" class="row g-2 align-items-end" autocomplete="off">
+                        @csrf
+                        <input type="hidden" name="action" value="{{ $party->portal_on_at ? 'password' : 'on' }}">
+                        <div class="col-12 col-md-4">
+                            <label class="form-label small mb-1">@lang($party->portal_on_at ? 'New Password' : 'Password') <span class="text-danger">*</span></label>
+                            <input type="password" name="portal_password" required minlength="8" maxlength="100" autocomplete="new-password"
+                                   class="form-control form-control-sm @error('portal_password') is-invalid @enderror">
+                            @error('portal_password')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                        </div>
+                        <div class="col-12 col-md-4">
+                            <label class="form-label small mb-1">@lang('Confirm Password') <span class="text-danger">*</span></label>
+                            <input type="password" name="portal_password_confirmation" required minlength="8" maxlength="100" autocomplete="new-password" class="form-control form-control-sm">
+                        </div>
+                        <div class="col-12 col-md-4">
+                            <button class="btn btn-primary btn-sm w-100">
+                                <i class="bi bi-key"></i> {{ $party->portal_on_at ? __('Change Password') : __('Turn On Portal') }}
+                            </button>
+                        </div>
+                        <div class="col-12 form-text">@lang('At least 8 characters with letters and numbers.')</div>
+                    </form>
+                </div>
+            </div>
+        @endif
+
                 @include('admin.partials.erp-related', [
                     'title' => 'Contacts', 'icon' => 'bi bi-person-vcard', 'route' => 'partycontact',
                     'rows' => $related['contacts'], 'addQuery' => ['user_id' => $party->id],

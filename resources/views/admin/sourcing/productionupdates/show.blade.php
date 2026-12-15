@@ -75,4 +75,5 @@
         </div>
 
     </div>
+    @include('admin.partials.attachments', ['type' => 'productionupdate', 'record' => $productionupdate])
 @endsection

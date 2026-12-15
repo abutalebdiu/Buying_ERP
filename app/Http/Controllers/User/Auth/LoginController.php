@@ -34,7 +34,17 @@ class LoginController extends Controller
         }
 
         $request->authenticate();
+
+        // Buyer and factory logins work only while staff keep the portal turned on for that party.
+        if (! \App\Support\Portal::mayEnter(auth()->user())) {
+            Auth::guard('web')->logout();
+            $notify[] = ['error', 'Your portal access is not turned on. Please contact us.'];
+
+            return back()->withNotify($notify)->onlyInput('username');
+        }
+
         $request->session()->regenerate();
+        auth()->user()->forceFill(['portal_last_login_at' => now()])->saveQuietly();
         $this->authenticated(auth()->user());
         return redirect()->intended(RouteServiceProvider::HOME);
     }

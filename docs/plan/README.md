@@ -14,6 +14,8 @@
 
 পুরনো ডক (SRS v1.0, Modules.md, Module Summary PDF) `docs/` ফোল্ডারে আগের মতো আছে।
 
+সার্ভারে চালু করা: [cPanel_Go_Live](cPanel_Go_Live.md) (cPanel-এ ধাপে ধাপে, সাথে সফটওয়্যারের System Health পাতা ও `php artisan erp:go-live-check`)।
+
 মাইগ্রেশন: B0–B9 লেখা হয়েছে (`database/migrations/2026_12_15_*`, ১৯০টি ফাইল)। B10 (stocks ও office_commissions বাদ দেওয়া) কোডের ধাপের সাথে আসবে। প্রথম অ্যাডমিন: `php artisan erp:create-admin`।
 
-শেষ হালনাগাদ: ১৪ ডিসেম্বর ২০২৬
+শেষ হালনাগাদ: ১৫ ডিসেম্বর ২০২৬

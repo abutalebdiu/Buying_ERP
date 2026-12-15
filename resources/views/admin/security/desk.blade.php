@@ -208,6 +208,7 @@
                         <div class="fw-semibold mb-1"><i class="bi bi-info-circle"></i> @lang('Two-step sign-in')</div>
                         <p class="mb-1">@lang('Each user turns it on in My Security with an authenticator app (Google Authenticator, Microsoft Authenticator or similar) by typing in the key shown. Eight recovery codes cover a lost phone; a manager can also reset it here.')</p>
                         @if (adminCan('admin.backup.index'))<a href="{{ route('admin.backup.index') }}">@lang('Backups')</a> · @endif
+                        @if (adminCan('admin.systemhealth.index'))<a href="{{ route('admin.systemhealth.index') }}">@lang('System Health')</a> · @endif
                         @if (adminCan('admin.integrationlog.index'))<a href="{{ route('admin.integrationlog.index') }}">@lang('Integration Log')</a>@endif
                     </div>
                 </div>

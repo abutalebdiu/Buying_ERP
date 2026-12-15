@@ -41,7 +41,7 @@
 
 @include('admin.commercial.partials.cards')
 
-<div class="card mt-3">
+<div class="card mt-3" id="shipment-summary">
     <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
         <div class="d-flex align-items-center gap-2">
             <span class="erp-icon erp-icon-sm"><i class="bi bi-send"></i></span>

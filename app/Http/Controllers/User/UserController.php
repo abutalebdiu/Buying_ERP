@@ -33,6 +33,10 @@ class UserController extends Controller
     {
         $user = $this->party();
 
+        if (in_array(strtolower((string) $user->type), ['buyer', 'factory'], true)) {
+            return $this->portalHome($user);
+        }
+
         $orders = Order::where('customer_id', $user->id);
 
         $data['user']          = $user;
@@ -198,5 +202,40 @@ class UserController extends Controller
             'to'        => $to,
             'pageTitle' => 'Statement',
         ]);
+    }
+
+    /** Home page for a buyer or factory: what is waiting on them and what is coming up. */
+    protected function portalHome($user)
+    {
+        $today = now()->toDateString();
+        $soon = now()->addDays(30)->toDateString();
+        $data = ['user' => $user, 'title' => 'Dashboard', 'kind' => \App\Support\Portal::kind($user)];
+
+        if ($data['kind'] === 'buyer') {
+            $orders = \App\Support\Portal::buyerOrders($user->id);
+            $orderIds = (clone $orders)->pluck('id');
+            $data['openOrders'] = (clone $orders)->whereNotIn('order_status', ['Cancelled', 'Closed', 'Shipped'])->count();
+            $data['samplesWaiting'] = \DB::table('samples as m')->join('styles as s', 's.id', '=', 'm.style_id')->whereNull('m.deleted_at')
+                ->where('s.buyer_id', $user->id)->whereNotNull('m.sent_on')->where(fn ($q) => $q->whereNull('m.result')->orWhere('m.result', 'pending'))->count();
+            $data['shipmentsSoon'] = \App\Support\Portal::buyerShipments($user->id)->whereIn('stage', ['shipped'])->where(fn ($q) => $q->whereNull('eta')->orWhere('eta', '>=', $today))->count();
+            $data['lateTasks'] = \DB::table('ta_tasks')->whereNull('deleted_at')->whereIn('order_id', $orderIds)->whereNull('actual_on')->where('planned_on', '<', $today)->count();
+            $data['commissionOpen'] = \DB::table('commission_invoices as i')->leftJoin('currencies as c', 'c.id', '=', 'i.currency_id')->whereNull('i.deleted_at')
+                ->where('i.payer_id', $user->id)->whereRaw('i.amount > i.received_amount')->groupBy('c.code')
+                ->selectRaw('c.code, sum(i.amount - i.received_amount) open')->pluck('open', 'code');
+            $data['upcoming'] = \DB::table('order_details as d')->join('orders as o', 'o.id', '=', 'd.order_id')->leftJoin('styles as s', 's.id', '=', 'd.style_id')
+                ->whereNull('d.deleted_at')->whereIn('o.id', $orderIds)->whereBetween('d.ship_on', [$today, $soon])
+                ->orderBy('d.ship_on')->limit(8)->get(['o.id', 'o.oid', 's.style_no', 'd.qty', 'd.ship_on']);
+        } else {
+            $pos = \App\Support\Portal::factoryPos($user->id);
+            $data['posWaiting'] = (clone $pos)->where('stage', 'issued')->whereNull('factory_answer')->count();
+            $data['posOpen'] = (clone $pos)->where('stage', 'issued')->count();
+            $data['todayQty'] = (float) \DB::table('production_updates')->whereNull('deleted_at')->where('factory_id', $user->id)->where('report_on', $today)->sum('qty');
+            $data['qcFailed'] = \DB::table('inspections')->whereNull('deleted_at')->where('factory_id', $user->id)->whereNotNull('finished_at')
+                ->where('result', 'fail')->where('inspected_on', '>=', now()->subDays(30)->toDateString())->count();
+            $data['upcoming'] = (clone $pos)->where('stage', 'issued')->whereBetween('ship_on', [$today, $soon])->leftJoin('orders as o', 'o.id', '=', 'factory_pos.order_id')
+                ->orderBy('factory_pos.ship_on')->limit(8)->get(['factory_pos.id', 'factory_pos.code', 'o.oid', 'factory_pos.ship_on', 'factory_pos.factory_answer']);
+        }
+
+        return view('user.portal.home', $data);
     }
 }

@@ -30,14 +30,14 @@ class CheckStatus
 
         $user = Auth::user();
 
-        if (! $user->status) {
+        if (! $user->status || ! \App\Support\Portal::mayEnter($user)) {
             Auth::logout();
             $request->session()->invalidate();
             $request->session()->regenerateToken();
 
-            $notify[] = ['error', $user->ban_reason
+            $notify[] = ['error', ! \App\Support\Portal::mayEnter($user) ? 'Your portal access is not turned on. Please contact us.' : ($user->ban_reason
                 ? 'Your account has been disabled: '.$user->ban_reason
-                : 'Your account has been disabled. Please contact us.'];
+                : 'Your account has been disabled. Please contact us.')];
 
             return to_route('user.login')->withNotify($notify);
         }

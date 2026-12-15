@@ -54,6 +54,21 @@
                         <dt>@lang('Ex-Factory By')</dt>
                         <dd>{{ optional($factorypo->ship_on)->format('d M Y') }}</dd>
                     </div>
+                    @if ($factorypo->stage !== 'draft')
+                        <div class="col-12 col-md-4">
+                            <dt>@lang('Factory Answer')</dt>
+                            <dd>
+                                @if ($factorypo->factory_answer === 'accepted')
+                                    <span class="badge bg-success">@lang('Accepted')</span> {{ \Carbon\Carbon::parse($factorypo->factory_answer_at)->format('d M Y h:i A') }}
+                                @elseif ($factorypo->factory_answer === 'declined')
+                                    <span class="badge bg-danger">@lang('Declined')</span> {{ \Carbon\Carbon::parse($factorypo->factory_answer_at)->format('d M Y h:i A') }}
+                                    <div class="small">{{ $factorypo->factory_answer_note }}</div>
+                                @else
+                                    <span class="text-muted">@lang('No answer yet (factory portal)')</span>
+                                @endif
+                            </dd>
+                        </div>
+                    @endif
                     @isset($factorypo->status)
                         <div class="col-12 col-md-4">
                             <dt>@lang('Status')</dt>

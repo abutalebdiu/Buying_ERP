@@ -110,6 +110,7 @@
             </div>
         </div>
 
+        @include('admin.commercial.partials.shipment-next-step', ['item' => $shipment])
         @include('admin.commercial.partials.shipment-summary', ['item' => $shipment])
         @include('admin.logistics.partials.shipment-tracking', ['item' => $shipment])
         @include('admin.partials.erp-related', [

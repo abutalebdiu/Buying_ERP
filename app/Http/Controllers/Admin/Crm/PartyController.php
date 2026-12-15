@@ -147,6 +147,50 @@ class PartyController extends Controller
         return to_route('admin.party.show', $account->user_id)->withNotify($notify);
     }
 
+    /**
+     * Portal access for a buyer or factory: turn on with a password staff set, change the
+     * password, or turn off. The party signs in at /user/login with its email or mobile.
+     */
+    public function portal(\Illuminate\Http\Request $request, User $party)
+    {
+        abort_unless(in_array($party->type, ['buyer', 'factory'], true), 404);
+
+        $action = $request->validate(['action' => ['required', 'in:on,password,off']])['action'];
+
+        if ($action === 'off') {
+            $party->forceFill(['portal_on_at' => null, 'portal_on_by' => null, 'password' => \Illuminate\Support\Facades\Hash::make(\Illuminate\Support\Str::random(40)),
+                'remember_token' => null])->save();
+            \App\Support\Security::audit('users', $party->id, 'portal_off', ['portal' => 'off']);
+
+            return back()->withNotify([['success', 'Portal access turned off']]);
+        }
+
+        if ($action === 'password' && ! $party->portal_on_at) {
+            return back()->withNotify([['error', 'Turn the portal on first']]);
+        }
+        if (! $party->email && ! $party->mobile) {
+            return back()->withNotify([['error', 'Add an email or mobile to the party first; it is the portal user name']]);
+        }
+        foreach (['email', 'mobile'] as $field) {
+            if ($party->{$field} && User::where($field, $party->{$field})->where('id', '!=', $party->id)->exists()) {
+                return back()->withNotify([['error', 'Another party has the same ' . $field . '; change one of them first so the sign-in is not mixed up']]);
+            }
+        }
+
+        $request->validate([
+            'portal_password' => ['required', 'string', 'confirmed', \Illuminate\Validation\Rules\Password::min(8)->max(100)->letters()->numbers()],
+        ], [], ['portal_password' => 'Password']);
+
+        $fill = ['password' => \Illuminate\Support\Facades\Hash::make($request->input('portal_password')), 'remember_token' => null];
+        if ($action === 'on') {
+            $fill += ['portal_on_at' => now(), 'portal_on_by' => auth('admin')->id(), 'status' => 1];
+        }
+        $party->forceFill($fill)->save();
+        \App\Support\Security::audit('users', $party->id, $action === 'on' ? 'portal_on' : 'portal_password', ['portal' => $action]);
+
+        return back()->withNotify([['success', $action === 'on' ? 'Portal access turned on. Give the party its user name and password.' : 'Portal password changed']]);
+    }
+
     /** Only the party fields; balances, password and sign-in data stay as they are. */
     protected function fill(User $party, PartyRequest $request): void
     {

@@ -43,14 +43,74 @@ class Attachments
         'grn' => ['model' => \App\Models\Inventory\Grn::class, 'label' => 'Goods Received Note'],
         'vehicle' => ['model' => \App\Models\HR\Vehicle::class, 'label' => 'Vehicle'],
         'ordermerch' => ['model' => \App\Models\Order\Order::class, 'label' => 'Order'],
+        'productionupdate' => ['model' => \App\Models\Sourcing\ProductionUpdate::class, 'label' => 'Production Update'],
     ];
 
     /** File kinds people may upload. No scripts, web pages or SVG (they can carry code). */
     public const EXTENSIONS = ['pdf', 'jpg', 'jpeg', 'png', 'webp', 'xls', 'xlsx', 'csv', 'doc', 'docx', 'zip'];
 
-    public const CATEGORIES = ['Document', 'Photo', 'Approval', 'Test Report', 'Certificate', 'Bank Paper', 'Other'];
+    public const CATEGORIES = ['Document', 'Photo', 'Approval', 'Test Report', 'Certificate', 'Bank Paper', 'Invoice', 'Other'];
 
     public const IMAGES = ['jpg', 'jpeg', 'png', 'webp'];
+
+    /** Validation rules for an upload form field named files[] (most 10, kinds and size as set). */
+    public static function uploadRules(bool $required = true): array
+    {
+        $maxKb = (int) floor(self::maxMb() * 1024);
+
+        return [
+            'files' => [$required ? 'required' : 'nullable', 'array', 'max:10'],
+            'files.*' => ['required', 'file', 'mimes:' . implode(',', self::EXTENSIONS), 'max:' . $maxKb],
+        ];
+    }
+
+    public static function uploadMessages(): array
+    {
+        $maxKb = (int) floor(self::maxMb() * 1024);
+
+        return [
+            'files.required' => 'Choose at least one file.',
+            'files.max' => 'At most 10 files at a time.',
+            'files.*.mimes' => 'Only these file kinds are taken: ' . implode(', ', self::EXTENSIONS) . '.',
+            'files.*.max' => 'Each file can be at most ' . rtrim(rtrim(number_format($maxKb / 1024, 1), '0'), '.') . ' MB.',
+            'files.*.uploaded' => 'A file was too large for the server to take.',
+        ];
+    }
+
+    /**
+     * Keep uploaded files on a record. Staff uploads carry entry_id; portal uploads carry party_id
+     * (and show in the portal). Returns how many were kept.
+     */
+    public static function save(array $files, string $type, int $recordId, ?string $category = null, ?int $entryId = null, ?int $partyId = null): int
+    {
+        $saved = 0;
+        foreach ($files as $file) {
+            $ext = strtolower($file->guessExtension() ?: $file->getClientOriginalExtension());
+            $ext = $ext === 'jpeg' ? 'jpg' : $ext;
+            if (! in_array($ext, self::EXTENSIONS, true)) {
+                continue;
+            }
+            $name = \Illuminate\Support\Str::limit(preg_replace('/[^\pL\pN ._()-]+/u', '_', pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME)) ?: 'file', 150, '') . '.' . $ext;
+            $path = $file->storeAs("attachments/$type/$recordId", \Illuminate\Support\Str::uuid() . '.' . $ext, 'local');
+
+            \App\Models\System\Attachment::create([
+                'attachable_type' => $type,
+                'attachable_id' => $recordId,
+                'category' => $category ?: (in_array($ext, self::IMAGES, true) ? 'Photo' : 'Document'),
+                'file_path' => $path,
+                'file_name' => $name,
+                'mime' => $file->getMimeType(),
+                'size_kb' => (int) ceil($file->getSize() / 1024),
+                'status' => 'Active',
+                'entry_id' => $entryId,
+                'party_id' => $partyId,
+                'portal' => $partyId !== null,
+            ]);
+            $saved++;
+        }
+
+        return $saved;
+    }
 
     public static function has(string $key): bool
     {

@@ -36,6 +36,7 @@ Route::resource('vehicle', \App\Http\Controllers\Admin\HR\VehicleController::cla
 // Parties (buyers, factories, forwarders ...) with their contacts, addresses and bank accounts on one page.
 Route::resource('party', \App\Http\Controllers\Admin\Crm\PartyController::class)->except(['destroy']);
 Route::post('party/bank/{account}/verify', [\App\Http\Controllers\Admin\Crm\PartyController::class, 'verifyBank'])->name('party.verifybank');
+Route::post('party/{party}/portal', [\App\Http\Controllers\Admin\Crm\PartyController::class, 'portal'])->whereNumber('party')->name('party.portal');
 Route::resource('partycontact', \App\Http\Controllers\Admin\Crm\PartyContactController::class);
 Route::resource('partyaddress', \App\Http\Controllers\Admin\Crm\PartyAddressController::class);
 Route::resource('partybankaccount', \App\Http\Controllers\Admin\Crm\PartyBankAccountController::class);
@@ -112,6 +113,13 @@ Route::resource('labtest', \App\Http\Controllers\Admin\Quality\LabTestController
 Route::resource('capa', \App\Http\Controllers\Admin\Quality\CapaController::class);
 Route::resource('inspectiondefect', \App\Http\Controllers\Admin\Quality\InspectionDefectController::class);
 // QC step that is not a plain form (design 7.7): finish an inspection and work out pass or fail.
+Route::get('find', \App\Http\Controllers\Admin\FindController::class)->middleware('throttle:120,1')->name('find');
+// Phone pages for the factory floor: tap to count defects, camera photos, quick production entry.
+Route::get('on-floor', [\App\Http\Controllers\Admin\Quality\FloorController::class, 'index'])->name('floor.index');
+Route::get('on-floor/inspection/{inspection}', [\App\Http\Controllers\Admin\Quality\FloorController::class, 'inspection'])->whereNumber('inspection')->name('floor.inspection');
+Route::post('on-floor/inspection/{inspection}/tap', [\App\Http\Controllers\Admin\Quality\FloorController::class, 'tap'])->whereNumber('inspection')->middleware('throttle:240,1')->name('floor.tap');
+Route::get('on-floor/production', [\App\Http\Controllers\Admin\Quality\FloorController::class, 'production'])->name('floor.production');
+Route::post('on-floor/production', [\App\Http\Controllers\Admin\Quality\FloorController::class, 'saveProduction'])->name('floor.saveproduction');
 Route::post('inspection/{inspection}/finish', [\App\Http\Controllers\Admin\Quality\QcFlowController::class, 'finish'])->name('quality.finishinspection');
 Route::resource('bin', \App\Http\Controllers\Admin\Inventory\BinController::class);
 Route::resource('lot', \App\Http\Controllers\Admin\Inventory\LotController::class);
@@ -257,6 +265,8 @@ Route::post('backup/offsite', [\App\Http\Controllers\Admin\System\BackupLogContr
 Route::post('backup/offsite/test', [\App\Http\Controllers\Admin\System\BackupLogController::class, 'offsiteTest'])->name('backup.offsitetest');
 Route::post('backup/{backuplog}/send-again', [\App\Http\Controllers\Admin\System\BackupLogController::class, 'sendAgain'])->whereNumber('backuplog')->name('backup.sendagain');
 Route::post('backup/{backuplog}/check', [\App\Http\Controllers\Admin\System\BackupLogController::class, 'check'])->whereNumber('backuplog')->name('backup.check');
+// System Health: the go-live check (PHP, .env, folders, database, cron, backups), read-only.
+Route::get('system-health', [\App\Http\Controllers\Admin\System\SystemHealthController::class, 'index'])->name('systemhealth.index');
 Route::controller(\App\Http\Controllers\Admin\System\SecurityDeskController::class)->group(function () {
     Route::get('security-desk', 'desk')->name('security.desk');
     Route::post('security-desk/settings', 'settings')->name('security.settings');
@@ -280,6 +290,7 @@ Route::controller(\App\Http\Controllers\Admin\System\MySecurityController::class
 Route::post('attachment/{type}/{id}', [\App\Http\Controllers\Admin\System\AttachmentController::class, 'store'])->where(['type' => '[a-z]+', 'id' => '[0-9]+'])->name('attachment.store');
 Route::get('attachment/{attachment}/open', [\App\Http\Controllers\Admin\System\AttachmentController::class, 'download'])->whereNumber('attachment')->name('attachment.download');
 Route::delete('attachment/{attachment}', [\App\Http\Controllers\Admin\System\AttachmentController::class, 'destroy'])->whereNumber('attachment')->name('attachment.destroy');
+Route::post('attachment/{attachment}/portal', [\App\Http\Controllers\Admin\System\AttachmentController::class, 'portal'])->whereNumber('attachment')->name('attachment.portal');
 
 // My Approvals: what waits for me, and what I made that waits for someone else (filtered by permission inside).
 Route::get('my-approvals', [\App\Http\Controllers\Admin\System\MyApprovalsController::class, 'index'])->name('myapprovals.index');

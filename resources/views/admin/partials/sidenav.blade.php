@@ -184,6 +184,14 @@
         @include('admin.partials.sidenav_crud', ['only' => ['Sourcing & Production']])
 
         <li class="menu-label">@lang('Quality')</li>
+        @if (adminCan('admin.floor.index'))
+            <li class="sidebar--menu {{ menuActive('admin.floor.*') }}">
+                <a href="{{ route('admin.floor.index') }}">
+                    <div class="parent-icon"><i class="bi bi-phone"></i></div>
+                    <div class="menu-title">@lang('On the Floor')</div>
+                </a>
+            </li>
+        @endif
 
         @include('admin.partials.sidenav_crud', ['only' => ['QC & Compliance']])
 
@@ -595,6 +603,14 @@
             <a href="{{ route('admin.auditlog.index') }}">
                 <div class="parent-icon"><i class="bi bi-clock-history"></i></div>
                 <div class="menu-title">@lang('Audit Log')</div>
+            </a>
+        </li>
+        @endif
+        @if (adminCan('admin.systemhealth.index'))
+        <li class="sidebar--menu {{ menuActive('admin.systemhealth*') }}">
+            <a href="{{ route('admin.systemhealth.index') }}">
+                <div class="parent-icon"><i class="bi bi-heart-pulse"></i></div>
+                <div class="menu-title">@lang('System Health')</div>
             </a>
         </li>
         @endif

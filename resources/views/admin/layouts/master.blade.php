@@ -22,6 +22,12 @@
     <meta http-equiv="X-UA-Compatible" content="ie=edge">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <link rel="icon" type="image/x-icon" href="{{ siteFavicon() }}">
+    {{-- Add to home screen on a phone (QC and production on the floor). The service worker keeps only an offline notice. --}}
+    <link rel="manifest" href="{{ asset('manifest.webmanifest') }}">
+    <meta name="theme-color" content="#0f2754">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <link rel="apple-touch-icon" href="{{ asset('assets/images/app/icon-192.png') }}">
     <title>{{ __(@$title ?? '') }} - {{ gs('site_name') }} </title>
     {{-- Local files carry ?v=<mtime> (assetv) so public/.htaccess can let browsers keep them. --}}
     <link rel="stylesheet" href="{{ assetv('assets/global/css/bootstrap.min.css') }}">
@@ -131,6 +137,12 @@
 
 
     @stack('script')
+    <script src="{{ assetv('assets/admin/js/global-search.js') }}"></script>
+    <script>
+        if ('serviceWorker' in navigator && location.protocol === 'https:') {
+            window.addEventListener('load', function () { navigator.serviceWorker.register('{{ asset('sw.js') }}').catch(function () {}); });
+        }
+    </script>
 
 </body>
 

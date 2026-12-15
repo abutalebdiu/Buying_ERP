@@ -3,6 +3,9 @@
 use App\Http\Controllers\User\Auth\ForgotPasswordController;
 use App\Http\Controllers\User\Auth\LoginController;
 use App\Http\Controllers\User\Auth\ResetPasswordController;
+use App\Http\Controllers\User\Portal\BuyerPortalController;
+use App\Http\Controllers\User\Portal\FactoryPortalController;
+use App\Http\Controllers\User\Portal\PortalFileController;
 use App\Http\Controllers\User\ProfileController;
 use App\Http\Controllers\User\UserController;
 use Illuminate\Support\Facades\Route;
@@ -54,6 +57,31 @@ Route::middleware(['auth', 'check.status'])->group(function () {
         Route::get('payments', 'payments')->name('payments');
         Route::get('statement', 'statement')->name('statement');
     });
+
+    // Buyer portal: own orders, T&A, samples, shipments, papers, invoices.
+    Route::controller(BuyerPortalController::class)->middleware('portal.kind:buyer')->prefix('buyer')->name('buyer.')->group(function () {
+        Route::get('orders', 'orders')->name('orders');
+        Route::get('orders/{id}', 'order')->name('order');
+        Route::get('samples', 'samples')->name('samples');
+        Route::post('samples/{id}/answer', 'answerSample')->middleware('throttle:30,1')->name('sample.answer');
+        Route::get('shipments', 'shipments')->name('shipments');
+        Route::get('shipments/{id}', 'shipment')->name('shipment');
+        Route::get('invoices', 'invoices')->name('invoices');
+        Route::get('ci/{id}/print', 'printCi')->name('ci.print');
+        Route::get('pl/{id}/print', 'printPl')->name('pl.print');
+    });
+
+    // Factory portal: own POs (PO price only), answer, production with photos, papers, QC results.
+    Route::controller(FactoryPortalController::class)->middleware('portal.kind:factory')->prefix('factory')->name('factory.')->group(function () {
+        Route::get('purchase-orders', 'pos')->name('pos');
+        Route::get('purchase-orders/{id}', 'po')->name('po');
+        Route::post('purchase-orders/{id}/answer', 'answer')->middleware('throttle:30,1')->name('po.answer');
+        Route::post('purchase-orders/{id}/production', 'report')->middleware('throttle:60,1')->name('po.report');
+        Route::post('purchase-orders/{id}/files', 'upload')->middleware('throttle:30,1')->name('po.upload');
+        Route::get('qc-results', 'inspections')->name('inspections');
+    });
+
+    Route::get('file/{id}', [PortalFileController::class, 'show'])->name('portal.file');
 
     Route::controller(ProfileController::class)->group(function () {
         Route::get('profile-setting', 'profile')->name('profile.setting');

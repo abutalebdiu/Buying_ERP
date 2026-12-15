@@ -66,3 +66,13 @@
         Header append Vary Accept-Encoding
     </FilesMatch>
 </IfModule>
+
+# Phone app (add to home screen): the manifest's type, and the service worker always fresh.
+<IfModule mod_mime.c>
+    AddType application/manifest+json .webmanifest
+</IfModule>
+<IfModule mod_headers.c>
+    <Files "sw.js">
+        Header set Cache-Control "no-cache"
+    </Files>
+</IfModule>
