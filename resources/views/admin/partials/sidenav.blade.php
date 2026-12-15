@@ -1,21 +1,21 @@
 {{--
     Admin navigation.
 
-    Rebuilt 2026-09-06. Three things changed and nothing was dropped — all 82
-    previously linked screens are still here, verified against the old file:
+    Rearranged 2026-12-15 by workflow, in the order the work happens:
+    Home, Buyers & Sales, Product & Costing, Orders, Sourcing & Production,
+    Quality, Shipment, LC & Bank, Money In, Warehouse & Purchase,
+    Accounts & Finance, People, Reports, Setup, Administration, Website.
 
-      1. GROUPING follows the way the business works, not the order the modules
-         were written. Sales, Purchase, Inventory, Services, People, Money, HR,
-         Expenses, Reports, Administration, Website.
-      2. ICONS are distinct. Every leaf used to be `bi bi-circle` — a dot that
-         told the reader nothing — and three unrelated parents all used
-         `bi-people`.
-      3. TYPOS fixed: menuActive('admin.quotation.creata') never matched, so
-         "Add New Quotation" could not highlight; "Attenance List" is spelled
-         correctly now.
+    Old screens sit in the section they belong to, next to the new ones.
+    Screens made by `php artisan erp:make-crud` come from
+    resources/menus/erp_crud_menu.php through partials/sidenav_crud, picked
+    by group label. Lists used in forms (colours, sizes, defect codes ...)
+    are under Setup. Child records (party contacts/addresses/bank accounts,
+    RFQ quotes, PO lines, claim lines) are opened from their parent page,
+    so they have no menu of their own. No page was removed and no
+    permission changed.
 
-    Newly reachable (they existed but no menu linked them): active/banned
-    customers and suppliers, mail domain config, SMS config and SMS history.
+    The box at the top filters the menu as you type.
 
     Structure is metisMenu's: .sidebar--dropdown + a.has-arrow + a nested <ul>.
 --}}
@@ -31,6 +31,15 @@
         </div>
     </div>
 
+    <div class="erp-menu-search px-3 pt-2 pb-1">
+        <div class="input-group input-group-sm">
+            <span class="input-group-text"><i class="bi bi-search"></i></span>
+            <input type="search" id="erpMenuSearch" class="form-control" autocomplete="off"
+                   placeholder="@lang('Find a menu…')" aria-label="@lang('Find a menu')">
+        </div>
+        <div id="erpMenuNoMatch" class="small text-muted px-1 pt-2 d-none">@lang('No menu matches.')</div>
+    </div>
+
     <ul class="metismenu sidebar__menu-main" id="menu">
 
         {{-- ---------------------------------------------------------------- --}}
@@ -41,8 +50,44 @@
             </a>
         </li>
 
-        <li class="menu-label">@lang('Sales')</li>
+        <li class="menu-label">@lang('Buyers & Sales')</li>
 
+        @include('admin.partials.sidenav_crud', ['only' => ['Party & CRM']])
+        <li class="sidebar--menu sidebar--dropdown {{ menuActive('admin.customers.*') }}">
+            <a class="has-arrow" href="javascript:;">
+                <div class="parent-icon"><i class="bi bi-person-badge"></i></div>
+                <div class="menu-title">@lang('Customers')</div>
+            </a>
+            <ul>
+                <li class="{{ menuActive('admin.customers.all') }}">
+                    <a href="{{ route('admin.customers.all') }}"><i class="bi bi-people"></i>@lang('All Customers')</a>
+                </li>
+                {{-- These screens existed but nothing linked them --}}
+                <li class="{{ menuActive('admin.customers.active') }}">
+                    <a href="{{ route('admin.customers.active') }}"><i class="bi bi-check-circle"></i>@lang('Active Customers')</a>
+                </li>
+                <li class="{{ menuActive('admin.customers.banned') }}">
+                    <a href="{{ route('admin.customers.banned') }}"><i class="bi bi-slash-circle"></i>@lang('Banned Customers')</a>
+                </li>
+            </ul>
+        </li>
+        <li class="sidebar--menu sidebar--dropdown {{ menuActive('admin.suppliers.*') }}">
+            <a class="has-arrow" href="javascript:;">
+                <div class="parent-icon"><i class="bi bi-truck"></i></div>
+                <div class="menu-title">@lang('Suppliers')</div>
+            </a>
+            <ul>
+                <li class="{{ menuActive('admin.suppliers.all') }}">
+                    <a href="{{ route('admin.suppliers.all') }}"><i class="bi bi-people"></i>@lang('All Suppliers')</a>
+                </li>
+                <li class="{{ menuActive('admin.suppliers.active') }}">
+                    <a href="{{ route('admin.suppliers.active') }}"><i class="bi bi-check-circle"></i>@lang('Active Suppliers')</a>
+                </li>
+                <li class="{{ menuActive('admin.suppliers.banned') }}">
+                    <a href="{{ route('admin.suppliers.banned') }}"><i class="bi bi-slash-circle"></i>@lang('Banned Suppliers')</a>
+                </li>
+            </ul>
+        </li>
         {{-- Quotation → Requisition → Order is the order work actually flows in --}}
         <li class="sidebar--menu sidebar--dropdown {{ menuActive('admin.quotation*') }}">
             <a class="has-arrow" href="javascript:;">
@@ -58,7 +103,6 @@
                 </li>
             </ul>
         </li>
-
         <li class="sidebar--menu sidebar--dropdown {{ menuActive('admin.requisition*') }}">
             <a class="has-arrow" href="javascript:;">
                 <div class="parent-icon"><i class="bi bi-clipboard-check"></i></div>
@@ -81,6 +125,30 @@
             </ul>
         </li>
 
+        <li class="menu-label">@lang('Product & Costing')</li>
+
+        @include('admin.partials.sidenav_crud', ['only' => ['Product & Sample', 'Costing & Commission']])
+        <li class="sidebar--menu sidebar--dropdown {{ menuActive(['admin.product.*', 'admin.productcategory*', 'admin.productbrand*']) }}">
+            <a class="has-arrow" href="javascript:;">
+                <div class="parent-icon"><i class="bi bi-box-seam"></i></div>
+                <div class="menu-title">@lang('Products')</div>
+            </a>
+            <ul>
+                <li class="{{ menuActive('admin.product.index') }}">
+                    <a href="{{ route('admin.product.index') }}"><i class="bi bi-box"></i>@lang('Products')</a>
+                </li>
+                <li class="{{ menuActive('admin.productcategory.index') }}">
+                    <a href="{{ route('admin.productcategory.index') }}"><i class="bi bi-tags"></i>@lang('Categories')</a>
+                </li>
+                <li class="{{ menuActive('admin.productbrand.index') }}">
+                    <a href="{{ route('admin.productbrand.index') }}"><i class="bi bi-award"></i>@lang('Brands')</a>
+                </li>
+            </ul>
+        </li>
+
+        <li class="menu-label">@lang('Orders')</li>
+
+        @include('admin.partials.sidenav_crud', ['only' => ['Merchandising']])
         <li class="sidebar--menu sidebar--dropdown {{ menuActive(['admin.order*', 'admin.orderpayment*', 'admin.orderreturn*']) }}">
             <a class="has-arrow" href="javascript:;">
                 <div class="parent-icon"><i class="bi bi-cart-check"></i></div>
@@ -105,7 +173,88 @@
             </ul>
         </li>
 
-        <li class="menu-label">@lang('Money')</li>
+        <li class="menu-label">@lang('Sourcing & Production')</li>
+
+        @include('admin.partials.sidenav_crud', ['only' => ['Sourcing & Production']])
+
+        <li class="menu-label">@lang('Quality')</li>
+
+        @include('admin.partials.sidenav_crud', ['only' => ['QC & Compliance']])
+
+        <li class="menu-label">@lang('Shipment')</li>
+
+        @include('admin.partials.sidenav_crud', ['only' => ['Export Documents & Customs', 'Logistics & Tracking']])
+
+        <li class="menu-label">@lang('LC & Bank')</li>
+
+        @include('admin.partials.sidenav_crud', ['only' => ['LC & Banking']])
+
+        <li class="menu-label">@lang('Money In')</li>
+
+        @include('admin.partials.sidenav_crud', ['only' => ['Commission & Export Money', 'Claims & Notes']])
+        <li class="sidebar--menu sidebar--dropdown {{ menuActive('admin.serviceinvoice*') }}">
+            <a class="has-arrow" href="javascript:;">
+                <div class="parent-icon"><i class="bi bi-tools"></i></div>
+                <div class="menu-title">@lang('Services')</div>
+            </a>
+            <ul>
+                <li class="{{ menuActive('admin.serviceinvoice.index') }}">
+                    <a href="{{ route('admin.serviceinvoice.index') }}"><i class="bi bi-receipt"></i>@lang('Service Invoice')</a>
+                </li>
+                <li class="{{ menuActive('admin.serviceinvoicepayment.index') }}">
+                    <a href="{{ route('admin.serviceinvoicepayment.index') }}"><i class="bi bi-cash-coin"></i>@lang('Service Payment')</a>
+                </li>
+            </ul>
+        </li>
+
+        <li class="menu-label">@lang('Warehouse & Purchase')</li>
+
+        @include('admin.partials.sidenav_crud', ['only' => ['Inventory & Warehouse']])
+        <li class="sidebar--menu sidebar--dropdown {{ menuActive(['admin.purchase*', 'admin.ordersupplierpayment*', 'admin.purchasereturn*']) }}">
+            <a class="has-arrow" href="javascript:;">
+                <div class="parent-icon"><i class="bi bi-bag-plus"></i></div>
+                <div class="menu-title">@lang('Purchases')</div>
+            </a>
+            <ul>
+                <li class="{{ menuActive('admin.purchase.create') }}">
+                    <a href="{{ route('admin.purchase.create') }}"><i class="bi bi-plus-circle"></i>@lang('New Purchase')</a>
+                </li>
+                <li class="{{ menuActive('admin.purchase.index') }}">
+                    <a href="{{ route('admin.purchase.index') }}"><i class="bi bi-list-ul"></i>@lang('Purchase List')</a>
+                </li>
+                <li class="{{ menuActive('admin.ordersupplierpayment.index') }}">
+                    <a href="{{ route('admin.ordersupplierpayment.index') }}"><i class="bi bi-cash-coin"></i>@lang('Supplier Payment')</a>
+                </li>
+                <li class="{{ menuActive('admin.purchasereturn.index') }}">
+                    <a href="{{ route('admin.purchasereturn.index') }}"><i class="bi bi-arrow-counterclockwise"></i>@lang('Purchase Return')</a>
+                </li>
+                <li class="{{ menuActive('admin.purchasereturnpayment.index') }}">
+                    <a href="{{ route('admin.purchasereturnpayment.index') }}"><i class="bi bi-cash-stack"></i>@lang('Purchase Return Payment')</a>
+                </li>
+            </ul>
+        </li>
+        <li class="sidebar--menu sidebar--dropdown {{ menuActive(['admin.warehouse*', 'admin.stock*', 'admin.productstock*', 'admin.productdamage*']) }}">
+            <a class="has-arrow" href="javascript:;">
+                <div class="parent-icon"><i class="bi bi-shop"></i></div>
+                <div class="menu-title">@lang('Warehouse & Stock')</div>
+            </a>
+            <ul>
+                <li class="{{ menuActive('admin.warehouse.index') }}">
+                    <a href="{{ route('admin.warehouse.index') }}"><i class="bi bi-building"></i>@lang('Warehouses')</a>
+                </li>
+                <li class="{{ menuActive('admin.stock.index') }}">
+                    <a href="{{ route('admin.stock.index') }}"><i class="bi bi-archive"></i>@lang('Stocks')</a>
+                </li>
+                <li class="{{ menuActive('admin.productstock.index') }}">
+                    <a href="{{ route('admin.productstock.index') }}"><i class="bi bi-box-arrow-in-down"></i>@lang('Product Stock')</a>
+                </li>
+                <li class="{{ menuActive('admin.productdamage.index') }}">
+                    <a href="{{ route('admin.productdamage.index') }}"><i class="bi bi-exclamation-octagon"></i>@lang('Product Damage')</a>
+                </li>
+            </ul>
+        </li>
+
+        <li class="menu-label">@lang('Accounts & Finance')</li>
 
         {{--
             Split in two — step 7 of docs/service-and-banking-plan.md.
@@ -153,7 +302,6 @@
                 </li>
             </ul>
         </li>
-
         <li class="sidebar--menu sidebar--dropdown {{ menuActive(['admin.officialloan*', 'admin.customerloan*']) }}">
             <a class="has-arrow" href="javascript:;">
                 <div class="parent-icon"><i class="bi bi-cash-stack"></i></div>
@@ -174,7 +322,6 @@
                 </li>
             </ul>
         </li>
-
         <li class="sidebar--menu sidebar--dropdown {{ menuActive(['admin.customeradvance*', 'admin.supplieradvance*', 'admin.customerduepayment*', 'admin.supplierduepayment*', 'admin.customersettlement*', 'admin.suppliersettlement*']) }}">
             <a class="has-arrow" href="javascript:;">
                 <div class="parent-icon"><i class="bi bi-arrow-left-right"></i></div>
@@ -201,93 +348,6 @@
                 </li>
             </ul>
         </li>
-
-        <li class="menu-label">@lang('Purchase')</li>
-
-        <li class="sidebar--menu sidebar--dropdown {{ menuActive(['admin.purchase*', 'admin.ordersupplierpayment*', 'admin.purchasereturn*']) }}">
-            <a class="has-arrow" href="javascript:;">
-                <div class="parent-icon"><i class="bi bi-bag-plus"></i></div>
-                <div class="menu-title">@lang('Purchases')</div>
-            </a>
-            <ul>
-                <li class="{{ menuActive('admin.purchase.create') }}">
-                    <a href="{{ route('admin.purchase.create') }}"><i class="bi bi-plus-circle"></i>@lang('New Purchase')</a>
-                </li>
-                <li class="{{ menuActive('admin.purchase.index') }}">
-                    <a href="{{ route('admin.purchase.index') }}"><i class="bi bi-list-ul"></i>@lang('Purchase List')</a>
-                </li>
-                <li class="{{ menuActive('admin.ordersupplierpayment.index') }}">
-                    <a href="{{ route('admin.ordersupplierpayment.index') }}"><i class="bi bi-cash-coin"></i>@lang('Supplier Payment')</a>
-                </li>
-                <li class="{{ menuActive('admin.purchasereturn.index') }}">
-                    <a href="{{ route('admin.purchasereturn.index') }}"><i class="bi bi-arrow-counterclockwise"></i>@lang('Purchase Return')</a>
-                </li>
-                <li class="{{ menuActive('admin.purchasereturnpayment.index') }}">
-                    <a href="{{ route('admin.purchasereturnpayment.index') }}"><i class="bi bi-cash-stack"></i>@lang('Purchase Return Payment')</a>
-                </li>
-            </ul>
-        </li>
-
-        <li class="menu-label">@lang('Inventory')</li>
-
-        <li class="sidebar--menu sidebar--dropdown {{ menuActive(['admin.product.*', 'admin.productcategory*', 'admin.productbrand*']) }}">
-            <a class="has-arrow" href="javascript:;">
-                <div class="parent-icon"><i class="bi bi-box-seam"></i></div>
-                <div class="menu-title">@lang('Products')</div>
-            </a>
-            <ul>
-                <li class="{{ menuActive('admin.product.index') }}">
-                    <a href="{{ route('admin.product.index') }}"><i class="bi bi-box"></i>@lang('Products')</a>
-                </li>
-                <li class="{{ menuActive('admin.productcategory.index') }}">
-                    <a href="{{ route('admin.productcategory.index') }}"><i class="bi bi-tags"></i>@lang('Categories')</a>
-                </li>
-                <li class="{{ menuActive('admin.productbrand.index') }}">
-                    <a href="{{ route('admin.productbrand.index') }}"><i class="bi bi-award"></i>@lang('Brands')</a>
-                </li>
-            </ul>
-        </li>
-
-        <li class="sidebar--menu sidebar--dropdown {{ menuActive(['admin.warehouse*', 'admin.stock*', 'admin.productstock*', 'admin.productdamage*']) }}">
-            <a class="has-arrow" href="javascript:;">
-                <div class="parent-icon"><i class="bi bi-shop"></i></div>
-                <div class="menu-title">@lang('Warehouse & Stock')</div>
-            </a>
-            <ul>
-                <li class="{{ menuActive('admin.warehouse.index') }}">
-                    <a href="{{ route('admin.warehouse.index') }}"><i class="bi bi-building"></i>@lang('Warehouses')</a>
-                </li>
-                <li class="{{ menuActive('admin.stock.index') }}">
-                    <a href="{{ route('admin.stock.index') }}"><i class="bi bi-archive"></i>@lang('Stocks')</a>
-                </li>
-                <li class="{{ menuActive('admin.productstock.index') }}">
-                    <a href="{{ route('admin.productstock.index') }}"><i class="bi bi-box-arrow-in-down"></i>@lang('Product Stock')</a>
-                </li>
-                <li class="{{ menuActive('admin.productdamage.index') }}">
-                    <a href="{{ route('admin.productdamage.index') }}"><i class="bi bi-exclamation-octagon"></i>@lang('Product Damage')</a>
-                </li>
-            </ul>
-        </li>
-
-        <li class="menu-label">@lang('Services')</li>
-
-        <li class="sidebar--menu sidebar--dropdown {{ menuActive('admin.serviceinvoice*') }}">
-            <a class="has-arrow" href="javascript:;">
-                <div class="parent-icon"><i class="bi bi-tools"></i></div>
-                <div class="menu-title">@lang('Services')</div>
-            </a>
-            <ul>
-                <li class="{{ menuActive('admin.serviceinvoice.index') }}">
-                    <a href="{{ route('admin.serviceinvoice.index') }}"><i class="bi bi-receipt"></i>@lang('Service Invoice')</a>
-                </li>
-                <li class="{{ menuActive('admin.serviceinvoicepayment.index') }}">
-                    <a href="{{ route('admin.serviceinvoicepayment.index') }}"><i class="bi bi-cash-coin"></i>@lang('Service Payment')</a>
-                </li>
-            </ul>
-        </li>
-
-        <li class="menu-label">@lang('Expenses')</li>
-
         <li class="sidebar--menu sidebar--dropdown {{ menuActive(['admin.expense*', 'admin.cashadvance*', 'admin.depositcashadvance*', 'admin.returncashadvance*']) }}">
             <a class="has-arrow" href="javascript:;">
                 <div class="parent-icon"><i class="bi bi-receipt-cutoff"></i></div>
@@ -314,47 +374,39 @@
                 </li>
             </ul>
         </li>
+        @include('admin.partials.sidenav_crud', ['only' => ['Finance & Accounting', 'Budget & Treasury']])
+
+        <li class="sidebar--menu sidebar--dropdown {{ menuActive(['admin.ledger.*', 'admin.journal*', 'admin.financialyear*', 'admin.yearend*', 'admin.depreciation*', 'admin.paymentmethod*', 'admin.moduletype*']) }}">
+            <a class="has-arrow" href="javascript:;">
+                <div class="parent-icon"><i class="bi bi-journals"></i></div>
+                <div class="menu-title">@lang('The Books')</div>
+            </a>
+            <ul>
+                <li class="{{ menuActive('admin.ledger.index') }}">
+                    <a href="{{ route('admin.ledger.index') }}"><i class="bi bi-diagram-3"></i>@lang('Chart of Accounts')</a>
+                </li>
+                <li class="{{ menuActive('admin.journal.index') }}">
+                    <a href="{{ route('admin.journal.index') }}"><i class="bi bi-journal-text"></i>@lang('Journal')</a>
+                </li>
+                <li class="{{ menuActive('admin.financialyear.index') }}">
+                    <a href="{{ route('admin.financialyear.index') }}"><i class="bi bi-calendar-range"></i>@lang('Financial Years')</a>
+                </li>
+                <li class="{{ menuActive('admin.yearend.index') }}">
+                    <a href="{{ route('admin.yearend.index') }}"><i class="bi bi-lock"></i>@lang('Year End Closing')</a>
+                </li>
+                <li class="{{ menuActive('admin.depreciation.index') }}">
+                    <a href="{{ route('admin.depreciation.index') }}"><i class="bi bi-buildings"></i>@lang('Depreciation')</a>
+                </li>
+                <li class="{{ menuActive('admin.paymentmethod.index') }}">
+                    <a href="{{ route('admin.paymentmethod.index') }}"><i class="bi bi-credit-card"></i>@lang('Payment Methods')</a>
+                </li>
+                <li class="{{ menuActive('admin.moduletype.index') }}">
+                    <a href="{{ route('admin.moduletype.index') }}"><i class="bi bi-diagram-2"></i>@lang('Module Type')</a>
+                </li>
+            </ul>
+        </li>
 
         <li class="menu-label">@lang('People')</li>
-
-        <li class="sidebar--menu sidebar--dropdown {{ menuActive('admin.customers.*') }}">
-            <a class="has-arrow" href="javascript:;">
-                <div class="parent-icon"><i class="bi bi-person-badge"></i></div>
-                <div class="menu-title">@lang('Customers')</div>
-            </a>
-            <ul>
-                <li class="{{ menuActive('admin.customers.all') }}">
-                    <a href="{{ route('admin.customers.all') }}"><i class="bi bi-people"></i>@lang('All Customers')</a>
-                </li>
-                {{-- These screens existed but nothing linked them --}}
-                <li class="{{ menuActive('admin.customers.active') }}">
-                    <a href="{{ route('admin.customers.active') }}"><i class="bi bi-check-circle"></i>@lang('Active Customers')</a>
-                </li>
-                <li class="{{ menuActive('admin.customers.banned') }}">
-                    <a href="{{ route('admin.customers.banned') }}"><i class="bi bi-slash-circle"></i>@lang('Banned Customers')</a>
-                </li>
-            </ul>
-        </li>
-
-        <li class="sidebar--menu sidebar--dropdown {{ menuActive('admin.suppliers.*') }}">
-            <a class="has-arrow" href="javascript:;">
-                <div class="parent-icon"><i class="bi bi-truck"></i></div>
-                <div class="menu-title">@lang('Suppliers')</div>
-            </a>
-            <ul>
-                <li class="{{ menuActive('admin.suppliers.all') }}">
-                    <a href="{{ route('admin.suppliers.all') }}"><i class="bi bi-people"></i>@lang('All Suppliers')</a>
-                </li>
-                <li class="{{ menuActive('admin.suppliers.active') }}">
-                    <a href="{{ route('admin.suppliers.active') }}"><i class="bi bi-check-circle"></i>@lang('Active Suppliers')</a>
-                </li>
-                <li class="{{ menuActive('admin.suppliers.banned') }}">
-                    <a href="{{ route('admin.suppliers.banned') }}"><i class="bi bi-slash-circle"></i>@lang('Banned Suppliers')</a>
-                </li>
-            </ul>
-        </li>
-
-        <li class="menu-label">@lang('Human Resources')</li>
 
         <li class="{{ menuActive('admin.employeerequest*') }}">
             <a href="{{ route('admin.employeerequest.index') }}">
@@ -365,7 +417,6 @@
                 @endif
             </a>
         </li>
-
         <li class="sidebar--menu sidebar--dropdown {{ menuActive(['admin.employee.*', 'admin.department.*', 'admin.attendance.*']) }}">
             <a class="has-arrow" href="javascript:;">
                 <div class="parent-icon"><i class="bi bi-person-workspace"></i></div>
@@ -384,7 +435,6 @@
                 </li>
             </ul>
         </li>
-
         <li class="sidebar--menu sidebar--dropdown {{ menuActive(['admin.salary*', 'admin.loan.*', 'admin.loanreturn*', 'admin.conveyanceallowance*', 'admin.arrearsalary*', 'admin.overtimeallowance*', 'admin.payslip*']) }}">
             <a class="has-arrow" href="javascript:;">
                 <div class="parent-icon"><i class="bi bi-wallet"></i></div>
@@ -435,7 +485,6 @@
                 </li>
             </ul>
         </li>
-
         <li class="sidebar--menu sidebar--dropdown {{ menuActive('admin.providentfund*') }}">
             <a class="has-arrow" href="javascript:;">
                 <div class="parent-icon"><i class="bi bi-safe"></i></div>
@@ -472,7 +521,6 @@
                 </li>
             </ul>
         </li>
-
         <li class="sidebar--menu sidebar--dropdown {{ menuActive('admin.festivalbonus*') }}">
             <a class="has-arrow" href="javascript:;">
                 <div class="parent-icon"><i class="bi bi-gift"></i></div>
@@ -490,11 +538,7 @@
                 </li>
             </ul>
         </li>
-
-        <li class="menu-label">@lang('Reports')</li>
-
-        @include('admin.partials.reports_sidenav')
-
+        @include('admin.partials.sidenav_crud', ['only' => ['HR & Admin', 'Admin & Assets']])
         <li class="sidebar--menu {{ menuActive('admin.asset*') }}">
             <a href="{{ route('admin.asset.index') }}">
                 <div class="parent-icon"><i class="bi bi-hdd-stack"></i></div>
@@ -502,38 +546,14 @@
             </a>
         </li>
 
-        {{-- The deep accounting, opened once a month or once a year. --}}
-        <li class="menu-label">@lang('Accounting')</li>
+        <li class="menu-label">@lang('Reports')</li>
 
-        <li class="sidebar--menu sidebar--dropdown {{ menuActive(['admin.ledger.*', 'admin.journal*', 'admin.financialyear*', 'admin.yearend*', 'admin.depreciation*', 'admin.paymentmethod*', 'admin.moduletype*']) }}">
-            <a class="has-arrow" href="javascript:;">
-                <div class="parent-icon"><i class="bi bi-journals"></i></div>
-                <div class="menu-title">@lang('The Books')</div>
-            </a>
-            <ul>
-                <li class="{{ menuActive('admin.ledger.index') }}">
-                    <a href="{{ route('admin.ledger.index') }}"><i class="bi bi-diagram-3"></i>@lang('Chart of Accounts')</a>
-                </li>
-                <li class="{{ menuActive('admin.journal.index') }}">
-                    <a href="{{ route('admin.journal.index') }}"><i class="bi bi-journal-text"></i>@lang('Journal')</a>
-                </li>
-                <li class="{{ menuActive('admin.financialyear.index') }}">
-                    <a href="{{ route('admin.financialyear.index') }}"><i class="bi bi-calendar-range"></i>@lang('Financial Years')</a>
-                </li>
-                <li class="{{ menuActive('admin.yearend.index') }}">
-                    <a href="{{ route('admin.yearend.index') }}"><i class="bi bi-lock"></i>@lang('Year End Closing')</a>
-                </li>
-                <li class="{{ menuActive('admin.depreciation.index') }}">
-                    <a href="{{ route('admin.depreciation.index') }}"><i class="bi bi-buildings"></i>@lang('Depreciation')</a>
-                </li>
-                <li class="{{ menuActive('admin.paymentmethod.index') }}">
-                    <a href="{{ route('admin.paymentmethod.index') }}"><i class="bi bi-credit-card"></i>@lang('Payment Methods')</a>
-                </li>
-                <li class="{{ menuActive('admin.moduletype.index') }}">
-                    <a href="{{ route('admin.moduletype.index') }}"><i class="bi bi-diagram-2"></i>@lang('Module Type')</a>
-                </li>
-            </ul>
-        </li>
+        @include('admin.partials.sidenav_crud', ['only' => ['Dashboard & Reports']])
+        @include('admin.partials.reports_sidenav')
+
+        <li class="menu-label">@lang('Setup')</li>
+
+        @include('admin.partials.sidenav_crud', ['setup' => true])
 
         <li class="menu-label">@lang('Administration')</li>
 
@@ -564,7 +584,6 @@
             </ul>
         </li>
         @endif
-
         @if (adminCan('admin.auditlog.index'))
         <li class="sidebar--menu {{ menuActive('admin.auditlog*') }}">
             <a href="{{ route('admin.auditlog.index') }}">
@@ -573,7 +592,7 @@
             </a>
         </li>
         @endif
-
+        @include('admin.partials.sidenav_crud', ['only' => ['Security & System']])
         <li class="sidebar--menu sidebar--dropdown {{ menuActive(['admin.setting.index', 'admin.documentterm*', 'admin.setting.system*', 'admin.setting.cookie', 'admin.setting.logo.icon', 'admin.setting.custom*', 'admin.country*', 'admin.extensions*', 'admin.language*', 'admin.seo', 'admin.maintenance.mode']) }}">
             <a href="javascript:;" class="has-arrow">
                 <div class="parent-icon"><i class="bi bi-sliders"></i></div>
@@ -628,7 +647,6 @@
                 @endif
             </ul>
         </li>
-
         <li class="sidebar--menu sidebar--dropdown {{ menuActive(['admin.setting.notification*', 'admin.subscriber*', 'admin.domainconfig*', 'admin.setting.sms', 'admin.sms*']) }}">
             <a class="has-arrow" href="javascript:;">
                 <div class="parent-icon"><i class="bi bi-bell"></i></div>
@@ -672,7 +690,6 @@
                 </li>
             </ul>
         </li>
-
         <li class="sidebar--menu sidebar--dropdown {{ menuActive('admin.support*') }}">
             <a class="has-arrow" href="javascript:;">
                 <div class="parent-icon"><i class="bi bi-chat-right-dots"></i></div>
@@ -699,10 +716,8 @@
             </ul>
         </li>
 
-        {{-- Menus for screens made by `php artisan erp:make-crud`. --}}
-        @include('admin.partials.sidenav_crud')
-
         <li class="menu-label">@lang('Website')</li>
+
 
         @if (adminCan('admin.websiteanalytics.index'))
         <li class="sidebar--menu {{ menuActive('admin.websiteanalytics*') }}">
@@ -763,3 +778,62 @@
         </li>
     </ul>
 </aside>
+
+@push('style')
+<style>
+    .sidebar-wrapper .erp-menu-search { margin-top: 60px; }
+    .sidebar-wrapper .erp-menu-search + .metismenu { margin-top: 0; }
+    .erp-menu-search .form-control, .erp-menu-search .input-group-text { font-size: .85rem; }
+    .wrapper.toggled:not(.sidebar-hovered) .sidebar-wrapper .erp-menu-search { display: none; }
+    .wrapper.toggled:not(.sidebar-hovered) .sidebar-wrapper .erp-menu-search + .metismenu { margin-top: 60px; }
+    #menu.menu-filtering ul.mm-collapse, #menu.menu-filtering ul { display: block !important; height: auto !important; }
+    #menu.menu-filtering .has-arrow::after { display: none; }
+</style>
+@endpush
+
+@push('script')
+<script>
+    (function () {
+        var box = document.getElementById('erpMenuSearch');
+        var menu = document.getElementById('menu');
+        var none = document.getElementById('erpMenuNoMatch');
+        if (!box || !menu) return;
+        var norm = function (t) { return (t || '').toLowerCase().replace(/\s+/g, ' ').trim(); };
+        box.addEventListener('input', function () {
+            var q = norm(box.value);
+            var items = menu.querySelectorAll('li');
+            if (!q) {
+                menu.classList.remove('menu-filtering');
+                items.forEach(function (li) { li.style.display = ''; });
+                none.classList.add('d-none');
+                return;
+            }
+            menu.classList.add('menu-filtering');
+            items.forEach(function (li) { li.style.display = 'none'; });
+            var hits = 0;
+            menu.querySelectorAll('li').forEach(function (li) {
+                if (li.classList.contains('menu-label')) return;
+                if (li.querySelector('ul')) return; /* parents show only through a matching child */
+                var a = li.querySelector('a');
+                if (!a) return;
+                var parent = li.parentElement.closest('li.sidebar--dropdown');
+                var text = norm(a.textContent + ' ' + (parent ? parent.querySelector('.menu-title').textContent : ''));
+                if (q.split(' ').every(function (w) { return text.indexOf(w) !== -1; })) {
+                    hits++;
+                    li.style.display = '';
+                    for (var p = li.parentElement.closest('li'); p; p = p.parentElement.closest('li')) p.style.display = '';
+                }
+            });
+            none.classList.toggle('d-none', hits > 0);
+        });
+        box.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape') { box.value = ''; box.dispatchEvent(new Event('input')); }
+            if (e.key === 'Enter') {
+                var first = Array.prototype.find.call(menu.querySelectorAll('li:not(.sidebar--dropdown) > a'),
+                    function (a) { return a.offsetParent !== null; });
+                if (first) { e.preventDefault(); window.location = first.href; }
+            }
+        });
+    })();
+</script>
+@endpush

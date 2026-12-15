@@ -18,13 +18,14 @@ use Illuminate\Support\Facades\Schema;
 class Board
 {
     public const SETTINGS = [
-        'dashboard.home' => ['Page that opens after sign-in', ['required', 'in:classic,management'], 'text', 'classic'],
+        'dashboard.home' => ['Page that opens after sign-in', ['required', 'in:classic,management'], 'text', 'management'],
     ];
 
-    public const HOMES = ['classic' => 'The old dashboard (sales, stock, accounts)', 'management' => 'The management dashboard'];
+    public const HOMES = ['classic' => 'The old dashboard (sales, stock, accounts)', 'management' => 'The owner and management dashboard'];
 
     /** Tab => [label, icon, routes: the user sees the tab when they may open any of these]. */
     public const TABS = [
+        'owner' => ['Overview', 'bi bi-house-door', ['admin.board.index']],
         'management' => ['Management', 'bi bi-speedometer2', ['admin.board.index']],
         'merchandising' => ['Merchandising', 'bi bi-bag', ['admin.ordermerch.index', 'admin.ordermerch.show']],
         'commercial' => ['Commercial', 'bi bi-bank', ['admin.lc.desk', 'admin.commercial.desk']],
@@ -262,6 +263,99 @@ class Board
             ->get([DB::raw('coalesce(u.company_name, u.name) as buyer'), 'u.code', DB::raw('count(*) as n'), DB::raw('sum(orders.base_total) as bdt')]);
 
         return ['cards' => $cards, 'kpis' => self::kpiRows($month, $branchId), 'trend' => $trend, 'buyers' => $buyers];
+    }
+
+    /**
+     * The owner's first screen: money in and out, what is owed both ways, the order book, shipments,
+     * and a short list of things that need someone today. Every figure is in taka (BDT).
+     */
+    public static function owner(string $month, ?int $branchId): array
+    {
+        [$from, $to] = self::period($month);
+        $today = now()->toDateString();
+        $in30 = now()->addDays(30)->toDateString();
+        $in7 = now()->addDays(7)->toDateString();
+        $mg = self::management($month, $branchId);
+        $c = $mg['cards'];
+        $acc = self::accounts();
+        $com = self::commercial();
+
+        // Due to pay in the next 30 days (and anything already past due): BTB bills and factory payables.
+        $btb30 = round((float) DB::table('btb_acceptances as a')->join('btb_lcs as t', 't.id', '=', 'a.btb_lc_id')->whereNull('t.deleted_at')
+            ->whereNull('a.paid_on')->whereNotNull('a.accepted_on')->where('a.maturity_on', '<=', $in30)->sum(DB::raw('a.amount * t.exchange_rate')), 2);
+        $btb7 = DB::table('btb_acceptances as a')->join('btb_lcs as t', 't.id', '=', 'a.btb_lc_id')->whereNull('t.deleted_at')
+            ->whereNull('a.paid_on')->whereNotNull('a.accepted_on')->where('a.maturity_on', '<=', $in7)->count();
+        $fp30 = DB::table('factory_payables')->whereNull('deleted_at')->where('status', 'Active')->whereNotNull('due_on')->where('due_on', '<=', $in30)->get()
+            ->sum(fn ($p) => Income::payableSettled($p)['open'] * (float) $p->exchange_rate);
+
+        $in = (float) ($c['received']['commission'] ?? 0) + (float) ($c['received']['export'] ?? 0);
+
+        $cards = [
+            'in' => ['bdt' => round($in, 2), 'commission' => (float) $c['received']['commission'], 'export' => (float) $c['received']['export']],
+            'receivable' => $c['receivable'] + ['to_come' => $acc['to_come_bdt']],
+            'payable' => ['bdt' => round($btb30 + $fp30, 2), 'btb' => $btb30, 'factory' => round($fp30, 2)],
+            'cash' => $c['cash'],
+            'open' => $c['open'],
+            'orders' => $c['orders'],
+            'due' => $c['due'],
+        ];
+
+        // Things that need someone. Each line: [label, count, colour, route, route params]. Only lines with a count show.
+        $capaLate = DB::table('capas')->whereNull('deleted_at')->whereNull('closed_on')->whereNotNull('due_on')->where('due_on', '<', $today)->count();
+        $capaOpen = DB::table('capas')->whereNull('deleted_at')->whereNull('closed_on')->count();
+        $discrepant = DB::table('discrepancies as x')->join('lc_document_submissions as d', 'd.id', '=', 'x.lc_document_submission_id')
+            ->whereNull('d.deleted_at')->whereNull('x.resolved_on')->distinct()->count('d.id');
+        $attention = [
+            ['Shipments past their ETD and not shipped', $c['due']['late'], 'danger', 'admin.shipment.index', []],
+            ['EXP forms late to the bank', $com['exp_submit_late'], 'danger', 'admin.expform.index', []],
+            ['EXP forms with export money overdue', $com['exp_money_late'], 'danger', 'admin.expform.index', []],
+            ['EXP forms due to the bank soon', $com['exps']->where('state', 'due_soon')->count(), 'warning', 'admin.expform.index', []],
+            ['LCs near expiry or last shipment date', $com['lcs']->count(), 'warning', 'admin.lc.desk', []],
+            ['BTB bills to pay within 7 days', $btb7, 'warning', 'admin.btbacceptance.index', []],
+            ['Commission invoices overdue', $c['receivable']['overdue_n'], 'danger', 'admin.commissioninvoice.index', []],
+            ['Bank documents with open discrepancies', $discrepant, 'danger', 'admin.lcdocumentsubmission.index', []],
+            ['CAPAs past their due date', $capaLate, 'danger', 'admin.capa.index', []],
+            ['CAPAs still open', $capaOpen - $capaLate, 'info', 'admin.capa.index', []],
+            ['Budget lines over budget', $acc['budget']->over ?? 0, 'warning', 'admin.budget.index', []],
+        ];
+        $attention = array_values(array_filter($attention, fn ($a) => $a[1] > 0));
+
+        // Last 12 months: money into and out of the bank and cash books (transfers between our own accounts left out),
+        // and commission received.
+        $cashLedgers = DB::table('accounts')->whereNull('deleted_at')->whereNotNull('ledger_account_id')->pluck('ledger_account_id')->all();
+        $flow = ['labels' => [], 'in' => [], 'out' => [], 'commission' => []];
+        $end = Carbon::parse($from);
+        for ($i = 11; $i >= 0; $i--) {
+            $m = $end->copy()->subMonths($i);
+            [$f, $t] = [$m->copy()->startOfMonth()->toDateString(), $m->copy()->endOfMonth()->toDateString()];
+            $q = DB::table('journal_lines as l')->join('journal_entries as e', 'e.id', '=', 'l.journal_entry_id')
+                ->whereIn('l.ledger_account_id', $cashLedgers ?: [0])->whereBetween('e.date', [$f, $t])
+                ->whereExists(fn ($x) => $x->from('journal_lines as o')->whereColumn('o.journal_entry_id', 'e.id')->whereNotIn('o.ledger_account_id', $cashLedgers ?: [0]));
+            $flow['labels'][] = $m->format('M y');
+            $flow['in'][] = round((float) (clone $q)->sum('l.debit'), 2);
+            $flow['out'][] = round((float) (clone $q)->sum('l.credit'), 2);
+            $flow['commission'][] = (float) self::kpiActual('commission_received', $f, $t);
+        }
+
+        // Factories: shipments on time over the last 12 months, by the factory on the order line.
+        $yearAgo = now()->subYear()->toDateString();
+        // The due date is the delivery's ETD, else the ship date on the order line.
+        $due = 'coalesce(od.etd, d.ship_on)';
+        $factories = self::shippedLines($yearAgo, $today, $branchId)->leftJoin('order_deliveries as od', 'od.id', '=', 'l.order_delivery_id')
+            ->whereNotNull(DB::raw($due))->whereNotNull('d.factory_id')->join('users as f', 'f.id', '=', 'd.factory_id')
+            ->groupBy('d.factory_id', 's.id', 'f.code', 'f.company_name', 'f.name')
+            ->get(['d.factory_id', DB::raw('coalesce(f.company_name, f.name) as factory'), 'f.code',
+                DB::raw('max(' . self::shippedDate() . ') as shipped_on'), DB::raw('max(' . $due . ') as due_on')])
+            ->groupBy('factory_id')->map(function ($rows) {
+                $first = $rows->first();
+                $on = $rows->filter(fn ($r) => $r->shipped_on <= $r->due_on)->count();
+
+                return (object) ['factory' => $first->factory, 'code' => $first->code, 'n' => $rows->count(), 'on' => $on,
+                    'pct' => round($on / $rows->count() * 100, 1)];
+            })->sortByDesc('n')->take(6)->values();
+
+        return ['cards' => $cards, 'attention' => $attention, 'flow' => $flow, 'buyers' => $mg['buyers'], 'factories' => $factories,
+            'budget' => $acc['budget'], 'bank_n' => $com['bank_n'], 'bank_bdt' => $com['bank_bdt']];
     }
 
     public static function merchandising(?int $branchId): array

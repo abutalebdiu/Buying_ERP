@@ -10,7 +10,7 @@
         $curs = \Illuminate\Support\Facades\DB::table('currencies')->pluck('code', 'id');
         $monthLabel = \Carbon\Carbon::createFromFormat('Y-m-d', $month . '-01')->format('F Y');
         $branchName = $branchId ? ($branches[$branchId] ?? '') : null;
-        $filters = in_array($tab, ['management', 'merchandising'], true);
+        $filters = in_array($tab, ['owner', 'management', 'merchandising'], true);
     @endphp
     <div class="erp-crud erp-style-{{ config('crud.style', 'a') }}" id="board">
         {{-- ------------------------------------------------ header, tabs and filters --}}
@@ -19,9 +19,9 @@
                 <div class="d-flex align-items-center gap-3">
                     <span class="erp-icon"><i class="bi bi-speedometer2"></i></span>
                     <div>
-                        <h5 class="erp-title">@lang('Management Dashboard')</h5>
+                        <h5 class="erp-title">{{ $tab === 'owner' ? __('Business Overview') : __('Management Dashboard') }}</h5>
                         <div class="erp-sub">
-                            @if ($tab === 'management') @lang('Figures for :m', ['m' => $monthLabel])@if ($branchName) · {{ $branchName }}@endif. @lang('Money in taka (BDT); foreign money at its own rate.')
+                            @if (in_array($tab, ['owner', 'management'], true)) @lang('Figures for :m', ['m' => $monthLabel])@if ($branchName) · {{ $branchName }}@endif. @lang('Money in taka (BDT); foreign money at its own rate.')
                             @elseif ($tab === 'merchandising') @lang('Open work today')@if ($branchName) · {{ $branchName }}@endif.
                             @elseif ($tab === 'commercial') @lang('LCs, BTB bills, EXP forms and documents at the bank that need attention.')
                             @else @lang('Cash, money to receive and pay, and the budget, as of today.')
@@ -39,14 +39,14 @@
                     @foreach ($tabs as $t)
                         @php [$label, $icon] = Board::TABS[$t]; @endphp
                         <li class="nav-item">
-                            <a class="nav-link {{ $tab === $t ? 'active' : '' }}" href="{{ route('admin.board.index', array_filter(['tab' => $t, 'month' => $t === 'management' ? request('month') : null, 'branch_id' => in_array($t, ['management', 'merchandising']) ? $branchId : null])) }}"><i class="{{ $icon }}"></i> {{ __($label) }}</a>
+                            <a class="nav-link {{ $tab === $t ? 'active' : '' }}" href="{{ route('admin.board.index', array_filter(['tab' => $t, 'month' => in_array($t, ['owner', 'management'], true) ? request('month') : null, 'branch_id' => in_array($t, ['owner', 'management', 'merchandising'], true) ? $branchId : null])) }}"><i class="{{ $icon }}"></i> {{ __($label) }}</a>
                         </li>
                     @endforeach
                 </ul>
                 @if ($filters)
                     <form method="GET" action="{{ route('admin.board.index') }}" class="d-flex flex-wrap gap-2 align-items-center" id="board-filters">
                         <input type="hidden" name="tab" value="{{ $tab }}">
-                        @if ($tab === 'management')
+                        @if (in_array($tab, ['owner', 'management'], true))
                             <label class="small text-muted" for="month">@lang('Month')</label>
                             <input type="month" class="form-control form-control-sm @error('month') is-invalid @enderror" style="width:auto" id="month" name="month" value="{{ $month }}" max="{{ now()->addYear()->format('Y-m') }}" min="2020-01">
                         @endif
@@ -63,7 +63,10 @@
             @endif
         </div>
 
-        @if ($tab === 'management')
+        @if ($tab === 'owner')
+            @include('admin.board.partials.owner')
+
+        @elseif ($tab === 'management')
             @php
                 $c = $data['cards'];
                 $cards = [

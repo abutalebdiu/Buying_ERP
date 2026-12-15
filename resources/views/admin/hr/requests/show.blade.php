@@ -15,7 +15,7 @@
 
     <div class="card">
         <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
-            <div class="d-flex align-items-center gap-3"><span class="erp-icon"><i class="bi {{"></i></span><div><h5 class="erp-title">{{ __($config['label']) }} — {{ $employee?->name }}</h5></div></div>
+            <div class="d-flex align-items-center gap-3"><span class="erp-icon"><i class="bi {{ $config['icon'] }}"></i></span><div><h5 class="erp-title">{{ __($config['label']) }} — {{ $employee?->name }}</h5></div></div>
             <span class="badge bg-{{ ['Pending' => 'warning', 'Rejected' => 'danger'][$status] ?? 'success' }}">{{ __($pending ? 'Pending' : ($status === 'Rejected' ? 'Rejected' : 'Approved')) }}</span>
             <a href="{{ route('admin.employeerequest.index') }}" class="btn btn-outline-primary btn-sm"><i class="bi bi-list-ul"></i> @lang('All Requests')</a>
         </div>

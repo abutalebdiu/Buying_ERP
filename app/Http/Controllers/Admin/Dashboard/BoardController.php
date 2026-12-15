@@ -23,7 +23,7 @@ class BoardController extends Controller
             'branch_id' => ['nullable', 'integer', 'exists:branches,id'],
         ], [], ['tab' => __('Tab'), 'month' => __('Month'), 'branch_id' => __('Branch')]);
 
-        $tab = $request->query('tab', $tabs[0] ?? 'management');
+        $tab = $request->query('tab', $tabs[0] ?? 'owner');
         if (! in_array($tab, $tabs, true)) {
             abort(403, __('You may not open this tab.'));
         }
@@ -34,6 +34,7 @@ class BoardController extends Controller
             'merchandising' => Board::merchandising($branchId),
             'commercial' => Board::commercial(),
             'accounts' => Board::accounts(),
+            'owner' => Board::owner($month, $branchId),
             default => Board::management($month, $branchId),
         };
         $branches = DB::table('branches')->whereNull('deleted_at')->orderBy('name')->pluck('name', 'id');

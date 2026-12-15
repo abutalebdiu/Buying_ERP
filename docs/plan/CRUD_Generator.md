@@ -273,3 +273,46 @@ New routes are not given to any role automatically: after `php artisan permissio
   message under them (`partials/notify`), not only in the corner message. Old master lists (countries, payment methods,
   salary types, product categories and brands, stocks, cash advance accounts, module types, expense categories) refuse a name
   that is already in use. Expense item lines check quantity and amount are numbers.
+
+## Sidebar by workflow, and the owner's overview (Dec 15)
+
+**Sidebar** (`resources/views/admin/partials/sidenav.blade.php`) now follows the order the
+work happens: Home, Buyers & Sales, Product & Costing, Orders, Sourcing & Production, Quality,
+Shipment, LC & Bank, Money In, Warehouse & Purchase, Accounts & Finance, People, Reports,
+Setup, Administration, Website.
+
+- Old screens sit in their section next to the new ones (customers and suppliers under
+  Buyers & Sales, old products under Product & Costing, sale orders under Orders, purchases
+  and the old warehouse & stock under Warehouse & Purchase, and so on).
+- Generated menus come from `resources/menus/erp_crud_menu.php` through
+  `partials/sidenav_crud`, picked by group label:
+  `@include('admin.partials.sidenav_crud', ['only' => ['LC & Banking']])`.
+  `['setup' => true]` draws Setup: "Company Setup" (the ERP Setup group) and
+  "Lists Used in Forms" (colours, sizes, sample types, cost heads, delay reasons, T&A
+  templates, AQL plans, defect codes, tax rates, asset categories, posting rules,
+  designations), moved out of their own groups.
+- Child records have no menu of their own; they open from the parent page: party contacts,
+  addresses and bank accounts, RFQ quotes, factory PO lines, claim lines. The generated
+  Warehouses link is also skipped because the old Warehouse & Stock menu has it.
+- A box at the top filters the menu as you type (Enter opens the first match, Esc clears).
+- Checked: every link the old sidebar and the generated menus gave (246) is still there,
+  apart from the child records above. No page removed, no permission changed.
+
+**Overview tab** (`admin.board.index`, first tab, `partials/owner.blade.php`,
+`Board::owner()`), for the month and branch chosen, in BDT:
+
+- Money in this month (export money + commission), money to receive (overdue part), to pay
+  in 30 days (BTB bills + factory payables, past-due included), cash and bank now.
+- Order book (open), orders confirmed, shipments due in 14 days, late shipments.
+- Needs attention, each line linking to its list: late shipments, EXP forms late or due,
+  export money overdue, LCs near expiry or last shipment date, BTB bills within 7 days,
+  overdue commission invoices, bank documents with open discrepancies, CAPAs, budget lines
+  over budget. Only lines with a count show.
+- Money in and out for 12 months from the bank and cash books (transfers between our own
+  accounts left out) with commission received as a line; top buyers this year; factories
+  shipping on time (12 months; due date = delivery ETD, else the order line's ship date);
+  spending against budget.
+
+`dashboard.home` now defaults to `management`, so after sign-in a user who may open the
+board lands on the Overview; others keep the old dashboard. A saved choice in Settings still
+wins, and `?classic=1` (the "Old Dashboard" button) shows the old one.
