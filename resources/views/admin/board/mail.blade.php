@@ -116,6 +116,23 @@
                 @foreach ($d['ta'] as $t)<tr><td {!! $td !!}>{{ $t->name }}</td><td {!! $td !!}>{{ $t->oid }}</td><td {!! $tdr !!}>{{ $date($t->planned_on) }}</td></tr>@endforeach
             </table>
         @endif
+
+    @elseif ($code === 'attention')
+        <h3 {!! $h !!}>@lang('Needs attention')</h3>
+        @if (empty($d['lines']))<p {!! $none !!}>@lang('Nothing needs attention today.')</p>
+        @else
+            <table width="100%" cellspacing="0" cellpadding="0" style="border-collapse:collapse">
+                @foreach ($d['lines'] as $l)<tr><td {!! $td !!}>{{ __($l[0]) }}</td><td {!! $tdr !!}>{{ $l[1] }}</td></tr>@endforeach
+            </table>
+        @endif
+        <h3 {!! $h !!}>@lang('Waiting for approval')</h3>
+        @if (empty($d['approvals']))<p {!! $none !!}>@lang('Nothing is waiting for approval.')</p>
+        @else
+            <table width="100%" cellspacing="0" cellpadding="0" style="border-collapse:collapse">
+                @foreach ($d['approvals'] as $l)<tr><td {!! $td !!}>{{ __($l[0]) }}</td><td {!! $tdr !!}>{{ $l[1] }}</td></tr>@endforeach
+            </table>
+            <p {!! $none !!}>@lang('Each person sees their own list under My Approvals in the ERP.')</p>
+        @endif
     @endif
 
         <p style="color:#94a3b8;font-size:11px;margin-top:24px">@lang('Sent by :site on a schedule. To stop or change it, open Report Emails in the ERP.', ['site' => $site])</p>

@@ -42,7 +42,7 @@
     <x-form-field label="Report" name="report_code" width="col-12 col-md-4" required>
         <select id="report_code" name="report_code" class="form-select {{ $invalid('report_code') }}" required>
             <option value="">@lang('Select Report')</option>
-            @foreach (['management' => 'Management summary', 'shipments' => 'Shipments due and late', 'receivables' => 'Money to receive', 'commercial' => 'LCs, BTB bills and EXP forms', 'merchandising' => 'Late work in merchandising'] as $option => $optionLabel)
+            @foreach (collect(\App\Support\Board::MAIL_REPORTS)->map(fn ($r) => $r[0])->all() as $option => $optionLabel)
                 <option value="{{ $option }}" @selected((string) old('report_code', $item?->report_code ?? request()->query('report_code', null)) === (string) $option)>@lang($optionLabel)</option>
             @endforeach
         </select>

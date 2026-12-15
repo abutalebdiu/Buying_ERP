@@ -40,7 +40,7 @@
                 @else
                     <div class="list-group list-group-flush small">
                         @foreach ($data['attention'] as [$label, $n, $tone, $route, $params])
-                            @php $open = \Illuminate\Support\Facades\Route::has($route) && adminCan($route); @endphp
+                            @php $open = \Illuminate\Support\Facades\Route::has($route) && ($route === 'admin.myapprovals.index' || adminCan($route)); @endphp
                             <{{ $open ? 'a href='.route($route, $params) : 'div' }} class="list-group-item {{ $open ? 'list-group-item-action' : '' }} d-flex justify-content-between align-items-center px-0">
                                 <span><i class="bi bi-circle-fill text-{{ $tone }} me-2" style="font-size:.5rem;vertical-align:middle"></i>{{ __($label) }}</span>
                                 <span class="badge bg-{{ $tone }} rounded-pill">{{ $n }}</span>

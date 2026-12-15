@@ -33,6 +33,13 @@
                         </form>
                     </li>
                 @endif
+                @php $myApprovalCount = \App\Support\Approvals::count((int) auth('admin')->id()); @endphp
+                <li class="me-2">
+                    <a href="{{ route('admin.myapprovals.index') }}" class="px-3 btn btn-sm radius-30 {{ $myApprovalCount ? 'btn-danger' : 'btn-outline-secondary' }}"
+                       title="@lang('Things waiting for you to approve, verify or post')">
+                        <i class="bi bi-check2-square"></i> @lang('My Approvals')@if ($myApprovalCount) <span class="badge bg-light text-danger ms-1">{{ $myApprovalCount }}</span>@endif
+                    </a>
+                </li>
                 <li class="me-2">
                     @include('partials.theme_switcher')
                 </li>

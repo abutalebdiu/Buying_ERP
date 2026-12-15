@@ -271,3 +271,6 @@ Route::controller(\App\Http\Controllers\Admin\System\MySecurityController::class
 Route::post('attachment/{type}/{id}', [\App\Http\Controllers\Admin\System\AttachmentController::class, 'store'])->where(['type' => '[a-z]+', 'id' => '[0-9]+'])->name('attachment.store');
 Route::get('attachment/{attachment}/open', [\App\Http\Controllers\Admin\System\AttachmentController::class, 'download'])->whereNumber('attachment')->name('attachment.download');
 Route::delete('attachment/{attachment}', [\App\Http\Controllers\Admin\System\AttachmentController::class, 'destroy'])->whereNumber('attachment')->name('attachment.destroy');
+
+// My Approvals: what waits for me, and what I made that waits for someone else (filtered by permission inside).
+Route::get('my-approvals', [\App\Http\Controllers\Admin\System\MyApprovalsController::class, 'index'])->name('myapprovals.index');

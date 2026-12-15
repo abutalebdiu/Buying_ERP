@@ -22,7 +22,7 @@ class ReportScheduleRequest extends FormRequest
 
         return [
             'name' => ['required', 'string', 'max:191', 'min:3'],
-            'report_code' => ['required', Rule::in(array_keys(['management' => 'Management summary', 'shipments' => 'Shipments due and late', 'receivables' => 'Money to receive', 'commercial' => 'LCs, BTB bills and EXP forms', 'merchandising' => 'Late work in merchandising']))],
+            'report_code' => ['required', Rule::in(array_keys(\App\Support\Board::MAIL_REPORTS))],
             'frequency' => ['required', Rule::in(array_keys(['daily' => 'Every day', 'weekly' => 'Every week', 'monthly' => 'Every month']))],
             'send_at' => ['required', 'string', 'max:5', new \App\Rules\DashCheck("send_at", $this->all(), $id)],
             'weekday' => ['nullable', Rule::in(array_keys(['1' => 'Monday', '2' => 'Tuesday', '3' => 'Wednesday', '4' => 'Thursday', '5' => 'Friday', '6' => 'Saturday', '7' => 'Sunday'])), new \App\Rules\DashCheck("weekday", $this->all(), $id)],

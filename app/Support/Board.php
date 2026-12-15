@@ -50,6 +50,7 @@ class Board
         'receivables' => ['Money to receive', 'Open commission invoices and export money still to come'],
         'commercial' => ['LCs, BTB bills and EXP forms', 'LCs expiring, BTB bills falling due, EXP forms to submit'],
         'merchandising' => ['Late work in merchandising', 'Late T&A tasks, samples due, open CAPAs'],
+        'attention' => ['Needs attention', 'Every line of the dashboard\'s Needs Attention list, with approvals waiting by kind'],
     ];
 
     public const FREQUENCIES = ['daily' => 'Every day', 'weekly' => 'Every week', 'monthly' => 'Every month'];
@@ -305,8 +306,23 @@ class Board
         $capaOpen = DB::table('capas')->whereNull('deleted_at')->whereNull('closed_on')->count();
         $discrepant = DB::table('discrepancies as x')->join('lc_document_submissions as d', 'd.id', '=', 'x.lc_document_submission_id')
             ->whereNull('d.deleted_at')->whereNull('x.resolved_on')->distinct()->count('d.id');
+        $mer = self::merchandising($branchId);
+        $soonHr = now()->addDays(\App\Support\Hr::alertDays())->toDateString();
+        $papers = DB::table('vehicles')->whereNull('deleted_at')->where('status', 'Active')->where(function ($w) use ($soonHr) {
+            foreach (['fitness_expires_on', 'tax_token_expires_on', 'insurance_expires_on', 'route_permit_expires_on'] as $col) {
+                $w->orWhere($col, '<=', $soonHr);
+            }
+        })->count();
+        $poLate = DB::table('factory_pos as p')->join('orders as o', 'o.id', '=', 'p.order_id')->whereNull('p.deleted_at')->whereNull('o.deleted_at')
+            ->where('p.stage', 'issued')->whereNotNull('p.ship_on')->where('p.ship_on', '<', $today)
+            ->when($branchId, fn ($q) => $q->where('o.branch_id', $branchId))->count();
+        $mine = auth('admin')->check() ? Approvals::count((int) auth('admin')->id()) : 0;
         $attention = [
+            ['Waiting for your approval', $mine, 'danger', 'admin.myapprovals.index', []],
             ['Shipments past their ETD and not shipped', $c['due']['late'], 'danger', 'admin.shipment.index', []],
+            ['T&A tasks past their planned date', $mer['ta_n'], 'danger', 'admin.tatask.index', []],
+            ['Factory POs past their ship date', $poLate, 'warning', 'admin.factorypo.index', []],
+            ['Samples due within 14 days and not sent', $mer['samples_n'], 'warning', 'admin.sample.index', []],
             ['EXP forms late to the bank', $com['exp_submit_late'], 'danger', 'admin.expform.index', []],
             ['EXP forms with export money overdue', $com['exp_money_late'], 'danger', 'admin.expform.index', []],
             ['EXP forms due to the bank soon', $com['exps']->where('state', 'due_soon')->count(), 'warning', 'admin.expform.index', []],
@@ -317,6 +333,7 @@ class Board
             ['CAPAs past their due date', $capaLate, 'danger', 'admin.capa.index', []],
             ['CAPAs still open', $capaOpen - $capaLate, 'info', 'admin.capa.index', []],
             ['Budget lines over budget', $acc['budget']->over ?? 0, 'warning', 'admin.budget.index', []],
+            ['Vehicles with papers expired or expiring', $papers, 'warning', 'admin.vehicle.index', []],
         ];
         $attention = array_values(array_filter($attention, fn ($a) => $a[1] > 0));
 
@@ -554,8 +571,21 @@ class Board
             'receivables' => ['title' => __('Money to receive'), 'data' => ['invoices' => self::openInvoices(), 'accounts' => self::accounts()]],
             'commercial' => ['title' => __('LCs, BTB bills and EXP forms'), 'data' => self::commercial()],
             'merchandising' => ['title' => __('Late work in merchandising'), 'data' => self::merchandising(null)],
+            'attention' => ['title' => __('Needs attention'), 'data' => self::attentionMail()],
             default => ['title' => $code, 'data' => []],
         };
+    }
+
+    /** The Needs Attention lines for an email (no one is signed in, so approvals are counted by kind for everyone). */
+    public static function attentionMail(): array
+    {
+        $lines = array_values(array_filter(self::owner(now()->format('Y-m'), null)['attention'], fn ($a) => $a[3] !== 'admin.myapprovals.index'));
+        $approvals = [];
+        foreach (Approvals::waitingByKind() as $label => $n) {
+            $approvals[] = [$label, $n];
+        }
+
+        return ['lines' => $lines, 'approvals' => $approvals];
     }
 
     public static function shipmentsDue(): array

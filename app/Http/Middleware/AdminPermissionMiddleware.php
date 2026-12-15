@@ -39,6 +39,8 @@ class AdminPermissionMiddleware {
         'admin.attachment.store',
         'admin.attachment.download',
         'admin.attachment.destroy',
+        // My Approvals lists only the kinds the user holds the permission to act on.
+        'admin.myapprovals.index',
     ];
 
     /**

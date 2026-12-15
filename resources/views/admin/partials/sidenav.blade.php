@@ -49,6 +49,12 @@
                 <div class="menu-title">@lang('Dashboard')</div>
             </a>
         </li>
+        <li class="sidebar--menu {{ menuActive('admin.myapprovals.index') }}">
+            <a href="{{ route('admin.myapprovals.index') }}">
+                <div class="parent-icon"><i class="bi bi-check2-square"></i></div>
+                <div class="menu-title">@lang('My Approvals')</div>
+            </a>
+        </li>
 
         <li class="menu-label">@lang('Buyers & Sales')</li>
 
