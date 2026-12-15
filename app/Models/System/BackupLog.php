@@ -19,6 +19,8 @@ class BackupLog extends Model
         'offsite_ok' => 'boolean',
         'started_at' => 'datetime',
         'finished_at' => 'datetime',
+        'offsite_at' => 'datetime',
+        'checked_at' => 'datetime',
     ];
 
     public function scopeActive($query)

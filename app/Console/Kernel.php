@@ -18,7 +18,8 @@ class Kernel extends ConsoleKernel
         // bare made every run fail. A send is dispatched when the admin presses Send; nothing to poll.
 
         // needs the server's cron / Task Scheduler to run `schedule:run`
-        $schedule->command('db:backup')->dailyAt('13:00')->withoutOverlapping();
+        // The old `db:backup` (mysqldump at 13:00) is no longer scheduled: the nightly backup is `erp:backup --if-due`
+        // in routes/console.php, with its time, number to keep and second copy set on the Backups page.
 
     }
 

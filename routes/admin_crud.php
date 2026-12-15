@@ -248,6 +248,10 @@ Route::resource('backup', \App\Http\Controllers\Admin\System\BackupLogController
 Route::post('backup/run', [\App\Http\Controllers\Admin\System\BackupLogController::class, 'run'])->name('backup.run');
 Route::post('backup/settings', [\App\Http\Controllers\Admin\System\BackupLogController::class, 'settings'])->name('backup.settings');
 Route::get('backup/{backuplog}/download', [\App\Http\Controllers\Admin\System\BackupLogController::class, 'download'])->whereNumber('backuplog')->name('backup.download');
+Route::post('backup/offsite', [\App\Http\Controllers\Admin\System\BackupLogController::class, 'offsite'])->name('backup.offsite');
+Route::post('backup/offsite/test', [\App\Http\Controllers\Admin\System\BackupLogController::class, 'offsiteTest'])->name('backup.offsitetest');
+Route::post('backup/{backuplog}/send-again', [\App\Http\Controllers\Admin\System\BackupLogController::class, 'sendAgain'])->whereNumber('backuplog')->name('backup.sendagain');
+Route::post('backup/{backuplog}/check', [\App\Http\Controllers\Admin\System\BackupLogController::class, 'check'])->whereNumber('backuplog')->name('backup.check');
 Route::controller(\App\Http\Controllers\Admin\System\SecurityDeskController::class)->group(function () {
     Route::get('security-desk', 'desk')->name('security.desk');
     Route::post('security-desk/settings', 'settings')->name('security.settings');

@@ -29,6 +29,11 @@
                     <div class="col-12 col-md-4"><dt>@lang('File')</dt><dd>{{ $b->file ?: '—' }} @if ($b->file && ! $onServer)<span class="badge bg-light text-muted border">@lang('removed from the server')</span>@endif</dd></div>
                     <div class="col-12 col-md-4"><dt>@lang('Size (MB)')</dt><dd>{{ $b->size_mb === null ? '—' : number_format((float) $b->size_mb, 3) }}</dd></div>
                     <div class="col-12 col-md-4"><dt>@lang('Run By')</dt><dd>{{ optional($b->runBy)->name ?? ($b->backup_type === 'scheduled' ? __('Nightly job') : '—') }}</dd></div>
+                    <div class="col-12 col-md-4"><dt>@lang('Copy Elsewhere')</dt><dd>
+                        @if ($b->offsite_ok)<span class="badge bg-success">{{ strtoupper($b->offsite_target) }}</span> {{ optional($b->offsite_at)->format('d M Y h:i A') }}
+                        @elseif ($b->offsite_at)<span class="badge bg-danger">@lang('Not sent')</span> <span class="small text-danger">{{ $b->offsite_error }}</span>
+                        @else @lang('Only on this server') @endif</dd></div>
+                    <div class="col-12 col-md-4"><dt>@lang('Last Checked')</dt><dd>{{ optional($b->checked_at)->format('d M Y h:i A') ?? __('When made') }}</dd></div>
                     <div class="col-12"><dt>@lang('SHA-256 Checksum')</dt><dd class="small text-break"><code>{{ $b->checksum ?: '—' }}</code></dd></div>
                     @if ($b->error)<div class="col-12"><dt>@lang('Problem')</dt><dd class="text-danger">{{ $b->error }}</dd></div>@endif
                 </dl>

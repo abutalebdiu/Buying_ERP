@@ -13,8 +13,8 @@ use Illuminate\Support\Facades\Schema;
  * turned off. Each run is logged in backup_logs, read back to check it is whole, and older files beyond the number
  * to keep are removed. The files stay in storage/app/backups/erp, outside the public folder.
  *
- * A copy on the same server does not protect against losing the server: download the file, or copy the folder
- * somewhere else. offsite_ok stays "No" until such a copy is set up.
+ * A copy on the same server does not protect against losing the server, so after each good backup a second copy
+ * can be sent elsewhere (FTP/FTPS or S3-compatible storage, see OffsiteBackup); offsite_ok says whether it arrived.
  */
 class Backup
 {
@@ -103,7 +103,50 @@ class Backup
             ]);
         }
 
+        if (DB::table('backup_logs')->where('id', $id)->value('stage') === 'ok' && OffsiteBackup::target() !== 'off') {
+            self::sendOffsite($id);
+        }
+
         return DB::table('backup_logs')->where('id', $id)->first();
+    }
+
+    /** Sends one checked backup to the second place and notes the outcome on its row. Returns null when it arrived. */
+    public static function sendOffsite(int $id): ?string
+    {
+        $log = DB::table('backup_logs')->where('id', $id)->first();
+        $path = $log ? self::path($log) : null;
+        if (! $log || $log->stage !== 'ok' || ! $path) {
+            return __('This backup file is not on the server any more.');
+        }
+        if ($log->checksum && hash_file('sha256', $path) !== $log->checksum) {
+            $error = __('This backup file has changed since it was made, so it was not sent.');
+        } else {
+            $error = OffsiteBackup::send($path);
+        }
+        DB::table('backup_logs')->where('id', $id)->update([
+            'offsite_ok' => $error === null ? 1 : 0, 'offsite_at' => now(), 'offsite_target' => OffsiteBackup::target(),
+            'offsite_error' => $error === null ? null : mb_substr($error, 0, 191), 'updated_at' => now(),
+        ]);
+
+        return $error;
+    }
+
+    /** Checks a kept file again: same checksum as when made, and readable to its last line. Null when all is well. */
+    public static function check(object $log): ?string
+    {
+        $path = self::path($log);
+        if (! $path) {
+            return __('This backup file is not on the server any more.');
+        }
+        if ($log->checksum && hash_file('sha256', $path) !== $log->checksum) {
+            return __('This backup file has changed since it was made.');
+        }
+        $error = self::verify($path);
+        if ($error === null) {
+            DB::table('backup_logs')->where('id', $log->id)->update(['checked_at' => now(), 'updated_at' => now()]);
+        }
+
+        return $error;
     }
 
     /** Writes every table (structure and rows) as SQL into a gzip file. */
