@@ -160,7 +160,9 @@
                                     @if ($open && adminCan('admin.ordermerch.editline'))
                                         <a href="{{ route('admin.ordermerch.editline', $line->id) }}" class="btn btn-sm btn-outline-primary" title="@lang('Edit line')"><i class="bi bi-pencil"></i></a>
                                     @endif
-                                    @if ($open && adminCan('admin.ordersizebreakdown.create'))
+                                    @if ($open && adminCan('admin.ordermerch.sizegrid'))
+                                        <a href="{{ route('admin.ordermerch.sizegrid', $line->id) }}" class="btn btn-sm btn-outline-secondary" title="@lang('Colour & size grid')"><i class="bi bi-grid-3x3-gap"></i> @lang('Grid')</a>
+                                    @elseif ($open && adminCan('admin.ordersizebreakdown.create'))
                                         <a href="{{ route('admin.ordersizebreakdown.create', ['order_detail_id' => $line->id, 'order_id' => $order->id, 'return_to' => $here]) }}" class="btn btn-sm btn-outline-secondary" title="@lang('Add size breakdown')"><i class="bi bi-grid-3x3-gap"></i></a>
                                     @endif
                                 </td>
@@ -182,8 +184,11 @@
                         <span class="erp-icon erp-icon-sm"><i class="bi bi-truck"></i></span>
                         <h6 class="erp-title mb-0">@lang('Deliveries')</h6>
                         <small class="text-muted">{{ $qty($figures['delivered']) }} / {{ $qty($figures['qty']) }} @lang('planned')</small>
+                        @if ($open && adminCan('admin.ordermerch.deliveries'))
+                            <a href="{{ route('admin.ordermerch.deliveries', $order->id) }}" class="btn btn-outline-primary btn-sm ms-auto"><i class="bi bi-list-ol"></i> @lang('Add Several')</a>
+                        @endif
                         @if ($open && adminCan('admin.orderdelivery.create'))
-                            <a href="{{ route('admin.orderdelivery.create', ['order_id' => $order->id, 'delivery_no' => ($deliveries->max('delivery_no') ?? 0) + 1, 'ship_mode' => $order->ship_mode, 'destination_port_id' => $order->destination_port_id, 'return_to' => $here]) }}" class="btn btn-primary btn-sm ms-auto"><i class="bi bi-plus-lg"></i> @lang('Add')</a>
+                            <a href="{{ route('admin.orderdelivery.create', ['order_id' => $order->id, 'delivery_no' => ($deliveries->max('delivery_no') ?? 0) + 1, 'ship_mode' => $order->ship_mode, 'destination_port_id' => $order->destination_port_id, 'return_to' => $here]) }}" class="btn btn-primary btn-sm {{ adminCan('admin.ordermerch.deliveries') ? '' : 'ms-auto' }}"><i class="bi bi-plus-lg"></i> @lang('Add')</a>
                         @endif
                     </div>
                     <div class="card-body p-0">

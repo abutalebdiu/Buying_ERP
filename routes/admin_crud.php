@@ -274,3 +274,11 @@ Route::delete('attachment/{attachment}', [\App\Http\Controllers\Admin\System\Att
 
 // My Approvals: what waits for me, and what I made that waits for someone else (filtered by permission inside).
 Route::get('my-approvals', [\App\Http\Controllers\Admin\System\MyApprovalsController::class, 'index'])->name('myapprovals.index');
+
+// Faster order entry from the order page: colour x size grid per line, several deliveries at once.
+Route::controller(\App\Http\Controllers\Admin\Merchandising\OrderGridController::class)->group(function () {
+    Route::get('orderline/{line}/size-grid', 'sizeGrid')->whereNumber('line')->name('ordermerch.sizegrid');
+    Route::put('orderline/{line}/size-grid', 'saveSizeGrid')->whereNumber('line')->name('ordermerch.savesizegrid');
+    Route::get('order/{order}/deliveries/add', 'deliveries')->whereNumber('order')->name('ordermerch.deliveries');
+    Route::post('order/{order}/deliveries/add', 'saveDeliveries')->whereNumber('order')->name('ordermerch.savedeliveries');
+});
