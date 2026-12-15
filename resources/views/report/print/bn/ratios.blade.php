@@ -1,5 +1,5 @@
 {{-- $layout is false for Excel and CSV, which want the tables alone. --}}
-@extends($layout ? 'report.print.layouts.app' : 'report.ratios.plain')
+@extends($layout ? 'report.print.layouts.app' : 'report.print.layouts.plain')
 
 @section('title')
 Financial Ratios

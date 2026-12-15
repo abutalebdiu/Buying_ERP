@@ -109,13 +109,15 @@ class PartyPeriodFigures
             $user    = $users[$id];
             $opening = (float) ($user->opening ?? 0);
 
-            if ($user->type === 'customer') {
+            // A buyer takes orders like a customer. Anyone else a purchase was written to (a factory on an old
+            // purchase) owes and is owed like a supplier; parties with neither simply come out at zero.
+            if (in_array($user->type, ['customer', 'buyer'], true)) {
                 $due = ((float) ($dSale[$id] ?? 0) + $opening)
                     - ((float) ($orderPaid[$id] ?? 0) + (float) ($lessAmount[$id] ?? 0) + (float) ($dRetOrder[$id] ?? 0))
                     + (float) ($refunded[$id] ?? 0)
                     - (float) ($dueReceived[$id] ?? 0)
                     - ((float) ($plus[$id] ?? 0) - (float) ($minus[$id] ?? 0));
-            } elseif ($user->type === 'supplier') {
+            } elseif ($user->type === 'supplier' || isset($dPurchase[$id]) || isset($paid[$id])) {
                 $due = round(
                       $opening
                     + (float) ($dPurchase[$id] ?? 0)
@@ -158,6 +160,16 @@ class PartyPeriodFigures
     private function sums(string $model, string $key, string $expression, array $ids, string $from, string $to, string $column = 'date', array $where = []): array
     {
         $query = $model::query()->whereIn($key, $ids);
+
+        // An order counts as a sale only where the books count it as one (Order::scopeCountedAsSales()).
+        if ($model === Order::class) {
+            $query->countedAsSales();
+        }
+
+        // A payment to a factory for an export order (factory payable / factory PO) is not a payment against an old purchase.
+        if ($model === OrderSupplierPayment::class) {
+            $query->whereNull('factory_payable_id')->whereNull('factory_po_id');
+        }
 
         foreach ($where as [$col, $op, $val]) {
             $query->where($col, $op, $val);

@@ -48,6 +48,8 @@ class InventoryValueController extends Controller
 
         $data = [
             'range_date' => $asAt . 'to' . $asAt,
+            'as_of'      => $asAt,
+            'report_title' => 'Inventory Valuation',
             'report'     => [
                 'as_at'      => $asAt,
                 'rows'       => $rows,

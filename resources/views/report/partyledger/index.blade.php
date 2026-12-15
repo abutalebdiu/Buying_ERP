@@ -4,7 +4,15 @@
 @endphp
 @extends('admin.layouts.app', ['title' => $label . ' Ledger'])
 @section('panel')
-    <div class="card mb-3">
+    @include('report.inc.toolbar', [
+        'title' => $label . ' Ledger',
+        'icon' => $side === 'customer' ? 'bi-person-vcard' : 'bi-truck',
+        'period' => $statement ? \App\Lib\ReportFormat::period(($statement['from'] ?? '') . 'to' . ($statement['to'] ?? '')) : null,
+        'note' => $statement ? ($statement['party']->company_name ?: $statement['party']->name) : null,
+        'noPrint' => true,
+    ])
+
+    <div class="card rpt-filters mb-3">
         <div class="card-body py-3">
             <form method="GET" action="{{ route($route) }}" class="row g-2 align-items-end">
                 <div class="col-12 col-lg-4">

@@ -6,6 +6,7 @@
     <style>@media print { .no-print, .navbar-wrapper, .sidebar, .sidebar-menu, footer { display: none !important; } .body-wrapper { margin: 0 !important; padding: 0 !important; } }</style>
 @endpush
 @section('panel')
+    @include('report.inc.print_frame', ['title' => 'Who Holds Which Asset', 'period' => \App\Lib\ReportFormat::period(null, now()->toDateString())])
     @php
         use App\Support\Hr;
         use Carbon\Carbon;

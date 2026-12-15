@@ -1,22 +1,8 @@
-@extends('report.print.layouts.app')
+@extends($layout ? 'report.print.layouts.app' : 'report.print.layouts.plain')
 
 @section('title')
-Stock Adjustment Reports
+@lang('Stock Adjustment Report')
 @endsection
 @section('content')
-<div class="mt-10">
-    <table class="table table-hover table-striped">
-        <thead>
-            <tr>
-                <th>@lang('Name')</th>
-                <th>@lang('Category')</th>
-                <th>@lang('Brand')</th>
-                <th>@lang('Quantity Adjust')</th>
-            </tr>
-        </thead>
-        @include('report.print.inc.stockadjustment')
-    </table>
-</div>
+    @include('report.stockadjustment.table', $data)
 @endsection
-
-

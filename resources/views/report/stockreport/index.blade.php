@@ -1,128 +1,61 @@
-@extends('admin.layouts.app', ['title' => 'Stock Reports'])
+@extends('admin.layouts.app', ['title' => 'Stock Report'])
 @section('panel')
-
-@include('report.layouts.default',
-    ['title' => 'Stock Reports', 'url' => 'admin.reports.stockreport', [
-            'range_date' => $range_date ? $range_date : null,
-        ]
+    @include('report.inc.toolbar', [
+        'title' => 'Stock Report',
+        'icon' => 'bi-boxes',
+        'period' => \App\Lib\ReportFormat::period(null, $as_of),
+        'filters' => $report_filters,
+        'printTrait' => 'admin.reports.stockreport',
     ])
 
-    <section>
-        <div class="row">
-            <div class="col-md-12">
-                <div class="card">
-                    <div class="card-body">
-                        <form action="{{ route('admin.reports.stockreport') }}" method="GET">
-                            <div class="row">
-                                @if(request('filter'))
-                                    <input type="hidden" name="filter" value="{{ request('filter') }}">
-                                @endif
-
-                                <div class="col-md-3">
-                                    <div class="form-group">
-                                        <label for="brand_id" class="form-label">@lang('Brand'):</label>
-                                        <select name="brand_id" id="brand_id" class="form-control brand_id">
-                                            <option {{ request('brand_id') == 'all' ? 'selected' : '' }} value="all">@lang('All')</option>
-                                            @foreach ($brands as $brand)
-                                            <option {{ request('brand_id') == $brand->id ? 'selected' : '' }} value="{{ $brand->id }}">{{ $brand->name }}</option>
-                                            @endforeach
-                                        </select>
-                                    </div>
-                                </div>
-
-                                <div class="col-md-3">
-                                    <div class="form-group">
-                                        <label for="category_id" class="form-label">@lang('Category'):</label>
-                                        <select name="category_id" id="category_id" class="form-control category_id">
-                                            <option value="all">@lang('All')</option>
-                                            @foreach ($categories as $category)
-                                            <option {{ request('category_id') == $category->id ? 'selected' : '' }} value="{{ $category->id }}">{{ $category->name }}</option>
-                                            @endforeach
-                                        </select>
-                                    </div>
-                                </div>
-
-                                <div class="col-md-3">
-                                    <div class="mt-2 form-group">
-                                        <button type="submit" class="mt-4 btn btn-primary">@lang('Submit')</button>
-                                    </div>
-                                </div>
-                            </div>
-                        </form>
+    <div class="card rpt-filters mb-3">
+        <div class="card-body">
+            <form method="GET" action="{{ route('admin.reports.stockreport') }}" class="row g-2 align-items-end">
+                <div class="col-6 col-md-2">
+                    <label class="form-label" for="stockAsOf">@lang('As on')</label>
+                    <input type="date" name="end_date" id="stockAsOf" class="form-control form-control-sm" value="{{ $as_of }}" required>
+                    <input type="hidden" name="start_date" value="{{ $as_of }}">
+                </div>
+                <div class="col-6 col-md-3">
+                    <label class="form-label" for="brand_id">@lang('Brand')</label>
+                    <select name="brand_id" id="brand_id" class="form-select form-select-sm">
+                        <option value="all">@lang('All')</option>
+                        @foreach ($brands as $brand)
+                            <option value="{{ $brand->id }}" @selected(request('brand_id') == $brand->id)>{{ $brand->name }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div class="col-6 col-md-3">
+                    <label class="form-label" for="category_id">@lang('Category')</label>
+                    <select name="category_id" id="category_id" class="form-select form-select-sm">
+                        <option value="all">@lang('All')</option>
+                        @foreach ($categories as $category)
+                            <option value="{{ $category->id }}" @selected(request('category_id') == $category->id)>{{ $category->name }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div class="col-6 col-md-2">
+                    <div class="form-check mb-1">
+                        <input class="form-check-input" type="checkbox" name="show_zero" value="1" id="showZero" @checked(request()->boolean('show_zero'))>
+                        <label class="form-check-label" for="showZero">@lang('Show zero stock')</label>
                     </div>
                 </div>
-            </div>
-        </div>
-    </section>
-
-    <section>
-        <div class="row">
-            <div class="col-md-12">
-                <div class="card">
-                    <div class="card-body">
-                        <div class="table-responsive">
-                            <table class="table table-striped table-bordered">
-                                <thead>
-                                    <tr>
-                                        <th>@lang('Name')</th>
-                                        <th>@lang('Category')</th>
-                                        <th>@lang('Brand')</th>
-                                        <th>@lang('Current Quantity')</th>
-                                        <th>@lang('Purchase Value')</th>
-                                        <th>@lang('Current Purchase Value')</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    @foreach ($products as $item)
-                                    <tr>
-                                        <td>{{ $item->name }}</td>
-                                        <td>{{ $item->category?->name ?? '-' }}</td>
-                                        <td>{{ $item->brand?->name ?? '-' }}</td>
-                                        <td>{{ $item->getstock($item->id) }}</td>
-                                        <td>{{ number_format($item->purchase_price, 3) }}</td>
-                                        <td>{{ number_format($item->purchase_price * $item->getstock($item->id), 3) }}</td>
-                                    </tr>
-                                    @endforeach
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
+                <div class="col-12 col-md-2 d-flex gap-2">
+                    <button type="submit" class="btn btn-primary btn-sm flex-fill"><i class="bi bi-search"></i> @lang('Show')</button>
+                    <a href="{{ route('admin.reports.stockreport') }}" class="btn btn-outline-secondary btn-sm">@lang('Reset')</a>
                 </div>
-            </div>
+            </form>
         </div>
-    </section>
+    </div>
 
+    @include('report.inc.orders_not_sales', ['stock' => true])
+
+    <div class="card">
+        <div class="card-body">
+            <div class="table-responsive">
+                @include('report.stockreport.table')
+            </div>
+            <small class="text-muted">@lang('Quantity and value on hand at the end of the chosen day, valued first in, first out, the same as the Inventory Valuation report.')</small>
+        </div>
+    </div>
 @endsection
-
-
-@push('script')
-<script>
-
-</script>
-@endpush
-
-
-@push('style')
-<style>
-    .select2-container--default .select2-selection--single {
-        border-radius: .375rem !important;
-        height: 42px !important;
-    }
-
-    .no-focus:focus {
-        outline: none;
-    }
-
-    .no-border {
-        border: none;
-    }
-
-    table tr td p {
-        font-size: 10px !important;
-    }
-
-    p {
-        font-size: 11px !important;
-    }
-</style>
-@endpush

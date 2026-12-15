@@ -113,7 +113,7 @@ class CashRegisterController extends Controller
      * is dropped when the report is filtered to one account.
      */
     private const INFORMATIONAL = [
-        ['label' => 'Sales Value', 'table' => 'orders', 'amount' => 'totalamount', 'date' => 'date', 'account' => false],
+        ['label' => 'Sales Value', 'table' => 'orders', 'amount' => 'totalamount', 'date' => 'date', 'account' => false, 'sales' => true],
     ];
 
     /**
@@ -337,6 +337,11 @@ class CashRegisterController extends Controller
 
         foreach (($source['where'] ?? []) as $column => $value) {
             $query->where($column, $value);
+        }
+
+        // Orders are sales only where the books count them as sales (Order::scopeCountedAsSales()).
+        if (!empty($source['sales']) && ! \App\Support\Finance::ordersPostSales()) {
+            $query->whereRaw('1 = 0');
         }
 
         foreach (($source['notIn'] ?? []) as $column => $values) {

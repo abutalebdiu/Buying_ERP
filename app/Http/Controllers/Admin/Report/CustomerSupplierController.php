@@ -35,6 +35,12 @@ class CustomerSupplierController extends Controller
         $data['range_date'] = $this->processByDateRange($request)[0] . 'to' . $this->processByDateRange($request)[1];
         $data['all_contacts'] = $this->getContacts($request);
         $data['users'] = $this->getUsers($request);
+        $data['report_title'] = 'Customer & Supplier Report';
+        $data['ordersAreSales'] = \App\Support\Finance::ordersPostSales();
+        $data['report_filters'] = array_filter([
+            'Type'    => isset(self::TYPES[$request->type]) ? ($request->type === 'customer' ? 'Customers and buyers' : 'Suppliers') : null,
+            'Contact' => $request->filled('contact') && $request->contact !== 'all' ? $data['users']->firstWhere('id', (int) $request->contact)?->name : null,
+        ]);
 
         if(isset($request->print_type) && $request->print_type != ''){
             return $this->print($request, 'customersupplier', $data);
@@ -43,27 +49,27 @@ class CustomerSupplierController extends Controller
         return view('report.customersupplier.index', $data);
     }
 
+    /** Who can appear here: the parties the old purchase and sale screens deal with. Hotels, labs, forwarders … are not. */
+    public const TYPES = ['customer' => ['customer', 'buyer'], 'supplier' => ['supplier']];
+
     protected function getUsers($request)
     {
+        return $this->contactsOf(null)->orderBy('name')->get(['id', 'name', 'type']);
+    }
 
-        $query = User::query();
-        $users = $query->get();
+    /** Parties of these types, plus anyone a purchase or sale was actually written to (a factory on an old purchase). */
+    private function contactsOf(?string $kind)
+    {
+        $types = self::TYPES[$kind] ?? array_merge(...array_values(self::TYPES));
 
-        return $users;
-
+        return User::query()->where(fn ($q) => $q->whereIn('type', $types)
+            ->when($kind !== 'customer', fn ($w) => $w->orWhereIn('id', Purchse::query()->select('supplier_id')))
+            ->when($kind !== 'supplier', fn ($w) => $w->orWhereIn('id', Order::query()->select('customer_id'))));
     }
 
     public function getContacts($request)
     {
-        $query = User::query();
-
-        if ($request->filled('type')) {
-            if ($request->type === 'customer') {
-                $query->where('type', 'customer');
-            } elseif ($request->type === 'supplier') {
-                $query->where('type', 'supplier');
-            }
-        }
+        $query = $this->contactsOf(isset(self::TYPES[$request->type]) ? $request->type : null)->orderBy('name');
 
         if ($request->filled('contact') && $request->contact !== 'all') {
             $query->where('id', $request->contact);
@@ -81,7 +87,7 @@ class CustomerSupplierController extends Controller
         $data = [];
 
         foreach ($contacts as $contact) {
-            $data[] = ['id' => $contact->id, 'name' => $contact->name] + $figures[$contact->id];
+            $data[] = ['id' => $contact->id, 'name' => $contact->name, 'type' => $contact->type] + $figures[$contact->id];
         };
 
         return $data;
@@ -108,7 +114,7 @@ class CustomerSupplierController extends Controller
         $from = $this->processByDateRange($request)[0];
         $to = $this->processByDateRange($request)[1];
 
-        return $this->wherePeriod(Order::where('customer_id', $id), $from, $to)->sum('totalamount');
+        return $this->wherePeriod(Order::countedAsSales()->where('customer_id', $id), $from, $to)->sum('totalamount');
     }
 
     protected function getSaleReturn($request, $id)

@@ -1,29 +1,8 @@
-@extends('report.print.layouts.app')
+@extends($layout ? 'report.print.layouts.app' : 'report.print.layouts.plain')
 
 @section('title')
-Product Purchase
+@lang('Product Purchase Report')
 @endsection
 @section('content')
-<div class="mt-10">
-    <table class="table table-hover table-striped">
-        <thead>
-            <tr>
-                <th>@lang('Name')</th>
-                <th>@lang('Category')</th>
-                <th>@lang('Brand')</th>
-                <th>@lang('Sku/Code')</th>
-                <th>@lang('Supplier')</th>
-                <th>@lang('Reference')</th>
-                <th>@lang('Date')</th>
-                <th>@lang('Quantity Adjusted')</th>
-                <th>@lang('Quantity Price')</th>
-                <th>@lang('Subtotal')</th>
-            </tr>
-        </thead>
-
-        @include('report.print.inc.productpurchase')
-    </table>
-</div>
+    @include('report.productline.table', $data)
 @endsection
-
-

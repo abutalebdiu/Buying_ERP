@@ -1,9 +1,14 @@
 @extends('admin.layouts.app', ['title' => 'Sales Collection Report'])
 @section('panel')
+    @include('report.inc.toolbar', [
+        'title' => 'Sales Collection Report',
+        'icon' => 'bi-cash-coin',
+        'note' => __('Per invoice: billed, received, withheld or adjusted, and still due.'),
+    ])
+
+    @include('report.inc.orders_not_sales')
+
     <div class="card">
-        <div class="card-header">
-            <h6 class="mb-0">@lang('Sales Collection Report')</h6>
-        </div>
         <div class="card-body">
             <p class="small text-muted mb-2">
                 @lang('Per invoice: billed, received, withheld or adjusted, and still due. Dates are invoice dates; leave them empty for all.')

@@ -1,122 +1,28 @@
-@extends('admin.layouts.app', ['title' => 'Stock Adjustment Reports'])
+@extends('admin.layouts.app', ['title' => 'Stock Adjustment Report'])
 @section('panel')
-
-@include('report.layouts.default',
-    ['title' => 'Stock Adjustment Reports', 'url' => 'admin.reports.stockadjustment', [
-            'range_date' => $range_date ? $range_date : null,
-        ]
+    @include('report.layouts.default', [
+        'title' => 'Stock Adjustment Report',
+        'url' => 'admin.reports.stockadjustment',
+        'icon' => 'bi-sliders',
+        'filters' => $report_filters,
     ])
 
-    <section>
-        <div class="row">
-            <div class="col-md-12">
-                <div class="card">
-                    <div class="card-body">
-                        <form action="{{ route('admin.reports.stockadjustment') }}" method="GET">
-                            <div class="row">
-                                @if(request('filter'))
-                                    <input type="hidden" name="filter" value="{{ request('filter') }}">
-                                @endif
+    <div class="card rpt-filters mb-3">
+        <div class="card-body">
+            <form method="GET" action="{{ route('admin.reports.stockadjustment') }}" class="row g-2 align-items-end">
+                @php [$rf, $rt] = array_map(fn ($d) => substr(trim($d), 0, 10), explode('to', $range_date)); @endphp
+                <input type="hidden" name="start_date" value="{{ $rf }}">
+                <input type="hidden" name="end_date" value="{{ $rt }}">
+                @include('report.inc.product_filters')
+            </form>
+        </div>
+    </div>
 
-                                <div class="col-md-3">
-                                    <div class="form-group">
-                                        <label for="brand_id" class="form-label">@lang('Brand'):</label>
-                                        <select name="brand_id" id="brand_id" class="form-control brand_id">
-                                            <option {{ request('brand_id') == 'all' ? 'selected' : '' }} value="all">@lang('All')</option>
-                                            @foreach ($brands as $brand)
-                                            <option {{ request('brand_id') == $brand->id ? 'selected' : '' }} value="{{ $brand->id }}">{{ $brand->name }}</option>
-                                            @endforeach
-                                        </select>
-                                    </div>
-                                </div>
-
-                                <div class="col-md-3">
-                                    <div class="form-group">
-                                        <label for="category_id" class="form-label">@lang('Category'):</label>
-                                        <select name="category_id" id="category_id" class="form-control category_id">
-                                            <option value="all">@lang('All')</option>
-                                            @foreach ($categories as $category)
-                                            <option {{ request('category_id') == $category->id ? 'selected' : '' }} value="{{ $category->id }}">{{ $category->name }}</option>
-                                            @endforeach
-                                        </select>
-                                    </div>
-                                </div>
-
-                                <div class="col-md-3">
-                                    <div class="mt-2 form-group">
-                                        <button type="submit" class="mt-4 btn btn-primary">@lang('Submit')</button>
-                                    </div>
-                                </div>
-                            </div>
-                        </form>
-                    </div>
-                </div>
+    <div class="card">
+        <div class="card-body">
+            <div class="table-responsive">
+                @include('report.stockadjustment.table')
             </div>
         </div>
-    </section>
-
-    <section>
-        <div class="row">
-            <div class="col-md-12">
-                <div class="card">
-                    <div class="card-body">
-                        <div class="table-responsive">
-                            <table class="table table-striped table-bordered">
-                                <thead>
-                                    <tr>
-                                        <th>@lang('Name')</th>
-                                        <th>@lang('Category')</th>
-                                        <th>@lang('Brand')</th>
-                                        <th>@lang('Quantity Adjust')</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    @foreach ($products as $item)
-                                    <tr>
-                                        <td>{{ $item->name }}</td>
-                                        <td>{{ $item->category?->name ?? '-' }}</td>
-                                        <td>{{ $item->brand?->name ?? '-' }}</td>
-                                        <td>{{ $item->getstock($item->id) }}</td>
-                                    </tr>
-                                    @endforeach
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
+    </div>
 @endsection
-
-
-@push('script')
-
-@endpush
-
-
-@push('style')
-<style>
-
-    .select2-container--default .select2-selection--single {
-        border-radius: .375rem !important;
-        height: 42px !important;
-    }
-
-    .no-focus:focus {
-        outline: none;
-    }
-
-    .no-border {
-        border: none;
-    }
-
-    table tr td p {
-        font-size: 10px !important;
-    }
-
-    p {
-        font-size: 11px !important;
-    }
-</style>
-@endpush

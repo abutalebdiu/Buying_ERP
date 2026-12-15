@@ -36,7 +36,7 @@ class SalesCollectionController extends Controller
 
     public function index(Request $request)
     {
-        $query = Order::query()
+        $query = Order::countedAsSales()
             ->with(array_merge(OrderSummary::WITH, ['customer:id,name,company_name']))
             ->orderBy('date')->orderBy('id');
 

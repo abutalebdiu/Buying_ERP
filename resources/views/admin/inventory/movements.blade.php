@@ -3,13 +3,14 @@
     @once <link rel="stylesheet" href="{{ assetv('assets/admin/css/erp-crud.css') }}"> @endonce
 @endpush
 @section('panel')
+    @include('report.inc.print_frame', ['title' => 'Stock Movements', 'period' => \App\Lib\ReportFormat::period(null, now()->toDateString())])
     @php
         use App\Support\Inventory;
         $routes = ['grn' => 'admin.grn.show', 'stock_transfer' => 'admin.stocktransfer.show', 'stocktake' => 'admin.stocktake.show'];
     @endphp
     <div class="erp-crud erp-style-{{ config('crud.style', 'a') }}">
         <div class="card">
-            @include('admin.inventory.partials.head', ['icon' => 'bi-arrow-down-up', 'title' => 'Stock Movements', 'sub' => 'Every move in or out of a warehouse, newest first. Only posting writes them.'])
+            @include('admin.inventory.partials.head', ['printable' => true, 'icon' => 'bi-arrow-down-up', 'title' => 'Stock Movements', 'sub' => 'Every move in or out of a warehouse, newest first. Only posting writes them.'])
             <div class="card-body border-bottom">
                 <form method="GET" class="row g-2 align-items-end">
                     <div class="col-12 col-md-5">

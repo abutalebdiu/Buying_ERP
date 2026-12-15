@@ -3,6 +3,7 @@
     @once <link rel="stylesheet" href="{{ assetv('assets/admin/css/erp-crud.css') }}"> @endonce
 @endpush
 @section('panel')
+    @include('report.inc.print_frame', ['title' => 'Budget vs Actual', 'period' => isset($year) && $year ? $year->name : null])
     @php
         use App\Support\Export;
         $m = fn ($v) => Export::money($v);
@@ -31,6 +32,7 @@
                 </div>
                 <div class="d-flex flex-wrap gap-2 align-items-center">
                 @include('admin.board.partials.views', ['code' => 'budgetdesk.report'])
+                    <button type="button" class="btn btn-outline-secondary btn-sm" onclick="window.print()"><i class="bi bi-printer"></i> @lang('Print')</button>
                 <form method="GET" class="d-flex flex-wrap gap-2 align-items-center">
                     <select name="year" class="form-select form-select-sm" style="width:auto" aria-label="@lang('Financial Year')" onchange="this.form.upto.value=''; this.form.submit()">
                         @foreach ($years as $y)<option value="{{ $y->id }}" @selected($year && $y->id === $year->id)>{{ $y->name }}</option>@endforeach

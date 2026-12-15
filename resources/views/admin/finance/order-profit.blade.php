@@ -3,6 +3,7 @@
     @once <link rel="stylesheet" href="{{ assetv('assets/admin/css/erp-crud.css') }}"> @endonce
 @endpush
 @section('panel')
+    @include('report.inc.print_frame', ['title' => 'Order Profit', 'period' => \App\Lib\ReportFormat::period(null, now()->toDateString()), 'filters' => array_filter(['Search' => request('q')])])
     @php
         use App\Support\Export;
         use App\Support\Finance;
@@ -18,6 +19,7 @@
                     </div>
                 </div>
                 <div class="d-flex flex-wrap gap-2">
+                    <button type="button" class="btn btn-outline-secondary btn-sm" onclick="window.print()"><i class="bi bi-printer"></i> @lang('Print')</button>
                     <form method="GET" class="d-flex gap-1">
                         <input type="search" name="q" value="{{ $q }}" maxlength="100" class="form-control form-control-sm" placeholder="@lang('Order or buyer')" aria-label="@lang('Search')">
                         <button class="btn btn-outline-secondary btn-sm"><i class="bi bi-search"></i></button>

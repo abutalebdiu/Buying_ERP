@@ -2,78 +2,70 @@
 
 namespace App\Traits;
 
-use Exception;
-use PDF;
 use App\Exports\Report\Report;
 use Maatwebsite\Excel\Facades\Excel;
+use PDF;
 
+/**
+ * PDF, Excel and CSV for the reports under Reports.
+ *
+ * Every format renders the same print view (report.print.<lang>.<name>):
+ * the PDF inside the shared letterhead layout, Excel and CSV as the bare
+ * table with the company, title and period on top. Bangla uses its own view
+ * where one exists and the English one otherwise, with the page's words in
+ * Bangla wherever they have a translation.
+ */
 trait PrintTrait
 {
     public $view_path = 'report.print';
 
     public function print($request, $view = 'print', $data = [])
     {
-        if(isset($request->print_type) && $request->print_type == 'pdf') {
-            return $this->printPdf($view, $this->getLanguage($request), $data);
-        } elseif(isset($request->print_type) && $request->print_type == 'excel') {
-            return $this->printExcel($view, $this->getLanguage($request), $data);
-        } elseif(isset($request->print_type) && $request->print_type == 'csv') {
-            return $this->printCsv($view, $this->getLanguage($request), $data);
+        $type = $request->print_type;
+        if (!in_array($type, ['pdf', 'excel', 'csv'], true)) {
+            return null;
         }
-    }
 
-    private function printPdf($view, $lang = 'en', $data = [])
-    {
+        $lang = $this->getLanguage($request);
+        $path = $this->printView($view, $lang);
+        $previous = app()->getLocale();
+        app()->setLocale($lang);
+
         try {
-            $name = $view . '-' . $lang . '-' . date('Y-m-d') . '.pdf';
+            $name = $view . '-' . $lang . '-' . date('Y-m-d');
 
-            $pdf = PDF::loadView($this->view_path . '.' . $lang . '.' . $view,[
-                'data' => $data,
-                'layout' => true,
-            ]);
+            if ($type === 'pdf') {
+                $pdf = PDF::loadView($path, ['data' => $data, 'layout' => true]);
 
-             return $pdf->stream($name);
+                return $pdf->stream($name . '.pdf');
+            }
 
+            $data['report_title'] = $data['report_title'] ?? ucwords(str_replace(['-', '_'], ' ', $view));
+            $file = new Report($path, $data);
+
+            return $type === 'excel'
+                ? Excel::download($file, $name . '.xlsx', \Maatwebsite\Excel\Excel::XLSX)
+                : Excel::download($file, $name . '.csv', \Maatwebsite\Excel\Excel::CSV);
         } catch (\Throwable $e) {
             // The real message can carry paths and SQL: it goes to the log, never to the person (RPT-05).
             report($e);
-            $notify[] = ['info', "Oops! The PDF could not be produced. Please try again or contact support."];
+            app()->setLocale($previous);
+            $notify[] = ['error', 'The file could not be produced. Please try again or contact support.'];
+
             return back()->withNotify($notify);
         }
     }
 
-
-    private function printExcel($view, $lang = 'en', $data = [])
+    /** The Bangla view where there is one, the English one otherwise. */
+    protected function printView(string $view, string $lang): string
     {
-       try {
-        $name = $view . '-' . $lang . '-' . date('Y-m-d') . '.xlsx';
+        $path = $this->view_path . '.' . $lang . '.' . $view;
 
-        $excel_view = $this->view_path . '.' . $lang . '.' . $view;
-
-        return Excel::download(new Report($excel_view, $data), $name);
-       } catch (Exception $e) {
-
-        $notify[] = ['info', "Oops! Only PDF is supported"];
-           return back()->withNotify($notify);
-       }
-    }
-
-    private function printCsv($view, $lang = 'en', $data = [])
-    {
-        try {
-            $name = $view . '-' . $lang . '-' . date('Y-m-d') . '.csv';
-
-            $csv_view = $this->view_path . '.' . $lang . '.' . $view;
-
-            return Excel::download(new Report($csv_view, $data), $name);
-        } catch (Exception $e) {
-            $notify[] = ['info', "Oops! Only PDF is supported"];
-            return back()->withNotify($notify);
-        }
+        return view()->exists($path) ? $path : $this->view_path . '.en.' . $view;
     }
 
     protected function getLanguage($request)
     {
-        return isset($request->lang) ? $request->lang : 'en';
+        return $request->lang === 'bn' ? 'bn' : 'en';
     }
 }

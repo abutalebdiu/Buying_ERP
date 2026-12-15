@@ -30,7 +30,8 @@ class AgeingReportController extends Controller
         $report = Ageing::build($side, $request->search);
 
         if ($request->print_type) {
-            $data = ['report' => $report, 'title' => $title, 'range_date' => $report['as_at'] . 'to' . $report['as_at']];
+            $data = ['report' => $report, 'title' => $title, 'as_of' => $report['as_at'], 'report_title' => $title,
+                'report_filters' => array_filter(['Search' => $request->search])];
 
             return $this->print($request, 'ageing', $data);
         }

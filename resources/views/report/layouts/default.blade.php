@@ -25,58 +25,59 @@
     $reportTo = $reportTo !== '' ? $reportTo : date('Y-m-t');
 @endphp
 
-<section>
-    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 py-3">
-        <h5 class="mb-0">{{ @$title }}</h5>
-        <a href="javascript:void(0)" class="btn btn-outline-primary btn-sm" data-bs-toggle="modal"
-            data-bs-target="#printModal">
-            <i class="fa fa-print"></i> @lang('Report Print')
-        </a>
+@include('report.inc.toolbar', [
+    'title' => $title ?? '',
+    'icon' => $icon ?? 'bi-file-earmark-bar-graph',
+    'period' => \App\Lib\ReportFormat::period($reportFrom . 'to' . $reportTo, $asOf ?? null),
+    'filters' => $filters ?? [],
+    'note' => $note ?? null,
+    'printTrait' => ($downloads ?? true) ? $url : null,
+])
+
+<div class="card rpt-filters mb-3">
+    <div class="card-body">
+        <form method="GET" action="{{ route($url) }}" class="row g-2 align-items-end" id="reportFilterForm">
+            {{-- Any other filter on the report (customer, type, …) stays chosen when the dates change. --}}
+            @foreach (request()->except(['start_date', 'end_date', 'filter', 'range', 'print_type', 'lang', 'page', '_token']) as $name => $value)
+                @if (is_scalar($value) && !in_array($name, $ownFilters ?? [], true))
+                    <input type="hidden" name="{{ $name }}" value="{{ $value }}">
+                @endif
+            @endforeach
+            <div class="col-6 col-md-3">
+                <label class="form-label" for="reportStartDate">@lang('From')</label>
+                <input type="date" name="start_date" id="reportStartDate" class="form-control form-control-sm"
+                    value="{{ $reportFrom }}" required>
+            </div>
+            <div class="col-6 col-md-3">
+                <label class="form-label" for="reportEndDate">@lang('To')</label>
+                <input type="date" name="end_date" id="reportEndDate" class="form-control form-control-sm"
+                    value="{{ $reportTo }}" required>
+            </div>
+            <div class="col-12 col-md-3">
+                <label class="form-label" for="reportPreset">@lang('Quick Select')</label>
+                <select class="form-select form-select-sm" id="reportPreset">
+                    <option value="">@lang('Choose a period')</option>
+                    <option value="today">@lang('Today')</option>
+                    <option value="yesterday">@lang('Yesterday')</option>
+                    <option value="this_week">@lang('This Week')</option>
+                    <option value="this_month">@lang('This Month')</option>
+                    <option value="last_month">@lang('Last Month')</option>
+                    <option value="this_year">@lang('This Year')</option>
+                </select>
+            </div>
+            <div class="col-12 col-md-3 d-flex gap-2">
+                <button type="submit" class="btn btn-primary btn-sm flex-fill">
+                    <i class="bi bi-search"></i> @lang('Show')
+                </button>
+                <a href="{{ route($url) }}" class="btn btn-outline-secondary btn-sm" title="@lang('Back to this month')">
+                    @lang('Reset')
+                </a>
+            </div>
+        </form>
     </div>
+</div>
 
-    <div class="card mb-3">
-        <div class="card-body py-3">
-            <form method="GET" action="{{ route($url) }}" class="row g-2 align-items-end" id="reportFilterForm">
-                <div class="col-6 col-md-3">
-                    <label class="form-label mb-1 small" for="reportStartDate">@lang('Start Date')</label>
-                    <input type="date" name="start_date" id="reportStartDate" class="form-control form-control-sm"
-                        value="{{ $reportFrom }}" required>
-                </div>
 
-                <div class="col-6 col-md-3">
-                    <label class="form-label mb-1 small" for="reportEndDate">@lang('End Date')</label>
-                    <input type="date" name="end_date" id="reportEndDate" class="form-control form-control-sm"
-                        value="{{ $reportTo }}" required>
-                </div>
-
-                <div class="col-12 col-md-3">
-                    <label class="form-label mb-1 small" for="reportPreset">@lang('Quick Select')</label>
-                    <select class="form-select form-select-sm" id="reportPreset">
-                        <option value="">@lang('Choose a period')</option>
-                        <option value="today">@lang('Today')</option>
-                        <option value="yesterday">@lang('Yesterday')</option>
-                        <option value="this_week">@lang('This Week')</option>
-                        <option value="this_month">@lang('This Month')</option>
-                        <option value="last_month">@lang('Last Month')</option>
-                        <option value="this_year">@lang('This Year')</option>
-                    </select>
-                </div>
-
-                <div class="col-12 col-md-3 d-flex gap-2">
-                    <button type="submit" class="btn btn-primary btn-sm flex-fill">
-                        <i class="fa fa-search"></i> @lang('Search')
-                    </button>
-                    <a href="{{ route($url) }}" class="btn btn-outline-secondary btn-sm"
-                        title="@lang('Back to this month')">
-                        @lang('Reset')
-                    </a>
-                </div>
-            </form>
-        </div>
-    </div>
-</section>
-
-@include('report.layouts.print', ['url' => $url])
 
 @push('script')
     <script>

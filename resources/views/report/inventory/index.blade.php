@@ -1,6 +1,6 @@
 @extends('admin.layouts.app', ['title' => 'Inventory Valuation'])
 @section('panel')
-    @include('report.layouts.default', ['title' => 'Inventory Valuation', 'url' => 'admin.reports.inventoryvalue'])
+    @include('report.layouts.default', ['title' => 'Inventory Valuation', 'url' => 'admin.reports.inventoryvalue', 'icon' => 'bi-box-seam', 'ownFilters' => ['as_at'], 'asOf' => $report['as_at']])
 
     @php $money = fn ($v) => number_format((float) $v, 2); @endphp
 

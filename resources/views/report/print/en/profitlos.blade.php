@@ -1,5 +1,5 @@
 {{-- $layout is false for Excel and CSV, which want the tables alone. --}}
-@extends($layout ? 'report.print.layouts.app' : 'report.profitloss.plain')
+@extends($layout ? 'report.print.layouts.app' : 'report.print.layouts.plain')
 
 @section('title')
 Profit &amp; Loss Report

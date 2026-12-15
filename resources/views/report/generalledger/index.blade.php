@@ -1,16 +1,17 @@
 @extends('admin.layouts.app', ['title' => 'General Ledger'])
 @section('panel')
-    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 py-3">
-        <h5 class="mb-0">@lang('General Ledger')</h5>
-        @if ($report)
-            <a href="javascript:void(0)" class="btn btn-outline-primary btn-sm" data-bs-toggle="modal"
-                data-bs-target="#printModal"><i class="fa fa-print"></i> @lang('Report Print')</a>
-        @endif
-    </div>
+    @include('report.inc.toolbar', [
+        'title' => 'General Ledger',
+        'icon' => 'bi-journal-text',
+        'period' => \App\Lib\ReportFormat::period($range_date),
+        'note' => $report ? $report['account']->code . ' ' . $report['account']->name : null,
+        'filters' => $report ? ['Account' => $report['account']->code . ' ' . $report['account']->name] : [],
+        'printTrait' => $report ? 'admin.reports.generalledger' : null,
+    ])
 
     @php [$start, $end] = explode('to', $range_date); @endphp
 
-    <div class="card mb-3">
+    <div class="card rpt-filters mb-3">
         <div class="card-body py-3">
             <form method="GET" action="{{ route('admin.reports.generalledger') }}" class="row g-2 align-items-end">
                 <div class="col-12 col-md-5">
@@ -52,8 +53,6 @@
                 </div>
             </div>
         </div>
-
-        @include('report.layouts.print', ['url' => 'admin.reports.generalledger'])
     @else
         <p class="text-muted">@lang('Choose an account to see its entries. You can also click an account on the Trial Balance, Balance Sheet, Income Statement or Cash Flow.')</p>
     @endif

@@ -1,5 +1,5 @@
 {{-- $layout is false for Excel and CSV, which want the table alone. --}}
-@extends($layout ? 'report.print.layouts.app' : 'report.ageing.plain')
+@extends($layout ? 'report.print.layouts.app' : 'report.print.layouts.plain')
 
 @section('title')
 {{ __($data['title']) }}

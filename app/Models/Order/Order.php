@@ -89,6 +89,19 @@ class Order extends Model
         return $query->where('status', 'Active');
     }
 
+    /**
+     * Orders that count as sales in the sales-side reports.
+     *
+     * Same rule as the books (App\Lib\DocumentJournal::orderInvoice(), App\Lib\ProfitLoss):
+     * with Finance setting finance.order_sales on "export" (the default) an order
+     * is the buyer's order, earned through commercial invoices and commission, so
+     * no order is a sale; on "order" every order is, as before.
+     */
+    public function scopeCountedAsSales($query)
+    {
+        return $query->when(! \App\Support\Finance::ordersPostSales(), fn ($q) => $q->whereRaw('1 = 0'));
+    }
+
     public function customer()
     {
         return $this->belongsTo(User::class, 'customer_id');

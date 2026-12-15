@@ -25,6 +25,8 @@ class GeneralLedgerController extends Controller
         $data = [
             'range_date' => $from . 'to' . $to,
             'report'     => $account ? GeneralLedger::build($account, $from, $to) : null,
+            'report_title'   => 'General Ledger',
+            'report_filters' => $account ? ['Account' => $account->code . ' ' . $account->name] : [],
         ];
 
         if ($account && $request->print_type) {

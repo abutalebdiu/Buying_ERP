@@ -1,15 +1,7 @@
-<div class="print-header">
-    <div class="logo">
-        <img src="{{ storage_path('logo/logo.png') }}" alt="">
-    </div>
-    <h4>{{ $general->site_name }}</h4>
-
-    @php
-        $range = explode('to', $data['range_date']);
-        $from = $range[0];
-        $to = $range[1];
-    @endphp
-
-    <h3>@yield('title')</h3>
-    <p>{{ $from }} to {{ $to }}</p>
-</div>
+{{-- Kept for any view that still includes it: the shared letterhead. --}}
+@include('report.inc.letterhead', [
+    'reportTitle' => trim($__env->yieldContent('title')),
+    'period' => \App\Lib\ReportFormat::period($data['range_date'] ?? null, $data['as_of'] ?? null),
+    'filters' => $data['report_filters'] ?? [],
+    'embedLogo' => true,
+])

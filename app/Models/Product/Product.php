@@ -135,6 +135,11 @@ class Product extends Model
     
     public static function saleproduct($id)
     {
+        // Buyer orders leave this stock only when orders are booked as sales (same rule as InventoryValue).
+        if (! \App\Support\Finance::ordersPostSales()) {
+            return 0;
+        }
+
         return OrderDetail::where('product_id', $id)->sum('qty');
     }
 
@@ -195,7 +200,7 @@ class Product extends Model
 
         $opening    = Product::whereIn('id', $ids)->groupBy('id')->pluck(\DB::raw('SUM(qty)'), 'id')->all();
         $purchase   = $sum(PurchaseDetail::query());
-        $sale       = $sum(OrderDetail::query());
+        $sale       = \App\Support\Finance::ordersPostSales() ? $sum(OrderDetail::query()) : [];
         $damage     = $sum(ProductDamage::query());
         $saleBack   = $sum(\App\Models\Order\OrderReturnDetail::query());
         $bought     = $sum(\App\Models\Order\PurchaseReturnDetail::query());

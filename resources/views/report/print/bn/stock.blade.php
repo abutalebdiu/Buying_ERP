@@ -1,22 +1,8 @@
-@extends('report.print.layouts.app')
+@extends($layout ? 'report.print.layouts.app' : 'report.print.layouts.plain')
 
 @section('title')
-Stock Reports
+@lang('Stock Report')
 @endsection
 @section('content')
-<div class="mt-10">
-    <table class="table table-hover table-striped">
-        <tr>
-            <th>@lang('নাম')</th>
-            <th>@lang('বিভাগ')</th>
-            <th>@lang('ব্র্যান্ড')</th>
-            <th>@lang('বর্তমান পরিমাণ')</th>
-            <th>@lang('ক্রয় মূল্য')</th>
-            <th>@lang('বর্তমান ক্রয় মূল্য')</th>
-        </tr>
-        @include('report.print.inc.stock')
-    </table>
-</div>
+    @include('report.stockreport.table', ['rows' => $data['rows'], 'total_value' => $data['total_value']])
 @endsection
-
-

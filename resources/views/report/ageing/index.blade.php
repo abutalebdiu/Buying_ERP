@@ -2,14 +2,15 @@
 @section('panel')
     @php $receivable = $report['side'] === \App\Lib\Ageing::RECEIVABLE; @endphp
 
-    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 py-3">
-        <h5 class="mb-0">{{ __($title) }}
-            <small class="text-muted">@lang('as at') {{ date('d M Y', strtotime($report['as_at'])) }}</small></h5>
-        <a href="javascript:void(0)" class="btn btn-outline-primary btn-sm" data-bs-toggle="modal"
-            data-bs-target="#printModal"><i class="fa fa-print"></i> @lang('Report Print')</a>
-    </div>
+    @include('report.inc.toolbar', [
+        'title' => $title,
+        'icon' => $receivable ? 'bi-hourglass-split' : 'bi-hourglass-bottom',
+        'period' => \App\Lib\ReportFormat::period(null, $report['as_at']),
+        'filters' => array_filter(['Search' => request('search')]),
+        'printTrait' => $route,
+    ])
 
-    <div class="card mb-3">
+    <div class="card rpt-filters mb-3">
         <div class="card-body py-3">
             <form method="GET" action="{{ route($route) }}" class="row g-2">
                 <div class="col-12 col-md-4">
@@ -76,8 +77,6 @@
             </small>
         </div>
     </div>
-
-    @include('report.layouts.print', ['url' => $route])
 @endsection
 
 @push('style')

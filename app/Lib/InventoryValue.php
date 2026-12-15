@@ -46,6 +46,16 @@ class InventoryValue
     /** The day the books opened, read once while rows are held: every product with an opening quantity needs it. */
     private static ?string $openingDate = null;
 
+    /**
+     * Buyer order lines take goods off the shelf only when orders are booked as sales (finance.order_sales = order).
+     * Under the export flow a buyer order is made at a factory and shipped from there, so it never leaves this stock,
+     * the same rule Order::countedAsSales() gives the sales reports.
+     */
+    private static function salesCount(): bool
+    {
+        return \App\Support\Finance::ordersPostSales();
+    }
+
     public static function forget(): void
     {
         self::$cache       = [];
@@ -390,7 +400,9 @@ class InventoryValue
         $purchases       = PurchaseDetail::whereIn('product_id', $todo)->with('purchase:id,date')->get()->groupBy('product_id');
         $returns         = OrderReturnDetail::whereIn('product_id', $todo)->get()->groupBy('product_id');
         $stockIn         = ProductStock::whereIn('product_id', $todo)->whereIn('type', ['settlement', 'Opening'])->where('status', 'Plus')->get()->groupBy('product_id');
-        $sales           = OrderDetail::whereIn('product_id', $todo)->with('order:id,date')->get()->groupBy('product_id');
+        $sales           = self::salesCount()
+            ? OrderDetail::whereIn('product_id', $todo)->with('order:id,date')->get()->groupBy('product_id')
+            : collect();
         $purchaseReturns = PurchaseReturnDetail::whereIn('product_id', $todo)->get()->groupBy('product_id');
         $damages         = ProductDamage::whereIn('product_id', $todo)->where('status', 'Active')->get()->groupBy('product_id');
         $stockOut        = ProductStock::whereIn('product_id', $todo)->where('type', 'settlement')->where('status', 'Minus')->get()->groupBy('product_id');
@@ -418,7 +430,7 @@ class InventoryValue
             'purchases'       => PurchaseDetail::where('product_id', $productId)->with('purchase:id,date')->get(),
             'returns'         => OrderReturnDetail::where('product_id', $productId)->get(),
             'stockIn'         => ProductStock::where('product_id', $productId)->whereIn('type', ['settlement', 'Opening'])->where('status', 'Plus')->get(),
-            'sales'           => OrderDetail::where('product_id', $productId)->with('order:id,date')->get(),
+            'sales'           => self::salesCount() ? OrderDetail::where('product_id', $productId)->with('order:id,date')->get() : collect(),
             'purchaseReturns' => PurchaseReturnDetail::where('product_id', $productId)->get(),
             'damages'         => ProductDamage::where('product_id', $productId)->where('status', 'Active')->get(),
             'stockOut'        => ProductStock::where('product_id', $productId)->where('type', 'settlement')->where('status', 'Minus')->get(),

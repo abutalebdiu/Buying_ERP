@@ -3,6 +3,7 @@
     @once <link rel="stylesheet" href="{{ assetv('assets/admin/css/erp-crud.css') }}"> @endonce
 @endpush
 @section('panel')
+    @include('report.inc.print_frame', ['title' => 'Stock on Hand', 'period' => \App\Lib\ReportFormat::period(null, now()->toDateString())])
     @php
         use App\Support\Inventory;
         $byProduct = $rows->groupBy(fn ($r) => $r->product_id . '|' . $r->warehouse_id)->map(fn ($g) => (float) $g->sum('qty'));
@@ -18,7 +19,7 @@
     <div class="erp-crud erp-style-{{ config('crud.style', 'a') }}">
         @include('admin.inventory.partials.cards')
         <div class="card mt-3">
-            @include('admin.inventory.partials.head', ['icon' => 'bi-boxes', 'title' => 'Stock on Hand', 'sub' => 'What each warehouse holds now, by lot and bin, from posted GRNs, transfers and counts.'])
+            @include('admin.inventory.partials.head', ['printable' => true, 'icon' => 'bi-boxes', 'title' => 'Stock on Hand', 'sub' => 'What each warehouse holds now, by lot and bin, from posted GRNs, transfers and counts.'])
             <div class="card-body border-bottom">
                 <form method="GET" class="row g-2 align-items-end">
                     <div class="col-12 col-md-5">
