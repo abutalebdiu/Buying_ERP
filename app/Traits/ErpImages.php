@@ -45,7 +45,7 @@ trait ErpImages
         $name = Str::random(24) . '.' . $file->guessExtension();
 
         (new \Intervention\Image\ImageManager(new \Intervention\Image\Drivers\Gd\Driver()))
-            ->read($file->getRealPath())
+            ->decodePath($file->getRealPath())
             ->scaleDown(1200, 1200)
             ->save($path . DIRECTORY_SEPARATOR . $name);
 

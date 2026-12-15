@@ -129,7 +129,7 @@ class FileManager
     {
 
         $manager = new ImageManager(new Driver());
-        $image = $manager->read($this->file);
+        $image = $manager->decodeSplFileInfo($this->file);
 
         //resize the
         if ($this->size) {
@@ -146,7 +146,7 @@ class FileManager
                 $this->removeFile($this->path . '/thumb_' . $this->old);
             }
             $thumb = explode('x', $this->thumb);
-            $manager->read($this->file)->resize($thumb[0], $thumb[1])->save($this->path . '/thumb_' . $this->filename);
+            $manager->decodeSplFileInfo($this->file)->resize($thumb[0], $thumb[1])->save($this->path . '/thumb_' . $this->filename);
         }
     }
 

@@ -38,7 +38,7 @@ class CustomerSupplierController extends Controller
         $data['report_title'] = 'Customer & Supplier Report';
         $data['ordersAreSales'] = \App\Support\Finance::ordersPostSales();
         $data['report_filters'] = array_filter([
-            'Type'    => isset(self::TYPES[$request->type]) ? ($request->type === 'customer' ? 'Customers and buyers' : 'Suppliers') : null,
+            'Type'    => isset(self::TYPES[(string) $request->type]) ? ($request->type === 'customer' ? 'Customers and buyers' : 'Suppliers') : null,
             'Contact' => $request->filled('contact') && $request->contact !== 'all' ? $data['users']->firstWhere('id', (int) $request->contact)?->name : null,
         ]);
 
@@ -60,7 +60,7 @@ class CustomerSupplierController extends Controller
     /** Parties of these types, plus anyone a purchase or sale was actually written to (a factory on an old purchase). */
     private function contactsOf(?string $kind)
     {
-        $types = self::TYPES[$kind] ?? array_merge(...array_values(self::TYPES));
+        $types = self::TYPES[(string) $kind] ?? array_merge(...array_values(self::TYPES));
 
         return User::query()->where(fn ($q) => $q->whereIn('type', $types)
             ->when($kind !== 'customer', fn ($w) => $w->orWhereIn('id', Purchse::query()->select('supplier_id')))
@@ -69,7 +69,7 @@ class CustomerSupplierController extends Controller
 
     public function getContacts($request)
     {
-        $query = $this->contactsOf(isset(self::TYPES[$request->type]) ? $request->type : null)->orderBy('name');
+        $query = $this->contactsOf(isset(self::TYPES[(string) $request->type]) ? $request->type : null)->orderBy('name');
 
         if ($request->filled('contact') && $request->contact !== 'all') {
             $query->where('id', $request->contact);

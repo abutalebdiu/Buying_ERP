@@ -5,6 +5,7 @@ namespace App\Console\Commands;
 use App\Models\Setting\Frontend;
 use Illuminate\Console\Command;
 use Intervention\Image\Drivers\Gd\Driver;
+use Intervention\Image\Format;
 use Intervention\Image\ImageManager;
 
 /**
@@ -41,8 +42,8 @@ class OptimizeWebsiteImages extends Command
                 }
 
                 $name = pathinfo($value, PATHINFO_FILENAME) . '.webp';
-                $image = $manager->read($source)->scaleDown(width: 1600);
-                $encoded = (string) $image->toWebp(82);
+                $image = $manager->decodePath($source)->scaleDown(width: 1600);
+                $encoded = (string) $image->encodeUsingFormat(Format::WEBP, quality: 82);
 
                 if (strlen($encoded) >= filesize($source)) {
                     continue;

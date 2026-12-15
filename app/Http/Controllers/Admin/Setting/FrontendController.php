@@ -285,7 +285,7 @@ class FrontendController extends Controller
         $ext = in_array($ext, ['jpg', 'jpeg', 'png', 'webp'], true) ? $ext : 'jpg';
         $filename = uniqid('g_', true) . '.' . $ext;
 
-        $image = (new \Intervention\Image\ImageManager(new \Intervention\Image\Drivers\Gd\Driver()))->read($upload);
+        $image = (new \Intervention\Image\ImageManager(new \Intervention\Image\Drivers\Gd\Driver()))->decodeSplFileInfo($upload);
         $image->scaleDown(width: 1800);
         $image->save($directory . '/' . $filename);
 

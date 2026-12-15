@@ -41,7 +41,7 @@ class PermissionController extends Controller
 
         return collect(collect(Route::getRoutes())
             ->filter(function ($route) use ($excludedControllers) {
-                return str_starts_with($route->getName(), 'admin.') && !in_array(last(array_reverse(explode('@', class_basename($route->getAction('controller'))))), $excludedControllers) && !in_array(class_basename($route->getAction('controller')), $excludedControllers);
+                return str_starts_with((string) $route->getName(), 'admin.') && !in_array(last(array_reverse(explode('@', class_basename($route->getAction('controller'))))), $excludedControllers) && !in_array(class_basename($route->getAction('controller')), $excludedControllers);
             })
             ->map(function ($route) {
                 $controller = explode('@', class_basename($route->getActionName()));

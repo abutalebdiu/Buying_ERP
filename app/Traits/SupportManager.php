@@ -18,6 +18,8 @@ trait SupportManager
     protected $userType;
     protected $user = null;
     protected $column;
+    protected $layout = null;
+    protected $redirectLink = null;
 
     public function supportTicket()
     {

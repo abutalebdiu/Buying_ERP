@@ -26,7 +26,7 @@ class EmployeeRequestController extends Controller
     public function index(Request $request)
     {
         $counts = EmployeeRequests::counts();
-        $type   = array_key_exists($request->type, $counts) ? $request->type : null;
+        $type   = array_key_exists((string) $request->type, $counts) ? $request->type : null;
         $rows   = collect();
 
         foreach (EmployeeRequests::TYPES as $key => $config) {

@@ -94,7 +94,7 @@ class GeneralSettingController extends Controller
                     mkdir($path, 0755, true);
                 }
                 $manager = new ImageManager(new Driver());
-                $manager->read($request->logo_dark)->save($path . '/logo_dark.png');
+                $manager->decodeSplFileInfo($request->logo_dark)->save($path . '/logo_dark.png');
             } catch (\Exception $exp) {
                 $notify[] = ['error', 'Couldn\'t upload the logo'];
                 return back()->withNotify($notify);
@@ -108,7 +108,7 @@ class GeneralSettingController extends Controller
                     mkdir($path, 0755, true);
                 }
                 $manager = new ImageManager(new Driver());
-                $manager->read($request->logo)->save($path . '/logo.png');
+                $manager->decodeSplFileInfo($request->logo)->save($path . '/logo.png');
             } catch (\Exception $exp) {
                 $notify[] = ['error', 'Couldn\'t upload the logo'];
                 return back()->withNotify($notify);
@@ -123,7 +123,7 @@ class GeneralSettingController extends Controller
                 }
                 $size = explode('x', getFileSize('favicon'));
                 $manager = new ImageManager(new Driver());
-                $manager->read($request->favicon)->resize($size[0], $size[1])->save($path . '/favicon.png');
+                $manager->decodeSplFileInfo($request->favicon)->resize($size[0], $size[1])->save($path . '/favicon.png');
             } catch (\Exception $exp) {
                 $notify[] = ['error', 'Couldn\'t upload the favicon'];
                 return back()->withNotify($notify);

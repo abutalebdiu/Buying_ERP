@@ -36,7 +36,7 @@ class SavedReportController extends Controller
         $query = SavedReport::query()
             ->with(['entryuser:id,name', 'admin:id,name'])
             ->when($me !== 1, fn ($q) => $q->where(fn ($w) => $w->where('admin_id', $me)->orWhere('is_shared', 1)))
-            ->when(isset(\App\Support\Board::VIEWS[$request->input('page_code')]), fn ($q) => $q->where('report_code', $request->input('page_code')))
+            ->when(isset(\App\Support\Board::VIEWS[(string) $request->input('page_code')]), fn ($q) => $q->where('report_code', $request->input('page_code')))
             ->latest();
 
         $this->applySearch($request, $query, ['name']);

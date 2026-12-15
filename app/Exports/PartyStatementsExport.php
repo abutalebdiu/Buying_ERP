@@ -3,10 +3,11 @@
 namespace App\Exports;
 
 use Illuminate\Support\Collection;
+use Maatwebsite\Excel\Concerns\Export;
 use Maatwebsite\Excel\Concerns\WithMultipleSheets;
 
 /** Every party's ledger in one workbook, a sheet each. */
-class PartyStatementsExport implements WithMultipleSheets
+class PartyStatementsExport implements Export, WithMultipleSheets
 {
     public function __construct(protected Collection $statements, protected string $side, protected bool $withBalance = true)
     {

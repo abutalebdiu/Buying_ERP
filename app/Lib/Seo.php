@@ -5,6 +5,7 @@ namespace App\Lib;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use Intervention\Image\Drivers\Gd\Driver;
+use Intervention\Image\Format;
 use Intervention\Image\ImageManager;
 
 /**
@@ -221,11 +222,11 @@ class Seo
                 if (!is_dir(dirname($target))) {
                     mkdir(dirname($target), 0755, true);
                 }
-                $image = (new ImageManager(new Driver()))->read($real);
+                $image = (new ImageManager(new Driver()))->decodePath($real);
                 $ratio = $width / max(1, $height);
                 // A wide photo can be trimmed; a square product shot is padded so nothing is cut off.
                 $ratio > 1.4 && $ratio < 2.4 ? $image->cover(1200, 630) : $image->contain(1200, 630, 'ffffff');
-                $image->toJpeg(85)->save($target);
+                $image->encodeUsingFormat(Format::JPEG, quality: 85)->save($target);
             } catch (\Throwable $e) {
                 Log::warning('Share image not made for ' . $real . ': ' . $e->getMessage());
 

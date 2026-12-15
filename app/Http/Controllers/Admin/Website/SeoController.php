@@ -9,6 +9,7 @@ use App\Lib\Tracking;
 use App\Models\Setting\GeneralSetting;
 use Illuminate\Http\Request;
 use Intervention\Image\Drivers\Gd\Driver;
+use Intervention\Image\Format;
 use Intervention\Image\ImageManager;
 
 class SeoController extends Controller
@@ -76,8 +77,8 @@ class SeoController extends Controller
             if (!is_dir($folder)) {
                 mkdir($folder, 0755, true);
             }
-            (new ImageManager(new Driver()))->read($request->file('image')->getPathname())
-                ->cover(1200, 630)->toJpeg(85)->save($folder . '/' . $name);
+            (new ImageManager(new Driver()))->decodePath($request->file('image')->getPathname())
+                ->cover(1200, 630)->encodeUsingFormat(Format::JPEG, quality: 85)->save($folder . '/' . $name);
             $settings['image'] = $name;
         } elseif ($request->boolean('remove_image')) {
             $settings['image'] = null;

@@ -10,7 +10,7 @@ use Maatwebsite\Excel\Facades\Excel;
 use App\Lib\ProvidentFund;
 use App\Models\Account\Account;
 use App\Models\Account\TransactionHistory;
-use App\Models\GeneralSetting;
+use App\Models\Setting\GeneralSetting;
 use App\Models\HR\Department;
 use App\Models\HR\Employee;
 use App\Models\HR\ProvidentFundTransaction;

@@ -66,7 +66,7 @@ class Product extends Model
         $name = \Illuminate\Support\Str::random(24) . '.' . $file->guessExtension();
 
         (new \Intervention\Image\ImageManager(new \Intervention\Image\Drivers\Gd\Driver()))
-            ->read($file->getRealPath())
+            ->decodePath($file->getRealPath())
             ->scaleDown(self::IMAGE_MAX, self::IMAGE_MAX)
             ->save($folder . DIRECTORY_SEPARATOR . $name);
 

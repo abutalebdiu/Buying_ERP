@@ -6,7 +6,7 @@
 
 | জিনিস | কেমন হতে হবে |
 |---|---|
-| PHP | ৮.২ বা নতুন (৮.৩ ঠিক আছে) |
+| PHP | ৮.৫ বা নতুন (প্রজেক্ট `composer.json`-এ `^8.5` চায়; ৮.২–৮.৪-এ চলবে না) |
 | ডাটাবেস | MySQL ৮ বা MariaDB ১০.৪+ |
 | SSL | ডোমেইনে https চালু (cPanel > SSL/TLS Status > AutoSSL)। মোবাইল অ্যাপ, ক্যামেরা আর পোর্টালের জন্য https লাগবেই। |
 | Terminal | cPanel > Terminal বা SSH। না থাকলে হোস্টকে বলে চালু করিয়ে নিন। |
@@ -68,7 +68,7 @@ CACHE_DRIVER=file
 
 ## ৫. PHP সেটিং
 
-cPanel > **Select PHP Version** (বা MultiPHP Manager): PHP ৮.২/৮.৩ বেছে নিন। Extensions-এ এগুলোতে টিক দিন:
+cPanel > **Select PHP Version** (বা MultiPHP Manager): PHP ৮.৫ বেছে নিন। Extensions-এ এগুলোতে টিক দিন:
 
 `ctype, curl, dom, fileinfo, gd, iconv, json, mbstring, openssl, pdo_mysql, tokenizer, xml, xmlwriter, zip, zlib`
 

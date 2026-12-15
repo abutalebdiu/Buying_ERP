@@ -38,8 +38,8 @@ class DataImportController extends Controller
     public function index(Request $request)
     {
         $query = DataImport::query()->with(['entryuser:id,name', 'importedBy:id,name'])
-            ->when(isset(Import::TYPES[$request->input('type')]), fn ($q) => $q->where('type', $request->input('type')))
-            ->when(isset(Import::STAGES[$request->input('stage')]), fn ($q) => $q->where('stage', $request->input('stage')))
+            ->when(isset(Import::TYPES[(string) $request->input('type')]), fn ($q) => $q->where('type', $request->input('type')))
+            ->when(isset(Import::STAGES[(string) $request->input('stage')]), fn ($q) => $q->where('stage', $request->input('stage')))
             ->latest();
 
         $this->applySearch($request, $query, ['original_name', 'type']);

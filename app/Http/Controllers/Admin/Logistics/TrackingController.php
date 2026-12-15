@@ -19,7 +19,7 @@ class TrackingController extends Controller
 
     public function board(Request $request)
     {
-        $filter = array_key_exists($request->query('state'), self::FILTERS) ? $request->query('state') : 'all';
+        $filter = array_key_exists((string) $request->query('state'), self::FILTERS) ? $request->query('state') : 'all';
 
         $rows = DB::table('shipments as s')->whereNull('s.deleted_at')->where('s.stage', '!=', 'cancelled')
             ->leftJoin('users as b', 'b.id', '=', 's.buyer_id')->leftJoin('users as f', 'f.id', '=', 's.forwarder_id')
