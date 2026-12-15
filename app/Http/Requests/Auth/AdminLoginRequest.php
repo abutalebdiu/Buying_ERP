@@ -10,6 +10,8 @@ use Illuminate\Validation\ValidationException;
 
 class AdminLoginRequest extends FormRequest
 {
+    /** The login field: email or username. Declared so PHP 8.5 does not warn about a dynamic property. */
+    protected string $username;
 
     public function __construct()
     {
