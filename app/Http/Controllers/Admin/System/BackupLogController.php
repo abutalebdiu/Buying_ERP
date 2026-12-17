@@ -37,7 +37,7 @@ class BackupLogController extends Controller
     public function index(Request $request)
     {
         $query = BackupLog::query()->with(['runBy:id,name'])
-            ->when(isset(Backup::STAGES[$request->input('stage')]), fn ($q) => $q->where('stage', $request->input('stage')))
+            ->when(isset(Backup::STAGES[(string) $request->input('stage')]), fn ($q) => $q->where('stage', $request->input('stage')))
             ->latest('id');
 
         $this->applySearch($request, $query, ['file']);

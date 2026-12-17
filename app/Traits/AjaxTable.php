@@ -41,7 +41,7 @@ trait AjaxTable
      * Page sizes a user may choose. "All" is capped rather than unbounded:
      * an uncapped All on a large table exhausts memory and times out.
      */
-    public static array $perPageOptions = [50, 100, 200, 500, 'All'];
+    public static array $perPageOptions = \App\Support\PerPage::OPTIONS;
 
     /** Hard ceiling applied when "All" is requested. */
     public static int $allCap = 5000;

@@ -26,7 +26,7 @@
                     <div class="col">
                         <select name="pagination" class="form-control"
                                 data-ajax-table-perpage data-target="#quotationTable">
-                            @foreach (\App\Traits\AjaxTable::$perPageOptions as $option)
+                            @foreach (\App\Support\PerPage::OPTIONS as $option)
                                 <option value="{{ $option }}" @selected((string) request('pagination', 50) === (string) $option)>
                                     {{ $option === 'All' ? __('All') : $option }}
                                 </option>
