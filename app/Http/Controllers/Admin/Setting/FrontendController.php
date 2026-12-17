@@ -144,7 +144,7 @@ class FrontendController extends Controller
             if ($imgJson) {
                 foreach ($imgJson as $imgKey => $imgValue) {
                     $imgData = @$request->image_input[$imgKey];
-                    if (is_file($imgData)) {
+                    if ($imgData && is_file($imgData)) {
                         try {
                             $inputContentValue[$imgKey] = $this->storeImage($imgJson, $type, $key, $imgData, $imgKey, @$content->data_values->$imgKey);
                         } catch (\Exception $exp) {

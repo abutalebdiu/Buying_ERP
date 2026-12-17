@@ -123,7 +123,7 @@
                 <select name="commission_agreement_id" class="form-select{{ $bad('commission_agreement_id') }}">
                     <option value="">@lang('Use the buyer\'s current agreement')</option>
                     @foreach ($agreements as $a)
-                        <option value="{{ $a->id }}" @selected((string) $v('commission_agreement_id') === (string) $a->id)>{{ $a->code }} ({{ __(\App\Support\Commission::BASES[$a->basis] ?? $a->basis) }} {{ $a->rate + 0 }})</option>
+                        <option value="{{ $a->id }}" @selected((string) $v('commission_agreement_id') === (string) $a->id)>{{ $a->code }} ({{ __(\App\Support\Commission::BASES[$a->basis ?? ''] ?? $a->basis) }} {{ $a->rate + 0 }})</option>
                     @endforeach
                 </select>
             </x-form-field>

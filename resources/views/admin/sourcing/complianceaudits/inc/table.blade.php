@@ -20,10 +20,10 @@
             <tr>
                 <td>{{ $complianceaudits->firstItem() + $loop->index }}</td>
                 <td>{{ collect([optional($item->factory)->code, optional($item->factory)->company_name])->filter()->implode(' - ') }}</td>
-                <td>{{ ['bsci' => 'amfori BSCI', 'smeta' => 'Sedex SMETA', 'wrap' => 'WRAP', 'rsc' => 'RSC building safety', 'fire' => 'Fire safety', 'buyer_coc' => 'Buyer code of conduct', 'chemical' => 'Chemical (ZDHC)', 'other' => 'Other'][$item->audit_type] ?? $item->audit_type }}</td>
+                <td>{{ ['bsci' => 'amfori BSCI', 'smeta' => 'Sedex SMETA', 'wrap' => 'WRAP', 'rsc' => 'RSC building safety', 'fire' => 'Fire safety', 'buyer_coc' => 'Buyer code of conduct', 'chemical' => 'Chemical (ZDHC)', 'other' => 'Other'][$item->audit_type ?? ''] ?? $item->audit_type }}</td>
                 <td>{{ $item->auditor }}</td>
                 <td>{{ optional($item->audited_on)->format('d M Y') }}</td>
-                <td>{{ ['pass' => 'Pass', 'conditional' => 'Pass with corrective actions', 'fail' => 'Fail'][$item->result] ?? $item->result }}</td>
+                <td>{{ ['pass' => 'Pass', 'conditional' => 'Pass with corrective actions', 'fail' => 'Fail'][$item->result ?? ''] ?? $item->result }}</td>
                 <td>{{ optional($item->valid_until)->format('d M Y') }}</td>
                 <td>{{ optional($item->entryuser)->name }}</td>
                 <td><span class="btn btn-{{ statusButton($item->status) }} btn-sm">{{ $item->status }}</span></td>

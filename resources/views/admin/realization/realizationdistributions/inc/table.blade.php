@@ -19,7 +19,7 @@
             <tr>
                 <td>{{ $realizationdistributions->firstItem() + $loop->index }}</td>
                 <td>{{ $item->realization?->code }}</td>
-                <td>{{ __(\App\Support\Income::DIST_HEADS[$item->head] ?? (string) $item->head) }}</td>
+                <td>{{ __(\App\Support\Income::DIST_HEADS[$item->head ?? ''] ?? (string) $item->head) }}</td>
                 <td>{{ $item->reference_label }}</td>
                 <td class="text-end">{{ \App\Lib\ErpFormat::number($item->amount, 4, 2) }}</td>
                 <td class="text-end">{{ \App\Lib\ErpFormat::number($item->base_amount, 2, 2) }}</td>

@@ -89,7 +89,7 @@
             <ul class="list-unstyled mb-0">
                 @foreach ($events as $e)
                     <li class="d-flex gap-3 py-2 {{ ! $loop->last ? 'border-bottom' : '' }}">
-                        <span class="erp-icon erp-icon-sm {{ $e->event === 'delay' ? 'text-danger' : '' }}"><i class="bi {{ $icons[$e->event] ?? 'bi-dot' }}"></i></span>
+                        <span class="erp-icon erp-icon-sm {{ $e->event === 'delay' ? 'text-danger' : '' }}"><i class="bi {{ $icons[$e->event ?? ''] ?? 'bi-dot' }}"></i></span>
                         <div class="flex-grow-1">
                             <div class="fw-semibold">{{ Logistics::eventLabel($e->event) }}@if ($e->location)<span class="fw-normal text-muted"> · {{ $e->location }}</span>@endif</div>
                             @if ($e->note)<div class="small text-muted">{{ $e->note }}</div>@endif

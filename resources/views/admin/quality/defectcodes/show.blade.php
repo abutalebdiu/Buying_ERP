@@ -40,7 +40,7 @@
                     </div>
                     <div class="col-12 col-md-4">
                         <dt>@lang('Severity')</dt>
-                        <dd>{{ ['critical' => 'Critical', 'major' => 'Major', 'minor' => 'Minor'][$defectcode->severity] ?? $defectcode->severity }}</dd>
+                        <dd>{{ ['critical' => 'Critical', 'major' => 'Major', 'minor' => 'Minor'][$defectcode->severity ?? ''] ?? $defectcode->severity }}</dd>
                     </div>
                     @isset($defectcode->status)
                         <div class="col-12 col-md-4">

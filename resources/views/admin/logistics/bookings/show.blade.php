@@ -48,7 +48,7 @@
                     </div>
                     <div class="col-12 col-md-4">
                         <dt>@lang('Container Type')</dt>
-                        <dd>{{ __(\App\Support\Logistics::containerTypes()[$booking->container_type] ?? (string) $booking->container_type) }}</dd>
+                        <dd>{{ __(\App\Support\Logistics::containerTypes()[$booking->container_type ?? ''] ?? (string) $booking->container_type) }}</dd>
                     </div>
                     <div class="col-12 col-md-4">
                         <dt>@lang('Containers')</dt>

@@ -36,7 +36,7 @@
                     </div>
                     <div class="col-12 col-md-4">
                         <dt>@lang('Payment Terms')</dt>
-                        <dd>{{ __(\App\Support\Income::PAYMENT_MODES[$billsubmission->payment_mode] ?? (string) $billsubmission->payment_mode) }}</dd>
+                        <dd>{{ __(\App\Support\Income::PAYMENT_MODES[$billsubmission->payment_mode ?? ''] ?? (string) $billsubmission->payment_mode) }}</dd>
                     </div>
                     <div class="col-12 col-md-4">
                         <dt>@lang('D/A Tenor (days)')</dt>

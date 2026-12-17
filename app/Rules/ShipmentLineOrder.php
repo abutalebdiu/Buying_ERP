@@ -38,8 +38,8 @@ class ShipmentLineOrder implements ValidationRule
             $fail(__('This order is :status. Only a confirmed order can be shipped.', ['status' => strtolower(__($l->order_status ?: 'Draft'))]));
         } elseif ($s->business_model && $l->business_model && $l->business_model !== $s->business_model) {
             $fail(__('This order is :model, the shipment is :ship. Ship them separately.', [
-                'model' => strtolower(__(OrderMerch::MODELS[$l->business_model] ?? $l->business_model)),
-                'ship' => strtolower(__(OrderMerch::MODELS[$s->business_model] ?? $s->business_model)),
+                'model' => strtolower(__(OrderMerch::MODELS[$l->business_model ?? ''] ?? $l->business_model)),
+                'ship' => strtolower(__(OrderMerch::MODELS[$s->business_model ?? ''] ?? $s->business_model)),
             ]));
         } elseif ($s->factory_id && $l->factory_id && (int) $l->factory_id !== (int) $s->factory_id) {
             $fail(__('This order line is made by another factory.'));

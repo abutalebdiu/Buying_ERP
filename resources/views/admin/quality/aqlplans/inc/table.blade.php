@@ -19,7 +19,7 @@
             <tr>
                 <td>{{ $aqlplans->firstItem() + $loop->index }}</td>
                 <td>{{ $item->name }}</td>
-                <td>{{ ['I' => 'General I', 'II' => 'General II', 'III' => 'General III', 'S-1' => 'Special S-1', 'S-2' => 'Special S-2', 'S-3' => 'Special S-3', 'S-4' => 'Special S-4'][$item->inspection_level] ?? $item->inspection_level }}</td>
+                <td>{{ ['I' => 'General I', 'II' => 'General II', 'III' => 'General III', 'S-1' => 'Special S-1', 'S-2' => 'Special S-2', 'S-3' => 'Special S-3', 'S-4' => 'Special S-4'][$item->inspection_level ?? ''] ?? $item->inspection_level }}</td>
                 <td>{{ \App\Support\Qc::aqlLabel($item->aql_critical) }}</td>
                 <td>{{ \App\Support\Qc::aqlLabel($item->aql_major) }}</td>
                 <td>{{ \App\Support\Qc::aqlLabel($item->aql_minor) }}</td>

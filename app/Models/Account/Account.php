@@ -510,7 +510,7 @@ class Account extends Model
             $amount = $source['amount'] ?? 'amount';
 
             foreach (($source['query'])()->whereIn($column, $ids)->groupBy($column)->selectRaw("{$column} AS account_id, SUM({$amount}) AS total")->get() as $row) {
-                $net[$row->account_id] = ($net[$row->account_id] ?? 0) + $source['sign'] * $row->total;
+                $net[$row->account_id ?? ''] = ($net[$row->account_id ?? ''] ?? 0) + $source['sign'] * $row->total;
             }
         }
 

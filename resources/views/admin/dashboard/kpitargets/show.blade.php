@@ -40,7 +40,7 @@
                     </div>
                     <div class="col-12 col-md-4">
                         <dt>@lang('Target')</dt>
-                        <dd>{{ \App\Support\Board::show(\App\Support\Board::KPIS[$kpitarget->kpi_code][1] ?? 'money', $kpitarget->target) }}</dd>
+                        <dd>{{ \App\Support\Board::show(\App\Support\Board::KPIS[$kpitarget->kpi_code ?? ''][1] ?? 'money', $kpitarget->target) }}</dd>
                     </div>
                     @isset($kpitarget->status)
                         <div class="col-12 col-md-4">

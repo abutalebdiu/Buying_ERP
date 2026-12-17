@@ -316,7 +316,7 @@
                                 <table class="table table-sm small align-middle mb-0"><thead class="table-light"><tr><th class="text-start">@lang('EXP No.')</th><th class="text-start">@lang('Shipment')</th><th class="text-end">@lang('Value')</th><th class="text-start">@lang('State')</th></tr></thead><tbody>
                                 @foreach ($data['exps']->take(10) as $e)
                                     <tr><td class="text-start">@if (adminCan('admin.expform.show'))<a href="{{ route('admin.expform.show', $e->id) }}">{{ $e->exp_no }}</a>@else{{ $e->exp_no }}@endif</td>
-                                        <td class="text-start">{{ $e->shipment ?: '—' }}</td><td class="text-end">{{ $curs[$e->currency_id] ?? '' }} {{ $m($e->value) }}</td>
+                                        <td class="text-start">{{ $e->shipment ?: '—' }}</td><td class="text-end">{{ $curs[$e->currency_id ?? ''] ?? '' }} {{ $m($e->value) }}</td>
                                         <td class="text-start"><span class="badge bg-{{ $e->color }}">{{ $e->state_label }}</span></td></tr>
                                 @endforeach
                                 </tbody></table>
@@ -349,7 +349,7 @@
                                 <div class="table-responsive"><table class="table table-sm small align-middle mb-0"><thead class="table-light"><tr><th class="text-start">@lang('LC No. and Buyer')</th><th class="text-end">@lang('Amount')</th><th class="text-end">@lang('Last Shipment')</th><th class="text-end">@lang('Expiry')</th></tr></thead><tbody>
                                 @foreach ($data['lcs']->take(10) as $l)
                                     <tr><td class="text-start">@if (adminCan('admin.lc.show'))<a href="{{ route('admin.lc.show', $l->id) }}">{{ $l->lc_no }}</a>@else{{ $l->lc_no }}@endif<div class="text-muted">{{ $l->buyer ?: '—' }}</div></td>
-                                        <td class="text-end text-nowrap">{{ $curs[$l->currency_id] ?? '' }} {{ $m($l->cur_amount) }}</td>
+                                        <td class="text-end text-nowrap">{{ $curs[$l->currency_id ?? ''] ?? '' }} {{ $m($l->cur_amount) }}</td>
                                         <td class="text-end text-nowrap">{{ $date($l->cur_last_ship) }}</td><td class="text-end text-nowrap">{{ $date($l->cur_expires) }}</td></tr>
                                 @endforeach
                                 </tbody></table></div>

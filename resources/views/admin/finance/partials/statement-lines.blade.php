@@ -53,7 +53,7 @@
                 </tr></thead>
                 <tbody>
                 @foreach ($stmt as $line)
-                    @php $e = $line->journal_line_id ? ($entries[$line->journal_line_id] ?? null) : null; @endphp
+                    @php $e = $line->journal_line_id ? ($entries[$line->journal_line_id ?? ''] ?? null) : null; @endphp
                     <tr>
                         <td class="text-nowrap">{{ Carbon::parse($line->line_on)->format('d M Y') }}</td>
                         <td>{{ $line->description }}</td>

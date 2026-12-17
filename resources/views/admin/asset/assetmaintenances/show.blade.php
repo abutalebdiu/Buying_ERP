@@ -32,7 +32,7 @@
                     </div>
                     <div class="col-12 col-md-4">
                         <dt>@lang('Type')</dt>
-                        <dd>{{ ['repair' => 'Repair', 'service' => 'Routine service', 'amc' => 'Maintenance contract (AMC)', 'inspection' => 'Inspection / check', 'parts' => 'Parts replaced'][$assetmaintenance->type] ?? $assetmaintenance->type }}</dd>
+                        <dd>{{ ['repair' => 'Repair', 'service' => 'Routine service', 'amc' => 'Maintenance contract (AMC)', 'inspection' => 'Inspection / check', 'parts' => 'Parts replaced'][$assetmaintenance->type ?? ''] ?? $assetmaintenance->type }}</dd>
                     </div>
                     <div class="col-12 col-md-4">
                         <dt>@lang('Service Provider')</dt>

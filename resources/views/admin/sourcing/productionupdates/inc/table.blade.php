@@ -23,7 +23,7 @@
                 <td>{{ optional($item->report_on)->format('d M Y') }}</td>
                 <td>{{ $item->order?->oid }}</td>
                 <td>{{ collect([optional($item->factory)->code, optional($item->factory)->company_name])->filter()->implode(' - ') }}</td>
-                <td>{{ ['cutting' => 'Cutting', 'sewing' => 'Sewing', 'finishing' => 'Finishing', 'packing' => 'Packing'][$item->stage] ?? $item->stage }}</td>
+                <td>{{ ['cutting' => 'Cutting', 'sewing' => 'Sewing', 'finishing' => 'Finishing', 'packing' => 'Packing'][$item->stage ?? ''] ?? $item->stage }}</td>
                 <td>{{ collect([optional($item->color)->code, optional($item->color)->name])->filter()->implode(' - ') }}</td>
                 <td class="text-end">{{ \App\Lib\ErpFormat::number($item->qty, 3, 2) }}</td>
                 <td class="text-end">{{ \App\Lib\ErpFormat::number($item->defect_qty, 3, 2) }}</td>

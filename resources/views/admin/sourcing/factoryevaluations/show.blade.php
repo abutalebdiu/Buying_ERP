@@ -36,7 +36,7 @@
                     </div>
                     <div class="col-12 col-md-4">
                         <dt>@lang('Evaluation Type')</dt>
-                        <dd>{{ ['initial' => 'Initial (new factory)', 'periodic' => 'Periodic review', 'capacity' => 'Capacity check', 'technical' => 'Technical audit'][$factoryevaluation->type] ?? $factoryevaluation->type }}</dd>
+                        <dd>{{ ['initial' => 'Initial (new factory)', 'periodic' => 'Periodic review', 'capacity' => 'Capacity check', 'technical' => 'Technical audit'][$factoryevaluation->type ?? ''] ?? $factoryevaluation->type }}</dd>
                     </div>
                     <div class="col-12 col-md-4">
                         <dt>@lang('Score (out of 100)')</dt>
@@ -44,7 +44,7 @@
                     </div>
                     <div class="col-12 col-md-4">
                         <dt>@lang('Grade')</dt>
-                        <dd>{{ ['A' => 'A - preferred', 'B' => 'B - approved', 'C' => 'C - approved with conditions', 'D' => 'D - not approved'][$factoryevaluation->grade] ?? $factoryevaluation->grade }}</dd>
+                        <dd>{{ ['A' => 'A - preferred', 'B' => 'B - approved', 'C' => 'C - approved with conditions', 'D' => 'D - not approved'][$factoryevaluation->grade ?? ''] ?? $factoryevaluation->grade }}</dd>
                     </div>
                     <div class="col-12 col-md-4">
                         <dt>@lang('Capacity (pcs / month)')</dt>

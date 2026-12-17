@@ -43,7 +43,7 @@
                                 <td> {{ $warehouses->firstItem() + $loop->index }} </td>
                                 <td> {{ $item->code }}</td>
                                 <td> {{ $item->name }}</td>
-                                <td> {{ __(\App\Support\Inventory::WAREHOUSE_TYPES[$item->type] ?? $item->type) }}</td>
+                                <td> {{ __(\App\Support\Inventory::WAREHOUSE_TYPES[$item->type ?? ''] ?? $item->type) }}</td>
                                 <td> {{ $item->mobile }}</td>
                                 <td> {{ $item->email }}</td>
                                 <td> {{ $item->address }}</td>

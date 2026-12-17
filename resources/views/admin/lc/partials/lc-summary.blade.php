@@ -79,7 +79,7 @@
             </div>
             <div class="col-6 col-md">
                 <div class="text-muted">@lang('Payment')</div>
-                <div class="fw-semibold">{{ __(Lc::TYPES[$item->lc_type] ?? (string) $item->lc_type) }}</div>
+                <div class="fw-semibold">{{ __(Lc::TYPES[$item->lc_type ?? ''] ?? (string) $item->lc_type) }}</div>
                 <div class="text-muted">{{ $item->usance_days ? __(':n days usance', ['n' => $item->usance_days]) : __('Paid on presentation') }}</div>
             </div>
             <div class="col-6 col-md">

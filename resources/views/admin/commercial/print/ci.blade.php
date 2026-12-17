@@ -10,7 +10,7 @@
         <div class="box"><div class="label">Buyer / Consignee</div><strong>{{ $buyer?->company_name ?: $buyer?->name }}</strong><br>{{ $buyer?->address }}@if ($buyer?->country)<br>{{ $buyer->country }}@endif</div>
         <div class="box"><div class="label">Shipment</div>
             Ref: {{ $shipment?->code }}<br>
-            From: {{ $ports[$shipment?->loading_port_id] ?? '-' }} &nbsp; To: {{ $ports[$shipment?->discharge_port_id] ?? '-' }}@if ($shipment?->destination) ({{ $shipment->destination }})@endif<br>
+            From: {{ $ports[$shipment?->loading_port_id ?? ''] ?? '-' }} &nbsp; To: {{ $ports[$shipment?->discharge_port_id ?? ''] ?? '-' }}@if ($shipment?->destination) ({{ $shipment->destination }})@endif<br>
             B/L or AWB: {{ $shipment?->bl_no ?: '-' }}@if ($shipment?->bl_date), {{ \Carbon\Carbon::parse($shipment->bl_date)->format('d M Y') }}@endif<br>
             Vessel / Flight: {{ collect([$shipment?->vessel, $shipment?->voyage])->filter()->implode(' / ') ?: '-' }}
         </div>

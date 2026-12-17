@@ -252,7 +252,7 @@ class QuotationController extends Controller
             $line->fill([
                 'product_id'     => $item['product_id'],
                 // The cost quoted against stays as it was; only new lines take today's.
-                'purchase_price' => $line->exists ? $line->purchase_price : (float) $products[$item['product_id']]->purchase_price,
+                'purchase_price' => $line->exists ? $line->purchase_price : (float) $products[$item['product_id'] ?? '']->purchase_price,
                 'qty'            => $item['qty'],
                 'price'          => $item['price'],
                 'amount'         => DocumentTotals::line($item['price'], $item['qty']),

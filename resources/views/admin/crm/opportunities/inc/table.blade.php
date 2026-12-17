@@ -26,13 +26,13 @@
                 <td>{{ $item->code }}</td>
                 <td>{{ collect([optional($item->buyer)->code, optional($item->buyer)->company_name])->filter()->implode(' - ') }}</td>
                 <td>{{ $item->title }}</td>
-                <td>{{ ['lead' => 'Lead', 'qualified' => 'Qualified', 'quotation' => 'Quotation sent', 'negotiation' => 'Negotiation', 'won' => 'Won', 'lost' => 'Lost'][$item->stage] ?? $item->stage }}</td>
+                <td>{{ ['lead' => 'Lead', 'qualified' => 'Qualified', 'quotation' => 'Quotation sent', 'negotiation' => 'Negotiation', 'won' => 'Won', 'lost' => 'Lost'][$item->stage ?? ''] ?? $item->stage }}</td>
                 <td class="text-end">{{ \App\Lib\ErpFormat::number($item->expected_value, 4, 2) }}</td>
                 <td>{{ collect([optional($item->currency)->code, optional($item->currency)->name])->filter()->implode(' - ') }}</td>
                 <td class="text-end">{{ \App\Lib\ErpFormat::number($item->exchange_rate, 6, 2) }}</td>
                 <td>{{ optional($item->expected_close)->format('d M Y') }}</td>
                 <td>{{ optional($item->owner)->name }}</td>
-                <td>{{ ['existing_buyer' => 'Existing buyer', 'referral' => 'Referral', 'trade_fair' => 'Trade fair', 'email' => 'Email', 'website' => 'Website', 'visit' => 'Visit', 'other' => 'Other'][$item->source] ?? $item->source }}</td>
+                <td>{{ ['existing_buyer' => 'Existing buyer', 'referral' => 'Referral', 'trade_fair' => 'Trade fair', 'email' => 'Email', 'website' => 'Website', 'visit' => 'Visit', 'other' => 'Other'][$item->source ?? ''] ?? $item->source }}</td>
                 <td>{{ optional($item->entryuser)->name }}</td>
                 <td><span class="btn btn-{{ statusButton($item->status) }} btn-sm">{{ $item->status }}</span></td>
                 <td class="text-end">

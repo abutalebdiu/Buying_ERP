@@ -36,7 +36,7 @@
                     </div>
                     <div class="col-12 col-md-4">
                         <dt>@lang('Limit Type')</dt>
-                        <dd>{{ __(\App\Support\Lc::FACILITY_TYPES[$bankfacility->facility_type] ?? (string) $bankfacility->facility_type) }}</dd>
+                        <dd>{{ __(\App\Support\Lc::FACILITY_TYPES[$bankfacility->facility_type ?? ''] ?? (string) $bankfacility->facility_type) }}</dd>
                     </div>
                     <div class="col-12 col-md-4">
                         <dt>@lang('Limit')</dt>

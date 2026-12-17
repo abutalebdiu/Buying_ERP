@@ -28,7 +28,7 @@
                 <dl class="row erp-detail mb-0">
                     <div class="col-12 col-md-4">
                         <dt>@lang('Party Type')</dt>
-                        <dd>{{ ['App\\Models\\User' => 'Party'][$certificate->holder_type] ?? $certificate->holder_type }}</dd>
+                        <dd>{{ ['App\\Models\\User' => 'Party'][$certificate->holder_type ?? ''] ?? $certificate->holder_type }}</dd>
                     </div>
                     <div class="col-12 col-md-4">
                         <dt>@lang('Party')</dt>
@@ -36,7 +36,7 @@
                     </div>
                     <div class="col-12 col-md-4">
                         <dt>@lang('Type')</dt>
-                        <dd>{{ ['trade_licence' => 'Trade licence', 'irc' => 'IRC (import)', 'erc' => 'ERC (export)', 'bond_licence' => 'Bond licence', 'bgmea' => 'BGMEA membership', 'bkmea' => 'BKMEA membership', 'fire' => 'Fire licence', 'environment' => 'Environment clearance', 'rsc' => 'RSC / building safety', 'bsci' => 'amfori BSCI', 'sedex' => 'Sedex / SMETA', 'wrap' => 'WRAP', 'oeko_tex' => 'OEKO-TEX', 'gots' => 'GOTS', 'iso' => 'ISO', 'other' => 'Other'][$certificate->type] ?? $certificate->type }}</dd>
+                        <dd>{{ ['trade_licence' => 'Trade licence', 'irc' => 'IRC (import)', 'erc' => 'ERC (export)', 'bond_licence' => 'Bond licence', 'bgmea' => 'BGMEA membership', 'bkmea' => 'BKMEA membership', 'fire' => 'Fire licence', 'environment' => 'Environment clearance', 'rsc' => 'RSC / building safety', 'bsci' => 'amfori BSCI', 'sedex' => 'Sedex / SMETA', 'wrap' => 'WRAP', 'oeko_tex' => 'OEKO-TEX', 'gots' => 'GOTS', 'iso' => 'ISO', 'other' => 'Other'][$certificate->type ?? ''] ?? $certificate->type }}</dd>
                     </div>
                     <div class="col-12 col-md-4">
                         <dt>@lang('Number')</dt>

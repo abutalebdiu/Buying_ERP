@@ -53,7 +53,7 @@
                                     <td class="text-end">{{ Sourcing::qty($p->qty) }}</td>
                                     <td class="text-end text-nowrap">{{ $p->cur }} {{ number_format((float) $p->total, 2) }}</td>
                                     <td class="text-nowrap">{{ $p->ship_on ? \Carbon\Carbon::parse($p->ship_on)->format('d M Y') : '-' }}</td>
-                                    <td><span class="badge bg-{{ Sourcing::STAGE_COLORS[$p->stage] ?? 'secondary' }}">{{ __(Sourcing::STAGE_LABELS[$p->stage] ?? $p->stage) }}</span></td>
+                                    <td><span class="badge bg-{{ Sourcing::STAGE_COLORS[$p->stage ?? ''] ?? 'secondary' }}">{{ __(Sourcing::STAGE_LABELS[$p->stage ?? ''] ?? $p->stage) }}</span></td>
                                 </tr>
                             @empty
                                 <tr><td colspan="6" class="text-center text-muted py-4">

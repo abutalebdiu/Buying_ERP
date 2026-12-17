@@ -219,7 +219,7 @@ class Inventory
             foreach ($lines as $l) {
                 $key = $l->product_id . '|' . $l->lot_id . '|' . $l->bin_id;
                 $need[$key] = ($need[$key] ?? 0) + (float) $l->qty;
-                $byProduct[$l->product_id] = ($byProduct[$l->product_id] ?? 0) + (float) $l->qty;
+                $byProduct[$l->product_id ?? ''] = ($byProduct[$l->product_id ?? ''] ?? 0) + (float) $l->qty;
             }
             foreach ($need as $key => $qty) {
                 [$p, $lot, $bin] = explode('|', $key);
@@ -258,7 +258,7 @@ class Inventory
             foreach ($lines as $l) {
                 $key = $l->product_id . '|' . $l->lot_id . '|' . $l->bin_id;
                 $need[$key] = ($need[$key] ?? 0) + (float) $l->qty;
-                $byProduct[$l->product_id] = ($byProduct[$l->product_id] ?? 0) + (float) $l->qty;
+                $byProduct[$l->product_id ?? ''] = ($byProduct[$l->product_id ?? ''] ?? 0) + (float) $l->qty;
             }
             foreach ($need as $key => $qty) {
                 [$p, $lot, $bin] = explode('|', $key);

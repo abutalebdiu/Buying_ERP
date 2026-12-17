@@ -41,7 +41,7 @@
             <h6 class="erp-title mb-0">@lang('Commission Owed')</h6>
             {!! Income::badge($state, $stateLabel) !!}
             @if ($order)
-                <span class="small text-muted">{{ $order->oid }} · {{ __(\App\Support\OrderMerch::MONEY_PATHS[$order->money_path] ?? '') }}</span>
+                <span class="small text-muted">{{ $order->oid }} · {{ __(\App\Support\OrderMerch::MONEY_PATHS[$order->money_path ?? ''] ?? '') }}</span>
             @endif
         </div>
         @if ($open > 0.005 && $item->status !== 'Inactive' && adminCan('admin.commissionreceipt.create'))
@@ -60,7 +60,7 @@
                         <tr>
                             <td>{{ Sourcing::lineLabel($l->order_detail_id, false) }}</td>
                             <td class="text-end">{{ Export::qty($l->qty) }}</td>
-                            <td>{{ __(\App\Support\Commission::BASES[$l->basis] ?? (string) $l->basis) }} @ {{ rtrim(rtrim(number_format((float) $l->rate, 4), '0'), '.') }}</td>
+                            <td>{{ __(\App\Support\Commission::BASES[$l->basis ?? ''] ?? (string) $l->basis) }} @ {{ rtrim(rtrim(number_format((float) $l->rate, 4), '0'), '.') }}</td>
                             <td class="text-end">{{ Export::money($l->amount) }}</td>
                         </tr>
                     @empty

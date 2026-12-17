@@ -115,7 +115,7 @@
             'addable' => ! method_exists($commercialinvoice, 'childAddable') || $commercialinvoice->childAddable('bill_submissions'),
             'columns' => [
                 'Ref.' => fn ($r) => $r->code,
-                'Payment Terms' => fn ($r) => __(\App\Support\Income::PAYMENT_MODES[$r->payment_mode] ?? (string) $r->payment_mode),
+                'Payment Terms' => fn ($r) => __(\App\Support\Income::PAYMENT_MODES[$r->payment_mode ?? ''] ?? (string) $r->payment_mode),
                 'Sent to Bank On' => fn ($r) => optional($r->submitted_on)->format('d M Y'),
                 'Bill Amount' => fn ($r) => \App\Lib\ErpFormat::number($r->amount, 4, 2),
                 'Currency' => fn ($r) => $r->currency?->code,

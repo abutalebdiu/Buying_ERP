@@ -53,14 +53,14 @@
                             @forelse ($inspections as $i)
                                 <tr>
                                     <td>@if (adminCan('admin.inspection.show'))<a href="{{ route('admin.inspection.show', $i->id) }}" class="fw-semibold">{{ $i->code }}</a>@else {{ $i->code }} @endif</td>
-                                    <td>{{ __(Qc::TYPES[$i->type] ?? $i->type) }}</td>
+                                    <td>{{ __(Qc::TYPES[$i->type ?? ''] ?? $i->type) }}</td>
                                     <td class="text-nowrap">{{ \Carbon\Carbon::parse($i->inspected_on)->format('d M Y') }}</td>
                                     <td>{{ $i->factory }}</td>
                                     <td class="text-end">{{ number_format((float) $i->lot_qty) }} / {{ number_format((float) $i->sample_qty) }}</td>
                                     <td class="text-end">{{ (int) $i->critical }} / {{ (int) $i->major }} / {{ (int) $i->minor }}</td>
                                     <td>
                                         @if ($i->result)
-                                            <span class="badge bg-{{ Qc::RESULT_COLORS[$i->result] ?? 'secondary' }}">{{ __(Qc::RESULT_LABELS[$i->result] ?? $i->result) }}</span>
+                                            <span class="badge bg-{{ Qc::RESULT_COLORS[$i->result ?? ''] ?? 'secondary' }}">{{ __(Qc::RESULT_LABELS[$i->result ?? ''] ?? $i->result) }}</span>
                                         @else
                                             <span class="badge bg-warning text-dark">@lang('In progress')</span>
                                         @endif
@@ -96,8 +96,8 @@
                     <div class="small text-muted text-uppercase mb-2">@lang('Lab tests')</div>
                     @forelse ($labTests as $t)
                         <div class="d-flex justify-content-between small py-1 border-bottom">
-                            <span>@if (adminCan('admin.labtest.show'))<a href="{{ route('admin.labtest.show', $t->id) }}">{{ $t->style_no }}</a>@else {{ $t->style_no }} @endif · {{ __($testTypes[$t->test_type] ?? $t->test_type) }} <span class="text-muted">· {{ $t->lab }}</span></span>
-                            <span class="badge bg-{{ ['pass' => 'success', 'fail' => 'danger'][$t->result] ?? 'secondary' }}">{{ __(['pending' => 'Waiting', 'pass' => 'Pass', 'fail' => 'Fail'][$t->result] ?? $t->result) }}</span>
+                            <span>@if (adminCan('admin.labtest.show'))<a href="{{ route('admin.labtest.show', $t->id) }}">{{ $t->style_no }}</a>@else {{ $t->style_no }} @endif · {{ __($testTypes[$t->test_type ?? ''] ?? $t->test_type) }} <span class="text-muted">· {{ $t->lab }}</span></span>
+                            <span class="badge bg-{{ ['pass' => 'success', 'fail' => 'danger'][$t->result ?? ''] ?? 'secondary' }}">{{ __(['pending' => 'Waiting', 'pass' => 'Pass', 'fail' => 'Fail'][$t->result ?? ''] ?? $t->result) }}</span>
                         </div>
                     @empty
                         <div class="small text-muted">@lang('No lab test for this order\'s styles yet.')</div>

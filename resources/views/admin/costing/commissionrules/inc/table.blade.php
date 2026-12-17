@@ -19,9 +19,9 @@
             <tr>
                 <td>{{ $commissionrules->firstItem() + $loop->index }}</td>
                 <td>{{ optional($item->commissionAgreement)->code }}</td>
-                <td>{{ ['all' => 'Whole agreement', 'product_category' => 'Product category', 'style' => 'Style'][$item->scope] ?? $item->scope }}</td>
+                <td>{{ ['all' => 'Whole agreement', 'product_category' => 'Product category', 'style' => 'Style'][$item->scope ?? ''] ?? $item->scope }}</td>
                 <td>{{ $item->scope_label }}</td>
-                <td>{{ ['percent' => 'Percent of FOB', 'per_piece' => 'Per piece', 'per_dozen' => 'Per dozen', 'per_order' => 'Per order (fixed)'][$item->basis] ?? $item->basis }}</td>
+                <td>{{ ['percent' => 'Percent of FOB', 'per_piece' => 'Per piece', 'per_dozen' => 'Per dozen', 'per_order' => 'Per order (fixed)'][$item->basis ?? ''] ?? $item->basis }}</td>
                 <td class="text-end">{{ \App\Lib\ErpFormat::number($item->rate, 6, 2) }}</td>
                 <td class="text-end">{{ \App\Lib\ErpFormat::number($item->min_qty, 3, 2) }}</td>
                 <td class="text-end">{{ $item->priority }}</td>

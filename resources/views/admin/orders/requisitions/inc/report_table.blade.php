@@ -15,8 +15,8 @@
         @forelse ($rows as $row)
             <tr>
                 <td>{{ $rows->firstItem() + $loop->index }}</td>
-                <td>{{ $employeeNames[$row->employee_id] ?? '' }}</td>
-                <td>{{ $productNames[$row->product_id] ?? '' }}</td>
+                <td>{{ $employeeNames[$row->employee_id ?? ''] ?? '' }}</td>
+                <td>{{ $productNames[$row->product_id ?? ''] ?? '' }}</td>
                 <td class="text-end">{{ 0 + $row->issued }}</td>
                 <td class="text-end">{{ 0 + $row->sold }}</td>
                 <td class="text-end">{{ 0 + $row->returned }}</td>

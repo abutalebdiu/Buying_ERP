@@ -32,7 +32,7 @@
                     </div>
                     <div class="col-12 col-md-4">
                         <dt>@lang('Audit')</dt>
-                        <dd>{{ ['bsci' => 'amfori BSCI', 'smeta' => 'Sedex SMETA', 'wrap' => 'WRAP', 'rsc' => 'RSC building safety', 'fire' => 'Fire safety', 'buyer_coc' => 'Buyer code of conduct', 'chemical' => 'Chemical (ZDHC)', 'other' => 'Other'][$complianceaudit->audit_type] ?? $complianceaudit->audit_type }}</dd>
+                        <dd>{{ ['bsci' => 'amfori BSCI', 'smeta' => 'Sedex SMETA', 'wrap' => 'WRAP', 'rsc' => 'RSC building safety', 'fire' => 'Fire safety', 'buyer_coc' => 'Buyer code of conduct', 'chemical' => 'Chemical (ZDHC)', 'other' => 'Other'][$complianceaudit->audit_type ?? ''] ?? $complianceaudit->audit_type }}</dd>
                     </div>
                     <div class="col-12 col-md-4">
                         <dt>@lang('Audit Firm')</dt>
@@ -44,7 +44,7 @@
                     </div>
                     <div class="col-12 col-md-4">
                         <dt>@lang('Result')</dt>
-                        <dd>{{ ['pass' => 'Pass', 'conditional' => 'Pass with corrective actions', 'fail' => 'Fail'][$complianceaudit->result] ?? $complianceaudit->result }}</dd>
+                        <dd>{{ ['pass' => 'Pass', 'conditional' => 'Pass with corrective actions', 'fail' => 'Fail'][$complianceaudit->result ?? ''] ?? $complianceaudit->result }}</dd>
                     </div>
                     <div class="col-12 col-md-4">
                         <dt>@lang('Valid Until')</dt>

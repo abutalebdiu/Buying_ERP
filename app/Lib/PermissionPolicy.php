@@ -230,7 +230,7 @@ class PermissionPolicy
             'role_id' => (int) $r->role_id,
             'role'    => (string) $r->role,
             'code'    => (string) $r->code,
-            'reason'  => $restricted[$r->code] ?? '',
+            'reason'  => $restricted[$r->code ?? ''] ?? '',
         ])->all();
     }
 

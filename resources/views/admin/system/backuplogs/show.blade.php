@@ -11,7 +11,7 @@
                     <span class="erp-icon"><i class="bi bi-database"></i></span>
                     <div>
                         <h5 class="erp-title">@lang('Backup') #{{ $b->id }}</h5>
-                        <div class="erp-sub"><span class="badge bg-{{ ['ok' => 'success', 'failed' => 'danger', 'running' => 'warning'][$b->stage] ?? 'secondary' }}">{{ __(Backup::STAGES[$b->stage] ?? $b->stage) }}</span></div>
+                        <div class="erp-sub"><span class="badge bg-{{ ['ok' => 'success', 'failed' => 'danger', 'running' => 'warning'][$b->stage ?? ''] ?? 'secondary' }}">{{ __(Backup::STAGES[$b->stage ?? ''] ?? $b->stage) }}</span></div>
                     </div>
                 </div>
                 <div class="d-flex gap-2">
@@ -23,7 +23,7 @@
             </div>
             <div class="card-body">
                 <dl class="row erp-detail mb-0">
-                    <div class="col-12 col-md-4"><dt>@lang('Type')</dt><dd>{{ __(Backup::TYPES[$b->backup_type] ?? $b->backup_type) }}</dd></div>
+                    <div class="col-12 col-md-4"><dt>@lang('Type')</dt><dd>{{ __(Backup::TYPES[$b->backup_type ?? ''] ?? $b->backup_type) }}</dd></div>
                     <div class="col-12 col-md-4"><dt>@lang('Started')</dt><dd>{{ optional($b->started_at)->format('d M Y h:i:s A') }}</dd></div>
                     <div class="col-12 col-md-4"><dt>@lang('Finished')</dt><dd>{{ optional($b->finished_at)->format('d M Y h:i:s A') ?? '—' }}</dd></div>
                     <div class="col-12 col-md-4"><dt>@lang('File')</dt><dd>{{ $b->file ?: '—' }} @if ($b->file && ! $onServer)<span class="badge bg-light text-muted border">@lang('removed from the server')</span>@endif</dd></div>

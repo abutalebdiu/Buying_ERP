@@ -20,8 +20,8 @@
             <tr>
                 <td>{{ $postingrules->firstItem() + $loop->index }}</td>
                 <td>{{ __(\App\Support\Finance::eventLabel($item->event)) }}</td>
-                <td>{{ __(\App\Support\Finance::MODELS[$item->business_model] ?? $item->business_model) }}</td>
-                <td>{{ __(\App\Support\Finance::PATHS[$item->money_path] ?? $item->money_path) }}</td>
+                <td>{{ __(\App\Support\Finance::MODELS[$item->business_model ?? ''] ?? $item->business_model) }}</td>
+                <td>{{ __(\App\Support\Finance::PATHS[$item->money_path ?? ''] ?? $item->money_path) }}</td>
                 <td>{{ $item->debitLedger ? $item->debitLedger->code.' '.$item->debitLedger->name : __(\App\Support\Finance::FROM_LABELS[\App\Support\Finance::blankSide($item->event, 'debit')] ?? 'Not set') }}</td>
                 <td>{{ $item->creditLedger ? $item->creditLedger->code.' '.$item->creditLedger->name : __(\App\Support\Finance::FROM_LABELS[\App\Support\Finance::blankSide($item->event, 'credit')] ?? 'Not set') }}</td>
                 <td>{{ $item->is_active ? __('Yes') : __('No') }}</td>

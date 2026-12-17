@@ -20,7 +20,7 @@
                 <td>{{ $factoryrecoveries->firstItem() + $loop->index }}</td>
                 <td>{{ $item->buyerClaim?->code }}</td>
                 <td>{{ collect([optional($item->factory)->code, optional($item->factory)->company_name])->filter()->implode(' - ') }}</td>
-                <td>{{ __(\App\Support\Income::RECOVERY_METHODS[$item->method] ?? (string) $item->method) }}</td>
+                <td>{{ __(\App\Support\Income::RECOVERY_METHODS[$item->method ?? ''] ?? (string) $item->method) }}</td>
                 <td>{{ optional($item->recovered_on)->format('d M Y') }}</td>
                 <td class="text-end">{{ \App\Lib\ErpFormat::number($item->amount, 4, 2) }}</td>
                 <td>{{ optional($item->entryuser)->name }}</td>

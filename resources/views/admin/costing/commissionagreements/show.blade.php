@@ -40,15 +40,15 @@
                     </div>
                     <div class="col-12 col-md-4">
                         <dt>@lang('Payer')</dt>
-                        <dd>{{ ['buyer' => 'Buyer pays', 'factory' => 'Factory pays'][$commissionagreement->payer] ?? $commissionagreement->payer }}</dd>
+                        <dd>{{ ['buyer' => 'Buyer pays', 'factory' => 'Factory pays'][$commissionagreement->payer ?? ''] ?? $commissionagreement->payer }}</dd>
                     </div>
                     <div class="col-12 col-md-4">
                         <dt>@lang('Money Path')</dt>
-                        <dd>{{ ['pass_through' => 'Full payment through buying house', 'commission_only' => 'Commission only (buyer pays factory direct)'][$commissionagreement->money_path] ?? $commissionagreement->money_path }}</dd>
+                        <dd>{{ ['pass_through' => 'Full payment through buying house', 'commission_only' => 'Commission only (buyer pays factory direct)'][$commissionagreement->money_path ?? ''] ?? $commissionagreement->money_path }}</dd>
                     </div>
                     <div class="col-12 col-md-4">
                         <dt>@lang('Commission Basis')</dt>
-                        <dd>{{ ['percent' => 'Percent of FOB', 'per_piece' => 'Per piece', 'per_dozen' => 'Per dozen', 'per_order' => 'Per order (fixed)'][$commissionagreement->basis] ?? $commissionagreement->basis }}</dd>
+                        <dd>{{ ['percent' => 'Percent of FOB', 'per_piece' => 'Per piece', 'per_dozen' => 'Per dozen', 'per_order' => 'Per order (fixed)'][$commissionagreement->basis ?? ''] ?? $commissionagreement->basis }}</dd>
                     </div>
                     <div class="col-12 col-md-4">
                         <dt>@lang('Commission Rate')</dt>
@@ -88,9 +88,9 @@
             'rows' => $related['commission_rules'] ?? collect(),
             'addQuery' => ['commission_agreement_id' => $commissionagreement->id],
             'columns' => [
-                'Scope' => fn ($r) => ['all' => 'Whole agreement', 'product_category' => 'Product category', 'style' => 'Style'][$r->scope] ?? $r->scope,
+                'Scope' => fn ($r) => ['all' => 'Whole agreement', 'product_category' => 'Product category', 'style' => 'Style'][$r->scope ?? ''] ?? $r->scope,
                 'Applies To' => fn ($r) => $r->scope_label,
-                'Basis' => fn ($r) => ['percent' => 'Percent of FOB', 'per_piece' => 'Per piece', 'per_dozen' => 'Per dozen', 'per_order' => 'Per order (fixed)'][$r->basis] ?? $r->basis,
+                'Basis' => fn ($r) => ['percent' => 'Percent of FOB', 'per_piece' => 'Per piece', 'per_dozen' => 'Per dozen', 'per_order' => 'Per order (fixed)'][$r->basis ?? ''] ?? $r->basis,
                 'Rate' => fn ($r) => \App\Lib\ErpFormat::number($r->rate, 6, 2),
                 'From Qty' => fn ($r) => \App\Lib\ErpFormat::number($r->min_qty, 3, 2),
                 'Priority' => fn ($r) => $r->priority,

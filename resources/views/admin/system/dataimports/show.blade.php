@@ -6,7 +6,7 @@
     @php
         use App\Support\Import;
         $d = $dataimport;
-        $color = ['imported' => 'success', 'checked' => 'info', 'has_errors' => 'danger'][$d->stage] ?? 'secondary';
+        $color = ['imported' => 'success', 'checked' => 'info', 'has_errors' => 'danger'][$d->stage ?? ''] ?? 'secondary';
     @endphp
     <div class="erp-crud erp-style-{{ config('crud.style', 'a') }}">
         <div class="card">
@@ -14,8 +14,8 @@
                 <div class="d-flex align-items-center gap-3">
                     <span class="erp-icon"><i class="bi bi-file-earmark-arrow-up"></i></span>
                     <div>
-                        <h5 class="erp-title">{{ __(Import::TYPES[$d->type][0] ?? $d->type) }}: {{ $d->original_name }}</h5>
-                        <div class="erp-sub"><span class="badge bg-{{ $color }}">{{ __(Import::STAGES[$d->stage] ?? $d->stage) }}</span>
+                        <h5 class="erp-title">{{ __(Import::TYPES[$d->type ?? ''][0] ?? $d->type) }}: {{ $d->original_name }}</h5>
+                        <div class="erp-sub"><span class="badge bg-{{ $color }}">{{ __(Import::STAGES[$d->stage ?? ''] ?? $d->stage) }}</span>
                             · @lang(':n row(s)', ['n' => (int) $d->rows_total])
                             @if ($d->stage === 'imported') · @lang(':n imported on :d by :u', ['n' => $d->rows_ok, 'd' => optional($d->imported_at)->format('d M Y h:i A'), 'u' => optional($d->importedBy)->name])@endif
                         </div>

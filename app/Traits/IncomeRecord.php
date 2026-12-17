@@ -230,13 +230,13 @@ trait IncomeRecord
 
     protected static function fillRealizationDistributions($row): void
     {
-        $keep = self::HEAD_REFS[$row->head][0] ?? null;
+        $keep = self::HEAD_REFS[$row->head ?? ''][0] ?? null;
         foreach (self::HEAD_REFS as [$col]) {
             if ($col !== $keep) {
                 $row->{$col} = null;
             }
         }
-        $row->reference_type = $keep ? self::HEAD_REFS[$row->head][1] : null;
+        $row->reference_type = $keep ? self::HEAD_REFS[$row->head ?? ''][1] : null;
         $row->reference_id = $keep ? $row->{$keep} : null;
         $rate = (float) DB::table('realizations')->where('id', $row->realization_id)->value('exchange_rate');
         $row->base_amount = round((float) $row->amount * ($rate > 0 ? $rate : 1), 2);

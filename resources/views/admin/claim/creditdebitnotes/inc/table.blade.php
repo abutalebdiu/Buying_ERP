@@ -20,7 +20,7 @@
             <tr>
                 <td>{{ $creditdebitnotes->firstItem() + $loop->index }}</td>
                 <td>{{ $item->code }}</td>
-                <td>{{ __(\App\Support\Income::NOTE_TYPES[$item->note_type] ?? (string) $item->note_type) }}</td>
+                <td>{{ __(\App\Support\Income::NOTE_TYPES[$item->note_type ?? ''] ?? (string) $item->note_type) }}</td>
                 <td>{{ collect([optional($item->party)->code, optional($item->party)->company_name])->filter()->implode(' - ') }}</td>
                 <td>{{ optional($item->issued_on)->format('d M Y') }}</td>
                 <td class="text-end">{{ \App\Lib\ErpFormat::number($item->amount, 4, 2) }}</td>

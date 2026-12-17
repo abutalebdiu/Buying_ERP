@@ -110,7 +110,7 @@
                                     <tbody>
                                     @foreach ($permits as $p)
                                         <tr>
-                                            <td>@if (adminCan('admin.permit.show'))<a href="{{ route('admin.permit.show', $p->id) }}">{{ __(Export::PERMIT_TYPES[$p->permit_type] ?? $p->permit_type) }}</a>@else{{ __(Export::PERMIT_TYPES[$p->permit_type] ?? $p->permit_type) }}@endif<div class="small text-muted">{{ $p->number }}</div></td>
+                                            <td>@if (adminCan('admin.permit.show'))<a href="{{ route('admin.permit.show', $p->id) }}">{{ __(Export::PERMIT_TYPES[$p->permit_type ?? ''] ?? $p->permit_type) }}</a>@else{{ __(Export::PERMIT_TYPES[$p->permit_type ?? ''] ?? $p->permit_type) }}@endif<div class="small text-muted">{{ $p->number }}</div></td>
                                             <td class="small">{{ $p->target }}</td>
                                             <td>{{ \Carbon\Carbon::parse($p->expires_on)->format('d M Y') }}<div class="small {{ $p->days < 0 ? 'text-danger' : 'text-warning' }}">{{ $p->days < 0 ? __('Expired :d days ago', ['d' => -$p->days]) : __(':d days left', ['d' => $p->days]) }}</div></td>
                                         </tr>

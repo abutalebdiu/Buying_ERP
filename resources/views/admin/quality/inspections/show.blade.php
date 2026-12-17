@@ -92,7 +92,7 @@
             'locked' => (bool) (method_exists($inspection, 'childLocked') ? $inspection->childLocked('inspection_defects') : $inspection->children_locked),
             'columns' => [
                 'Defect' => fn ($r) => collect([optional($r->defectCode)->code, optional($r->defectCode)->name])->filter()->implode(' - '),
-                'Severity' => fn ($r) => ['critical' => 'Critical', 'major' => 'Major', 'minor' => 'Minor'][$r->severity] ?? $r->severity,
+                'Severity' => fn ($r) => ['critical' => 'Critical', 'major' => 'Major', 'minor' => 'Minor'][$r->severity ?? ''] ?? $r->severity,
                 'Found' => fn ($r) => $r->qty,
                 'Remark' => fn ($r) => $r->remark,
             ],

@@ -19,7 +19,7 @@
             <tr>
                 <td>{{ $coorecords->firstItem() + $loop->index }}</td>
                 <td>{{ $item->shipment?->code }}</td>
-                <td>{{ __(\App\Support\Export::COO_TYPES[$item->type] ?? (string) $item->type) }}</td>
+                <td>{{ __(\App\Support\Export::COO_TYPES[$item->type ?? ''] ?? (string) $item->type) }}</td>
                 <td>{{ $item->number }}</td>
                 <td>{{ optional($item->issued_on)->format('d M Y') }}</td>
                 <td>{{ $item->issued_by }}</td>

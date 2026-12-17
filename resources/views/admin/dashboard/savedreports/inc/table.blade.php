@@ -17,7 +17,7 @@
             <tr>
                 <td>{{ $savedreports->firstItem() + $loop->index }}</td>
                 <td>@if (adminCan('admin.savedview.open'))<a href="{{ route('admin.savedview.open', $item->id) }}">{{ $item->name }}</a>@else{{ $item->name }}@endif</td>
-                <td>{{ __(\App\Support\Board::VIEWS[$item->report_code] ?? $item->report_code) }}</td>
+                <td>{{ __(\App\Support\Board::VIEWS[$item->report_code ?? ''] ?? $item->report_code) }}</td>
                 <td>{{ optional($item->admin)->name }}</td>
                 <td>{{ $item->is_shared ? __('Yes') : __('Only me') }}</td>
                 <td><span class="btn btn-{{ statusButton($item->status) }} btn-sm">{{ $item->status }}</span></td>

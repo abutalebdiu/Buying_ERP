@@ -9,7 +9,7 @@
         <div class="box"><div class="label">Buyer / Consignee</div><strong>{{ $buyer?->company_name ?: $buyer?->name }}</strong><br>{{ $buyer?->address }}@if ($buyer?->country)<br>{{ $buyer->country }}@endif</div>
         <div class="box"><div class="label">Shipment</div>
             Ref: {{ $shipment?->code }}<br>
-            From: {{ $ports[$shipment?->loading_port_id] ?? '-' }} &nbsp; To: {{ $ports[$shipment?->discharge_port_id] ?? '-' }}<br>
+            From: {{ $ports[$shipment?->loading_port_id ?? ''] ?? '-' }} &nbsp; To: {{ $ports[$shipment?->discharge_port_id ?? ''] ?? '-' }}<br>
             B/L or AWB: {{ $shipment?->bl_no ?: '-' }}
         </div>
     </div>

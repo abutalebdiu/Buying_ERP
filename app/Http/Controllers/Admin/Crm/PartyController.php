@@ -213,7 +213,7 @@ class PartyController extends Controller
 
         return [
             'types' => $item && in_array($item->type, ['customer', 'supplier'])
-                ? [$item->type => PartyRequest::TYPES[$item->type]]
+                ? [$item->type => PartyRequest::TYPES[$item->type ?? '']]
                 : array_intersect_key(PartyRequest::TYPES, array_flip(PartyRequest::NEW_TYPES)),
             'countryOptions' => $active('countries', 'country_id')->orderBy('name')->pluck('name', 'id'),
             'currencyOptions' => $active('currencies', 'currency_id')->orderBy('code')->get(['id', 'code', 'name'])

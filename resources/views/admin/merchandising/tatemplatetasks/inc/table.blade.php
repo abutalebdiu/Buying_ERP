@@ -19,7 +19,7 @@
                 <td>{{ $tatemplatetasks->firstItem() + $loop->index }}</td>
                 <td>{{ $item->ta_template_id }}</td>
                 <td>{{ $item->name }}</td>
-                <td>{{ ['order_date' => 'Order date', 'confirmed_on' => 'Order confirmation', 'ex_factory' => 'First ex-factory date'][$item->base] ?? $item->base }}</td>
+                <td>{{ ['order_date' => 'Order date', 'confirmed_on' => 'Order confirmation', 'ex_factory' => 'First ex-factory date'][$item->base ?? ''] ?? $item->base }}</td>
                 <td class="text-end">{{ $item->offset_days }}</td>
                 <td>{{ optional($item->role)->name }}</td>
                 <td class="text-end">{{ $item->sort }}</td>

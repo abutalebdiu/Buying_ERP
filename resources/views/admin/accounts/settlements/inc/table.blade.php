@@ -44,7 +44,7 @@
                 <td>{{ $item->date }}</td>
                 <td>{{ $item->user?->company_name ?: $item->user?->name }}</td>
                 <td>
-                    <span class="badge bg-{{ $item->type === 'Plus' ? 'success' : 'danger' }}">{{ __($types[$item->type] ?? $item->type) }}</span>
+                    <span class="badge bg-{{ $item->type === 'Plus' ? 'success' : 'danger' }}">{{ __($types[$item->type ?? ''] ?? $item->type) }}</span>
                 </td>
                 <td class="text-end">{{ number_format($item->amount, 2) }}</td>
                 <td>{{ $item->paymentmethod?->name }}</td>

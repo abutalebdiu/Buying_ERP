@@ -21,7 +21,7 @@
                 <td>{{ $item->code }}</td>
                 <td>{{ $item->name }}</td>
                 <td>{{ $item->name_bn }}</td>
-                <td>{{ ['fabric' => 'Fabric', 'trims' => 'Trims & accessories', 'cm' => 'CM (making)', 'wash' => 'Washing', 'print' => 'Print & embroidery', 'test' => 'Testing', 'freight' => 'Freight', 'commission' => 'Commission', 'other' => 'Other'][$item->group] ?? $item->group }}</td>
+                <td>{{ ['fabric' => 'Fabric', 'trims' => 'Trims & accessories', 'cm' => 'CM (making)', 'wash' => 'Washing', 'print' => 'Print & embroidery', 'test' => 'Testing', 'freight' => 'Freight', 'commission' => 'Commission', 'other' => 'Other'][$item->group ?? ''] ?? $item->group }}</td>
                 <td class="text-end">{{ $item->sort }}</td>
                 <td>{{ optional($item->entryuser)->name }}</td>
                 <td><span class="btn btn-{{ statusButton($item->status) }} btn-sm">{{ $item->status }}</span></td>

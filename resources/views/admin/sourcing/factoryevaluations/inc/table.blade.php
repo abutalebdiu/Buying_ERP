@@ -23,9 +23,9 @@
                 <td>{{ $factoryevaluations->firstItem() + $loop->index }}</td>
                 <td>{{ collect([optional($item->factory)->code, optional($item->factory)->company_name])->filter()->implode(' - ') }}</td>
                 <td>{{ optional($item->evaluated_on)->format('d M Y') }}</td>
-                <td>{{ ['initial' => 'Initial (new factory)', 'periodic' => 'Periodic review', 'capacity' => 'Capacity check', 'technical' => 'Technical audit'][$item->type] ?? $item->type }}</td>
+                <td>{{ ['initial' => 'Initial (new factory)', 'periodic' => 'Periodic review', 'capacity' => 'Capacity check', 'technical' => 'Technical audit'][$item->type ?? ''] ?? $item->type }}</td>
                 <td class="text-end">{{ \App\Lib\ErpFormat::number($item->score, 4, 2) }}</td>
-                <td>{{ ['A' => 'A - preferred', 'B' => 'B - approved', 'C' => 'C - approved with conditions', 'D' => 'D - not approved'][$item->grade] ?? $item->grade }}</td>
+                <td>{{ ['A' => 'A - preferred', 'B' => 'B - approved', 'C' => 'C - approved with conditions', 'D' => 'D - not approved'][$item->grade ?? ''] ?? $item->grade }}</td>
                 <td class="text-end">{{ $item->capacity_pcs_month }}</td>
                 <td class="text-end">{{ $item->lines }}</td>
                 <td>{{ optional($item->valid_until)->format('d M Y') }}</td>

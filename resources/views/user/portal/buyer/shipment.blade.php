@@ -4,7 +4,7 @@
         <div>
             <a href="{{ route('user.buyer.shipments') }}" class="small"><i class="bi bi-arrow-left"></i> @lang('Shipments')</a>
             <h5 class="mb-0 mt-1">@lang('Shipment') {{ $shipment->code }}</h5>
-            <div class="text-muted small">{{ $ports[$shipment->loading_port_id] ?? '—' }} → {{ $ports[$shipment->discharge_port_id] ?? ($shipment->destination ?: '—') }}</div>
+            <div class="text-muted small">{{ $ports[$shipment->loading_port_id ?? ''] ?? '—' }} → {{ $ports[$shipment->discharge_port_id ?? ''] ?? ($shipment->destination ?: '—') }}</div>
         </div>
         @include('user.portal.status', ['value' => $shipment->stage])
     </div>

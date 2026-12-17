@@ -41,13 +41,13 @@
                         </tr></thead>
                         <tbody>
                         @forelse ($rows as $m)
-                            @php($code = $codes[$m->source_type][$m->source_id] ?? null)
+                            @php($code = $codes[$m->source_type ?? ''][$m->source_id ?? ''] ?? null)
                             <tr>
                                 <td class="text-nowrap">{{ \Carbon\Carbon::parse($m->moved_on)->format('d M Y') }}</td>
                                 <td>
-                                    <div class="small text-muted">{{ __(Inventory::SOURCE_LABELS[$m->source_type] ?? $m->source_type) }}</div>
-                                    @if ($code && isset($routes[$m->source_type]) && adminCan($routes[$m->source_type]))
-                                        <a href="{{ route($routes[$m->source_type], $m->source_id) }}" class="fw-semibold">{{ $code }}</a>
+                                    <div class="small text-muted">{{ __(Inventory::SOURCE_LABELS[$m->source_type ?? ''] ?? $m->source_type) }}</div>
+                                    @if ($code && isset($routes[$m->source_type ?? '']) && adminCan($routes[$m->source_type ?? '']))
+                                        <a href="{{ route($routes[$m->source_type ?? ''], $m->source_id) }}" class="fw-semibold">{{ $code }}</a>
                                     @else
                                         <span class="fw-semibold">{{ $code ?? '#' . $m->source_id }}</span>
                                     @endif

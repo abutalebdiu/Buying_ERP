@@ -20,7 +20,7 @@
             <tr>
                 <td>{{ $assetmaintenances->firstItem() + $loop->index }}</td>
                 <td>{{ collect([optional($item->asset)->code, optional($item->asset)->title])->filter()->implode(' - ') }}</td>
-                <td>{{ ['repair' => 'Repair', 'service' => 'Routine service', 'amc' => 'Maintenance contract (AMC)', 'inspection' => 'Inspection / check', 'parts' => 'Parts replaced'][$item->type] ?? $item->type }}</td>
+                <td>{{ ['repair' => 'Repair', 'service' => 'Routine service', 'amc' => 'Maintenance contract (AMC)', 'inspection' => 'Inspection / check', 'parts' => 'Parts replaced'][$item->type ?? ''] ?? $item->type }}</td>
                 <td>{{ optional($item->serviced_on)->format('d M Y') }}</td>
                 <td>{{ collect([optional($item->vendor)->code, optional($item->vendor)->company_name])->filter()->implode(' - ') }}</td>
                 <td class="text-end">{{ \App\Lib\ErpFormat::number($item->cost, 2, 2) }}</td>

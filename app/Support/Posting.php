@@ -583,7 +583,7 @@ class Posting
         $rate = (float) ($z->exchange_rate ?: 1) ?: 1.0;
         $amount = (float) $d->amount;
         $ctx = self::orderCtx(self::ciOrderId($z->commercial_invoice_id)) + ['currency' => $z->currency_id, 'bank' => self::bankLedger($z->account_id)];
-        $base = ['date' => $z->value_on, 'narration' => 'Export money '.$z->code.': '.__(Income::DIST_HEADS[$d->head] ?? $d->head)];
+        $base = ['date' => $z->value_on, 'narration' => 'Export money '.$z->code.': '.__(Income::DIST_HEADS[$d->head ?? ''] ?? $d->head)];
         $problems = $z->account_id ? [] : [__('Choose the account the export money came to.')];
         $legs = [];
         switch ($d->head) {

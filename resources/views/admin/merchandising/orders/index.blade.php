@@ -63,7 +63,7 @@
                         </tr></thead>
                         <tbody>
                         @forelse ($orders as $o)
-                            @php $st = $o->order_status ?: 'Draft'; $cur = $currencies[$o->currency_id] ?? ''; $agency = ($o->business_model ?: 'agency') === 'agency'; @endphp
+                            @php $st = $o->order_status ?: 'Draft'; $cur = $currencies[$o->currency_id ?? ''] ?? ''; $agency = ($o->business_model ?: 'agency') === 'agency'; @endphp
                             <tr>
                                 <td><div class="fw-semibold text-nowrap"><a href="{{ route('admin.ordermerch.show', $o->id) }}">{{ $o->oid ?: __('Order') . ' #' . $o->id }}</a> <span class="badge bg-light text-dark border fw-normal">{{ $agency ? __('Agency') : __('Direct') }}</span></div><small class="text-muted">{{ $o->po_number ? __('PO') . ' ' . $o->po_number : ($o->date ? \Illuminate\Support\Carbon::parse($o->date)->format('d M Y') : '') }}</small></td>
                                 <td class="text-start"><div class="fw-semibold">{{ $o->customer?->code ?: '-' }}</div><small class="text-muted d-inline-block text-truncate" style="max-width: 220px">{{ $o->customer?->company_name }}</small></td>

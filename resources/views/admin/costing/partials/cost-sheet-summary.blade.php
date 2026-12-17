@@ -45,7 +45,7 @@
                     @if ($isCommission)
                         <tr>
                             <td>@lang('Commission')
-                                <span class="text-muted small">({{ __(Commission::BASES[$item->commission_basis] ?? '-') }}, {{ rtrim(rtrim(number_format((float) $item->commission_rate, 4), '0'), '.') }}{{ $item->commission_basis === 'percent' ? '%' : ' ' . $cur }})</span>
+                                <span class="text-muted small">({{ __(Commission::BASES[$item->commission_basis ?? ''] ?? '-') }}, {{ rtrim(rtrim(number_format((float) $item->commission_rate, 4), '0'), '.') }}{{ $item->commission_basis === 'percent' ? '%' : ' ' . $cur }})</span>
                             </td>
                             <td class="text-end">{{ $money($perPiece) }} <span class="text-muted small">({{ number_format($pct, 2) }}%)</span></td>
                         </tr>
@@ -80,7 +80,7 @@
                                 @if ($fromAgreement)
                                     @lang('From agreement') <a href="{{ route('admin.commissionagreement.show', $terms['agreement']->id) }}">{{ $terms['agreement']->code }}</a>@if ($terms['rule']), @lang('rule for') {{ $terms['rule']->scope === 'style' ? __('this style') : ($terms['rule']->scope === 'product_category' ? __('this category') : __('the whole agreement')) }}@endif
                                 @else
-                                    @lang('Set on this sheet.')@if ($terms) @lang('The agreement would give') {{ __(Commission::BASES[$terms['basis']] ?? '') }} {{ rtrim(rtrim(number_format((float) $terms['rate'], 4), '0'), '.') }}@endif
+                                    @lang('Set on this sheet.')@if ($terms) @lang('The agreement would give') {{ __(Commission::BASES[$terms['basis'] ?? ''] ?? '') }} {{ rtrim(rtrim(number_format((float) $terms['rate'], 4), '0'), '.') }}@endif
                                 @endif
                             </dd>
                         </div>

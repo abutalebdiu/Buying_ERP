@@ -32,7 +32,7 @@
                     </div>
                     <div class="col-12 col-md-4">
                         <dt>@lang('Type')</dt>
-                        <dd>{{ ['bill_to' => 'Bill to', 'ship_to' => 'Ship to', 'notify' => 'Notify party', 'office' => 'Office', 'factory' => 'Factory', 'warehouse' => 'Warehouse'][$partyaddress->type] ?? $partyaddress->type }}</dd>
+                        <dd>{{ ['bill_to' => 'Bill to', 'ship_to' => 'Ship to', 'notify' => 'Notify party', 'office' => 'Office', 'factory' => 'Factory', 'warehouse' => 'Warehouse'][$partyaddress->type ?? ''] ?? $partyaddress->type }}</dd>
                     </div>
                     <div class="col-12">
                         <dt>@lang('Address')</dt>

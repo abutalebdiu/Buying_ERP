@@ -36,7 +36,7 @@
                             <td>{{ $o->po_number ?: '—' }}</td>
                             <td>@include('user.portal.status', ['value' => $o->order_status, 'label' => $o->order_status])</td>
                             <td class="text-end">{{ number_format((float) ($t->q ?? 0)) }}</td>
-                            <td class="text-end">{{ $currencies[$o->currency_id] ?? '' }} {{ number_format((float) ($t->v ?? 0), 2) }}</td>
+                            <td class="text-end">{{ $currencies[$o->currency_id ?? ''] ?? '' }} {{ number_format((float) ($t->v ?? 0), 2) }}</td>
                             <td>{{ $t && $t->first_ship ? showDateTime($t->first_ship, 'd M Y') : '—' }}</td>
                         </tr>
                     @empty

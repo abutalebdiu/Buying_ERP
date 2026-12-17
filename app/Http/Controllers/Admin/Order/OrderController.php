@@ -173,7 +173,7 @@ class OrderController extends Controller
         $order->forceFill($source->only(array_merge(\App\Support\OrderMerch::HEADER_FIELDS, ['branch_id', 'cost_center_id'])))->save();
         $lines = $source->orderdetail()->get()->keyBy('product_id');
         foreach ($order->orderdetail()->get() as $line) {
-            if ($from = $lines[$line->product_id] ?? null) {
+            if ($from = $lines[$line->product_id ?? ''] ?? null) {
                 $fields = array_diff(\App\Support\OrderMerch::LINE_FIELDS, ['ship_on']);
                 $line->forceFill($from->only(array_merge($fields, ['buyer_price'])))->save();
             }
@@ -379,7 +379,7 @@ class OrderController extends Controller
         $notes = collect($request->validated('items'))->keyBy('product_id');
 
         foreach ($order->orderdetail()->get() as $line) {
-            $note = $notes[$line->product_id]['note'] ?? null;
+            $note = $notes[$line->product_id ?? '']['note'] ?? null;
 
             if ((string) $line->remarks !== (string) $note) {
                 $line->update(['remarks' => $note, 'edit_id' => auth('admin')->id(), 'edit_at' => now()]);

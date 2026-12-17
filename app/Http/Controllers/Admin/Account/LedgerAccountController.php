@@ -119,7 +119,7 @@ class LedgerAccountController extends Controller
         $data['is_group']        = (bool) ($data['is_group'] ?? false);
         $data['opening_balance'] = round((float) ($data['opening_balance'] ?? 0), 2);
 
-        $allowed = LedgerAccount::SUBTYPES[$data['type']];
+        $allowed = LedgerAccount::SUBTYPES[$data['type'] ?? ''];
 
         if (blank($data['subtype'] ?? null) || !in_array($data['subtype'], $allowed, true)) {
             $data['subtype'] = $allowed[0];

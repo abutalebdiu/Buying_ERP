@@ -61,7 +61,7 @@ class ShipmentEvent implements ValidationRule
         }
         $at = Carbon::parse($value);
         foreach ($others as $o) {
-            $r = Logistics::EVENTS[$o->event][1] ?? 0;
+            $r = Logistics::EVENTS[$o->event ?? ''][1] ?? 0;
             if (! $r || $r === $rank) {
                 continue;
             }

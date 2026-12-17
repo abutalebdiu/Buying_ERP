@@ -36,7 +36,7 @@
                     </div>
                     <div class="col-12 col-md-4">
                         <dt>@lang('Counted From')</dt>
-                        <dd>{{ ['order_date' => 'Order date', 'confirmed_on' => 'Order confirmation', 'ex_factory' => 'First ex-factory date'][$tatemplatetask->base] ?? $tatemplatetask->base }}</dd>
+                        <dd>{{ ['order_date' => 'Order date', 'confirmed_on' => 'Order confirmation', 'ex_factory' => 'First ex-factory date'][$tatemplatetask->base ?? ''] ?? $tatemplatetask->base }}</dd>
                     </div>
                     <div class="col-12 col-md-4">
                         <dt>@lang('Days (+ after, - before)')</dt>

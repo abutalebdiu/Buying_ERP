@@ -102,7 +102,7 @@
                                         <tr>
                                             <td class="text-nowrap text-start">{{ \Carbon\Carbon::parse($i->date)->format('d M Y') }} @if ($late)<span class="badge bg-warning text-dark">@lang('Late')</span>@endif</td>
                                             <td class="text-start" style="white-space:normal">
-                                                <i class="bi {{ $kinds[$i->kind] ?? 'bi-dot' }} {{ $i->dir === 'in' ? 'text-success' : 'text-danger' }}"></i>
+                                                <i class="bi {{ $kinds[$i->kind ?? ''] ?? 'bi-dot' }} {{ $i->dir === 'in' ? 'text-success' : 'text-danger' }}"></i>
                                                 {{ $i->kind }}:
                                                 @if ($i->url)<a href="{{ $i->url }}">{{ $i->ref }}</a>@else{{ $i->ref }}@endif
                                             </td>

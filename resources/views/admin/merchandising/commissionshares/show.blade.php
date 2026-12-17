@@ -32,7 +32,7 @@
                     </div>
                     <div class="col-12 col-md-4">
                         <dt>@lang('Paid To (type)')</dt>
-                        <dd>{{ ['agent' => 'Agent (party)', 'employee' => 'Employee'][$commissionshare->party_type] ?? $commissionshare->party_type }}</dd>
+                        <dd>{{ ['agent' => 'Agent (party)', 'employee' => 'Employee'][$commissionshare->party_type ?? ''] ?? $commissionshare->party_type }}</dd>
                     </div>
                     <div class="col-12 col-md-4">
                         <dt>@lang('Paid To')</dt>
@@ -40,7 +40,7 @@
                     </div>
                     <div class="col-12 col-md-4">
                         <dt>@lang('Basis')</dt>
-                        <dd>{{ ['percent' => 'Percent of the order commission', 'per_piece' => 'Per piece', 'fixed' => 'Fixed amount'][$commissionshare->basis] ?? $commissionshare->basis }}</dd>
+                        <dd>{{ ['percent' => 'Percent of the order commission', 'per_piece' => 'Per piece', 'fixed' => 'Fixed amount'][$commissionshare->basis ?? ''] ?? $commissionshare->basis }}</dd>
                     </div>
                     <div class="col-12 col-md-4">
                         <dt>@lang('Rate')</dt>

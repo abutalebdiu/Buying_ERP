@@ -24,11 +24,11 @@
                 <td>{{ $item->code }}</td>
                 <td>{{ collect([optional($item->buyer)->code, optional($item->buyer)->company_name])->filter()->implode(' - ') }}</td>
                 <td>{{ $item->order?->oid }}</td>
-                <td>{{ __(\App\Support\Income::CLAIM_TYPES[$item->claim_type] ?? (string) $item->claim_type) }}</td>
+                <td>{{ __(\App\Support\Income::CLAIM_TYPES[$item->claim_type ?? ''] ?? (string) $item->claim_type) }}</td>
                 <td>{{ optional($item->claimed_on)->format('d M Y') }}</td>
                 <td class="text-end">{{ \App\Lib\ErpFormat::number($item->claimed_amount, 4, 2) }}</td>
                 <td class="text-end">{{ \App\Lib\ErpFormat::number($item->agreed_amount, 4, 2) }}</td>
-                <td>{{ __(\App\Support\Income::CLAIM_STAGES[$item->stage] ?? (string) $item->stage) }}</td>
+                <td>{{ __(\App\Support\Income::CLAIM_STAGES[$item->stage ?? ''] ?? (string) $item->stage) }}</td>
                 <td>{{ optional($item->entryuser)->name }}</td>
                 <td><span class="btn btn-{{ statusButton($item->status) }} btn-sm">{{ $item->status }}</span></td>
                 <td class="text-end">

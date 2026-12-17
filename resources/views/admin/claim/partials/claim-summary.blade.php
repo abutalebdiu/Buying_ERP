@@ -11,12 +11,12 @@
     $credited = Income::claimCredited((int) $item->id);
     $lines = Income::claimLinesTotal((int) $item->id);
     $agreed = in_array($item->stage, ['agreed', 'settled'], true);
-    $stageColor = ['open' => 'warning', 'agreed' => 'primary', 'settled' => 'success', 'rejected' => 'secondary'][$item->stage] ?? 'secondary';
+    $stageColor = ['open' => 'warning', 'agreed' => 'primary', 'settled' => 'success', 'rejected' => 'secondary'][$item->stage ?? ''] ?? 'secondary';
     $cards = [
-        ['Claimed', $code . ' ' . Export::money($item->claimed_amount), $lines > 0 ? __('Lines :l', ['l' => Export::money($lines)]) : __(Income::CLAIM_TYPES[$item->claim_type] ?? ''), 'bi-exclamation-diamond', 'danger'],
-        ['Agreed', $agreed ? $code . ' ' . Export::money($item->agreed_amount) : '-', $agreed ? __('Buyer gave up :b', ['b' => Export::money($item->buyer_share)]) : __(Income::CLAIM_STAGES[$item->stage] ?? ''), 'bi-hand-thumbs-up', $agreed ? 'primary' : 'secondary'],
+        ['Claimed', $code . ' ' . Export::money($item->claimed_amount), $lines > 0 ? __('Lines :l', ['l' => Export::money($lines)]) : __(Income::CLAIM_TYPES[$item->claim_type ?? ''] ?? ''), 'bi-exclamation-diamond', 'danger'],
+        ['Agreed', $agreed ? $code . ' ' . Export::money($item->agreed_amount) : '-', $agreed ? __('Buyer gave up :b', ['b' => Export::money($item->buyer_share)]) : __(Income::CLAIM_STAGES[$item->stage ?? ''] ?? ''), 'bi-hand-thumbs-up', $agreed ? 'primary' : 'secondary'],
         ['Factory Bears', $code . ' ' . Export::money($item->factory_share), __('Recovered :r', ['r' => Export::money($recovered)]), 'bi-building', (float) $item->factory_share - $recovered > 0.005 ? 'warning' : 'success'],
-        ['We Bear', $code . ' ' . Export::money($item->own_share), $credited > 0 ? __('Credited to buyer :c', ['c' => Export::money($credited)]) : __(Income::SETTLE_METHODS[$item->settle_method] ?? ''), 'bi-person-badge', 'info'],
+        ['We Bear', $code . ' ' . Export::money($item->own_share), $credited > 0 ? __('Credited to buyer :c', ['c' => Export::money($credited)]) : __(Income::SETTLE_METHODS[$item->settle_method ?? ''] ?? ''), 'bi-person-badge', 'info'],
     ];
 @endphp
 
@@ -25,7 +25,7 @@
         <div class="d-flex align-items-center gap-2">
             <span class="erp-icon erp-icon-sm"><i class="bi bi-arrow-return-left"></i></span>
             <h6 class="erp-title mb-0">@lang('Claim')</h6>
-            <span class="badge bg-{{ $stageColor }}">{{ __(Income::CLAIM_STAGES[$item->stage] ?? $item->stage) }}</span>
+            <span class="badge bg-{{ $stageColor }}">{{ __(Income::CLAIM_STAGES[$item->stage ?? ''] ?? $item->stage) }}</span>
         </div>
         <div class="d-flex gap-2">
             @if ($agreed && (float) $item->factory_share - $recovered > 0.005 && adminCan('admin.factoryrecovery.create'))

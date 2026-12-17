@@ -35,7 +35,7 @@
                         <tr>
                             <td>{{ $row->date }}</td>
                             <td><a href="{{ route($prefix . '.edit', $row->id) }}">{{ $row->tnx_no ?: $row->id }}</a></td>
-                            <td>{{ __($labels[$row->type] ?? $row->type) }}</td>
+                            <td>{{ __($labels[$row->type ?? ''] ?? $row->type) }}</td>
                             <td>{{ $row->account?->title }}</td>
                             <td>{{ $row->note }}</td>
                             <td class="text-end">{{ number_format($row->amount, 2) }}</td>

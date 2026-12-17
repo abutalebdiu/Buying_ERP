@@ -32,11 +32,11 @@
                     </div>
                     <div class="col-12 col-md-4">
                         <dt>@lang('Report')</dt>
-                        <dd>{{ __(\App\Support\Board::MAIL_REPORTS[$reportschedule->report_code][0] ?? $reportschedule->report_code) }}</dd>
+                        <dd>{{ __(\App\Support\Board::MAIL_REPORTS[$reportschedule->report_code ?? ''][0] ?? $reportschedule->report_code) }}</dd>
                     </div>
                     <div class="col-12 col-md-4">
                         <dt>@lang('How Often')</dt>
-                        <dd>{{ __(\App\Support\Board::FREQUENCIES[$reportschedule->frequency] ?? $reportschedule->frequency) }}</dd>
+                        <dd>{{ __(\App\Support\Board::FREQUENCIES[$reportschedule->frequency ?? ''] ?? $reportschedule->frequency) }}</dd>
                     </div>
                     <div class="col-12 col-md-4">
                         <dt>@lang('Send At (24-hour, Dhaka time)')</dt>
@@ -44,7 +44,7 @@
                     </div>
                     <div class="col-12 col-md-4">
                         <dt>@lang('Day of the Week (weekly)')</dt>
-                        <dd>{{ $reportschedule->weekday ? __(\App\Support\Board::WEEKDAYS[$reportschedule->weekday] ?? '') : '' }}</dd>
+                        <dd>{{ $reportschedule->weekday ? __(\App\Support\Board::WEEKDAYS[$reportschedule->weekday ?? ''] ?? '') : '' }}</dd>
                     </div>
                     <div class="col-12 col-md-4">
                         <dt>@lang('Day of the Month (monthly)')</dt>

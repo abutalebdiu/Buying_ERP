@@ -36,7 +36,7 @@
                     </div>
                     <div class="col-12 col-md-4">
                         <dt>@lang('In or Out')</dt>
-                        <dd>{{ __(\App\Support\Treasury::DIRECTIONS[$cashforecast->direction] ?? $cashforecast->direction) }}</dd>
+                        <dd>{{ __(\App\Support\Treasury::DIRECTIONS[$cashforecast->direction ?? ''] ?? $cashforecast->direction) }}</dd>
                     </div>
                     <div class="col-12 col-md-4">
                         <dt>@lang('What It Is')</dt>

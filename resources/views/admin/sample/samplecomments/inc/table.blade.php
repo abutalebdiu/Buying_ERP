@@ -18,7 +18,7 @@
                 <td>{{ optional($item->sample)->code }}</td>
                 <td>{{ optional($item->commented_on)->format('d M Y') }}</td>
                 <td>{{ \Illuminate\Support\Str::limit($item->comment, 80) }}</td>
-                <td>{{ ['pending' => 'Pending', 'approved' => 'Approved', 'approved_with_comments' => 'Approved with comments', 'resubmit' => 'Resubmit', 'rejected' => 'Rejected'][$item->result] ?? $item->result }}</td>
+                <td>{{ ['pending' => 'Pending', 'approved' => 'Approved', 'approved_with_comments' => 'Approved with comments', 'resubmit' => 'Resubmit', 'rejected' => 'Rejected'][$item->result ?? ''] ?? $item->result }}</td>
                 <td class="text-end">
                     <div class="dropdown erp-actions">
                         <button type="button" class="btn btn-light btn-sm" data-bs-toggle="dropdown" aria-label="@lang('Action')">

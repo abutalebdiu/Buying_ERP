@@ -32,7 +32,7 @@
                     </div>
                     <div class="col-12 col-md-4">
                         <dt>@lang('Discrepancy')</dt>
-                        <dd>{{ __(\App\Support\Lc::DISCREPANCY_KINDS[$discrepancy->kind] ?? (string) $discrepancy->kind) }}</dd>
+                        <dd>{{ __(\App\Support\Lc::DISCREPANCY_KINDS[$discrepancy->kind ?? ''] ?? (string) $discrepancy->kind) }}</dd>
                     </div>
                     <div class="col-12">
                         <dt>@lang('Details')</dt>

@@ -21,7 +21,7 @@
                         <tr>
                             <td><a href="{{ route('user.buyer.shipment', $s->id) }}">{{ $s->code }}</a></td>
                             <td>{{ __(ucfirst((string) $s->ship_mode)) }}</td>
-                            <td>{{ $ports[$s->loading_port_id] ?? '—' }} → {{ $ports[$s->discharge_port_id] ?? ($s->destination ?: '—') }}</td>
+                            <td>{{ $ports[$s->loading_port_id ?? ''] ?? '—' }} → {{ $ports[$s->discharge_port_id ?? ''] ?? ($s->destination ?: '—') }}</td>
                             <td>{{ trim($s->vessel . ' ' . $s->voyage) ?: '—' }}</td>
                             <td>{{ $s->etd ? showDateTime($s->etd, 'd M Y') : '—' }}</td>
                             <td>{{ $s->eta ? showDateTime($s->eta, 'd M Y') : '—' }}</td>

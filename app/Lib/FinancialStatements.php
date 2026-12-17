@@ -94,7 +94,7 @@ class FinancialStatements
             // the way a reader expects rather than as negative debits.
             $shown = in_array($account->type, ['Asset', 'Expense'], true) ? $net : -$net;
 
-            $out[$account->type] += $shown;
+            $out[$account->type ?? ''] += $shown;
             $out['rows'][$account->id] = ['account' => $account, 'amount' => round($shown, 2)];
         }
 
@@ -233,7 +233,7 @@ class FinancialStatements
             $account = $row['account'];
             $subtype = $account->subtype;
 
-            if (!array_key_exists($subtype, $buckets)) {
+            if (!array_key_exists($subtype ?? '', $buckets)) {
                 continue;
             }
 

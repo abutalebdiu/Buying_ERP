@@ -86,13 +86,13 @@
                     <div class="col-6 col-md-3"><dt>@lang('Money Path')</dt><dd>{{ __(\App\Support\OrderMerch::MONEY_PATHS[$order->money_path ?: 'pass_through'] ?? '-') }}</dd></div>
                     <div class="col-6 col-md-3"><dt>@lang('Currency')</dt><dd>{{ $cur ?: '-' }} @if ($cur) <small class="text-muted">@ {{ $rate($order->exchange_rate) }}</small> @endif</dd></div>
                     <div class="col-6 col-md-3"><dt>@lang('Season') / @lang('Brand')</dt><dd>{{ collect([$names['season'], $names['brand']])->filter()->implode(' · ') ?: '-' }}</dd></div>
-                    <div class="col-6 col-md-3"><dt>@lang('Merchandiser')</dt><dd>{{ $names['employees'][$order->merchandiser_id] ?? '-' }}</dd></div>
+                    <div class="col-6 col-md-3"><dt>@lang('Merchandiser')</dt><dd>{{ $names['employees'][$order->merchandiser_id ?? ''] ?? '-' }}</dd></div>
                     <div class="col-6 col-md-3"><dt>@lang('Incoterm') / @lang('Payment')</dt><dd>{{ collect([$names['incoterm'], $names['payment_term']])->filter()->implode(' · ') ?: '-' }}</dd></div>
-                    <div class="col-6 col-md-3"><dt>@lang('Ports')</dt><dd>{{ $names['ports'][$order->loading_port_id] ?? '-' }} <i class="bi bi-arrow-right"></i> {{ $names['ports'][$order->destination_port_id] ?? '-' }}</dd></div>
-                    <div class="col-6 col-md-3"><dt>@lang('Ship Mode') / @lang('Tolerance')</dt><dd>{{ __(\App\Support\OrderMerch::SHIP_MODES[$order->ship_mode] ?? '-') }} · ±{{ $rate($order->tolerance_pct) }}%</dd></div>
+                    <div class="col-6 col-md-3"><dt>@lang('Ports')</dt><dd>{{ $names['ports'][$order->loading_port_id ?? ''] ?? '-' }} <i class="bi bi-arrow-right"></i> {{ $names['ports'][$order->destination_port_id ?? ''] ?? '-' }}</dd></div>
+                    <div class="col-6 col-md-3"><dt>@lang('Ship Mode') / @lang('Tolerance')</dt><dd>{{ __(\App\Support\OrderMerch::SHIP_MODES[$order->ship_mode ?? ''] ?? '-') }} · ±{{ $rate($order->tolerance_pct) }}%</dd></div>
                     <div class="col-6 col-md-3"><dt>@lang('Commission')</dt><dd>
                         @if (! $agency) @lang('None (direct export)')
-                        @elseif ($order->commission_basis) {{ __($bases[$order->commission_basis] ?? '') }} {{ $rate($order->commission_rate) }}
+                        @elseif ($order->commission_basis) {{ __($bases[$order->commission_basis ?? ''] ?? '') }} {{ $rate($order->commission_rate) }}
                             @if ($names['agreement']) <small class="text-muted">· {{ $names['agreement'] }}</small> @endif
                         @else <span class="text-muted">@lang('From the agreement at confirmation')</span>
                         @endif
@@ -151,15 +151,15 @@
                             @php $sized = $breakdowns->where('order_detail_id', $line->id)->sum('qty'); @endphp
                             <tr>
                                 <td>{{ $loop->iteration }}</td>
-                                <td><div class="fw-semibold">{{ $names['styles'][$line->style_id] ?? '-' }}</div><small class="text-muted">{{ $line->product?->name }}</small></td>
-                                <td>{{ $names['colors'][$line->color_id] ?? '-' }}</td>
-                                <td class="text-end">{{ $qty($line->qty) }} <small class="text-muted">{{ $names['uoms'][$line->uom_id] ?? '' }}</small>
+                                <td><div class="fw-semibold">{{ $names['styles'][$line->style_id ?? ''] ?? '-' }}</div><small class="text-muted">{{ $line->product?->name }}</small></td>
+                                <td>{{ $names['colors'][$line->color_id ?? ''] ?? '-' }}</td>
+                                <td class="text-end">{{ $qty($line->qty) }} <small class="text-muted">{{ $names['uoms'][$line->uom_id ?? ''] ?? '' }}</small>
                                     @if ($sized > 0) <div class="small {{ $sized < (float) $line->qty ? 'text-warning' : 'text-success' }}">@lang('sized') {{ $qty($sized) }}</div> @endif</td>
                                 <td class="text-end">{{ $rate($line->price) }}</td>
-                                <td>{{ $names['factories'][$line->factory_id] ?? '-' }}</td>
+                                <td>{{ $names['factories'][$line->factory_id ?? ''] ?? '-' }}</td>
                                 <td class="text-end">{{ $rate($line->factory_price) }}</td>
                                 @if ($agency)
-                                    <td>@if ($line->commission_basis) {{ __($bases[$line->commission_basis] ?? '') }} {{ $rate($line->commission_rate) }} @else <span class="text-muted">@lang('Order / agreement')</span> @endif</td>
+                                    <td>@if ($line->commission_basis) {{ __($bases[$line->commission_basis ?? ''] ?? '') }} {{ $rate($line->commission_rate) }} @else <span class="text-muted">@lang('Order / agreement')</span> @endif</td>
                                     <td class="text-end">{{ $num($line->commission_amount) }}</td>
                                 @else
                                     <td class="text-end">{{ $num(((float) $line->price - (float) $line->factory_price) * (float) $line->qty) }}</td>
@@ -209,11 +209,11 @@
                                     @php $dl = $lines->firstWhere('id', $d->order_detail_id); @endphp
                                     <tr>
                                         <td>{{ $d->delivery_no }}</td>
-                                        <td>{{ $dl ? ($names['styles'][$dl->style_id] ?? $dl->product?->name) : __('Whole order') }}</td>
+                                        <td>{{ $dl ? ($names['styles'][$dl->style_id ?? ''] ?? $dl->product?->name) : __('Whole order') }}</td>
                                         <td>{{ $d->ex_factory_on ? \Illuminate\Support\Carbon::parse($d->ex_factory_on)->format('d M Y') : '-' }}</td>
                                         <td>{{ $d->etd ? \Illuminate\Support\Carbon::parse($d->etd)->format('d M Y') : '-' }}</td>
                                         <td class="text-end">{{ $qty($d->qty) }}</td>
-                                        <td>{{ __(\App\Support\OrderMerch::SHIP_MODES[$d->ship_mode] ?? '-') }}</td>
+                                        <td>{{ __(\App\Support\OrderMerch::SHIP_MODES[$d->ship_mode ?? ''] ?? '-') }}</td>
                                         <td class="text-end text-nowrap">
                                             @if ($open && adminCan('admin.orderdelivery.edit'))
                                                 <a href="{{ route('admin.orderdelivery.edit', ['orderdelivery' => $d->id, 'return_to' => $here]) }}" class="btn btn-sm btn-outline-primary"><i class="bi bi-pencil"></i></a>
@@ -246,9 +246,9 @@
                                 @forelse ($breakdowns as $b)
                                     @php $bl = $lines->firstWhere('id', $b->order_detail_id); @endphp
                                     <tr>
-                                        <td>{{ $bl ? ($names['styles'][$bl->style_id] ?? $bl->product?->name) : '-' }}</td>
-                                        <td>{{ $names['colors'][$b->color_id] ?? '-' }}</td>
-                                        <td>{{ $names['sizes'][$b->size_id] ?? '-' }}</td>
+                                        <td>{{ $bl ? ($names['styles'][$bl->style_id ?? ''] ?? $bl->product?->name) : '-' }}</td>
+                                        <td>{{ $names['colors'][$b->color_id ?? ''] ?? '-' }}</td>
+                                        <td>{{ $names['sizes'][$b->size_id ?? ''] ?? '-' }}</td>
                                         <td class="text-end">{{ $qty($b->qty) }}</td>
                                         <td class="text-end">{{ $rate($b->price) }}</td>
                                         <td class="text-end">
@@ -307,8 +307,8 @@
                                         <td>{{ $t->name }}</td>
                                         <td>{{ \Illuminate\Support\Carbon::parse($t->planned_on)->format('d M Y') }}</td>
                                         <td>{{ $t->actual_on ? \Illuminate\Support\Carbon::parse($t->actual_on)->format('d M Y') : '-' }}</td>
-                                        <td>{{ $names['employees'][$t->responsible_id] ?? '-' }}</td>
-                                        <td>{{ $names['delays'][$t->delay_reason_id] ?? '-' }}</td>
+                                        <td>{{ $names['employees'][$t->responsible_id ?? ''] ?? '-' }}</td>
+                                        <td>{{ $names['delays'][$t->delay_reason_id ?? ''] ?? '-' }}</td>
                                         <td><span class="badge bg-{{ $state[1] }} {{ $state[1] === 'warning' ? 'text-dark' : '' }}">{{ __($state[0]) }}</span></td>
                                         <td class="text-end">
                                             @if ($open && adminCan('admin.tatask.edit'))
@@ -360,7 +360,7 @@
                                     @forelse ($shares as $s)
                                         <tr>
                                             <td>{{ $s->party_label }} <small class="text-muted">({{ $s->party_type === 'employee' ? __('Employee') : __('Agent') }})</small></td>
-                                            <td>{{ __(\App\Support\OrderMerch::SHARE_BASES[$s->basis] ?? $s->basis) }}</td>
+                                            <td>{{ __(\App\Support\OrderMerch::SHARE_BASES[$s->basis ?? ''] ?? $s->basis) }}</td>
                                             <td class="text-end">{{ $rate($s->rate) }}</td>
                                             <td class="text-end">{{ $num($s->amount) }}</td>
                                             <td class="text-end">{{ $num($s->base_amount) }}</td>

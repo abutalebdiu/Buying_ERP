@@ -197,7 +197,7 @@
                                 @foreach ($report['crawlers'] as $row)
                                     <tr>
                                         <td>{{ $row->bot }}</td>
-                                        <td>@lang(\App\Lib\Crawlers::KINDS[$row->kind] ?? $row->kind)</td>
+                                        <td>@lang(\App\Lib\Crawlers::KINDS[$row->kind ?? ''] ?? $row->kind)</td>
                                         <td class="mini-table__num">{{ $row->hits }}</td>
                                         <td class="mini-table__num">{{ showDateTime($row->last_seen) }}</td>
                                     </tr>

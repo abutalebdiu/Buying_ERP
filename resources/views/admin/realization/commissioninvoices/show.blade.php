@@ -88,7 +88,7 @@
             'addable' => ! method_exists($commissioninvoice, 'childAddable') || $commissioninvoice->childAddable('credit_debit_notes'),
             'columns' => [
                 'Note No.' => fn ($r) => $r->code,
-                'Note' => fn ($r) => __(\App\Support\Income::NOTE_TYPES[$r->note_type] ?? (string) $r->note_type),
+                'Note' => fn ($r) => __(\App\Support\Income::NOTE_TYPES[$r->note_type ?? ''] ?? (string) $r->note_type),
                 'To Party' => fn ($r) => collect([optional($r->party)->code, optional($r->party)->company_name])->filter()->implode(' - '),
                 'Issue Date' => fn ($r) => optional($r->issued_on)->format('d M Y'),
                 'Amount' => fn ($r) => \App\Lib\ErpFormat::number($r->amount, 4, 2),

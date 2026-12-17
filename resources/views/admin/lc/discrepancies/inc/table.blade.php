@@ -18,7 +18,7 @@
             <tr>
                 <td>{{ $discrepancies->firstItem() + $loop->index }}</td>
                 <td>{{ $item->lcDocumentSubmission?->code }}</td>
-                <td>{{ __(\App\Support\Lc::DISCREPANCY_KINDS[$item->kind] ?? (string) $item->kind) }}</td>
+                <td>{{ __(\App\Support\Lc::DISCREPANCY_KINDS[$item->kind ?? ''] ?? (string) $item->kind) }}</td>
                 <td>{{ $item->is_auto ? __('Yes') : __('No') }}</td>
                 <td>{{ \Illuminate\Support\Str::limit($item->description, 80) }}</td>
                 <td class="text-end">{{ \App\Lib\ErpFormat::number($item->fee, 4, 2) }}</td>

@@ -89,11 +89,11 @@ trait InspectionWorkflow
 
     public function getResultLabelAttribute(): string
     {
-        return $this->result ? __(Qc::RESULT_LABELS[$this->result] ?? $this->result) : __('In progress');
+        return $this->result ? __(Qc::RESULT_LABELS[$this->result ?? ''] ?? $this->result) : __('In progress');
     }
 
     public function getTypeLabelAttribute(): string
     {
-        return __(Qc::TYPES[$this->type] ?? (string) $this->type);
+        return __(Qc::TYPES[$this->type ?? ''] ?? (string) $this->type);
     }
 }

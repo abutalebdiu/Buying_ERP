@@ -52,7 +52,7 @@
                     </div>
                     <div class="col-12 col-md-4">
                         <dt>@lang('Condition When Given')</dt>
-                        <dd>{{ ['new' => 'New', 'good' => 'Good', 'fair' => 'Fair', 'poor' => 'Poor', 'damaged' => 'Damaged'][$assetcustody->condition_out] ?? $assetcustody->condition_out }}</dd>
+                        <dd>{{ ['new' => 'New', 'good' => 'Good', 'fair' => 'Fair', 'poor' => 'Poor', 'damaged' => 'Damaged'][$assetcustody->condition_out ?? ''] ?? $assetcustody->condition_out }}</dd>
                     </div>
                     <div class="col-12 col-md-4">
                         <dt>@lang('Returned On (blank: still held)')</dt>
@@ -60,7 +60,7 @@
                     </div>
                     <div class="col-12 col-md-4">
                         <dt>@lang('Condition on Return')</dt>
-                        <dd>{{ ['new' => 'New', 'good' => 'Good', 'fair' => 'Fair', 'poor' => 'Poor', 'damaged' => 'Damaged', 'lost' => 'Lost'][$assetcustody->condition_in] ?? $assetcustody->condition_in }}</dd>
+                        <dd>{{ ['new' => 'New', 'good' => 'Good', 'fair' => 'Fair', 'poor' => 'Poor', 'damaged' => 'Damaged', 'lost' => 'Lost'][$assetcustody->condition_in ?? ''] ?? $assetcustody->condition_in }}</dd>
                     </div>
                     <div class="col-12 col-md-4">
                         <dt>@lang('Return Note')</dt>

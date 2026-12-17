@@ -72,7 +72,7 @@ abstract class SettlementController extends Controller
             'Tnx No'           => 'tnx_no',
             'Date'             => 'date',
             $this->userType()  => fn ($s) => $s->user?->company_name ?: $s->user?->name,
-            'Type'             => fn ($s) => $labels[$s->type] ?? $s->type,
+            'Type'             => fn ($s) => $labels[$s->type ?? ''] ?? $s->type,
             'Amount'           => fn ($s) => number_format($s->amount, 2),
             'Payment Method'   => 'paymentmethod.name',
             'Account'          => 'account.title',

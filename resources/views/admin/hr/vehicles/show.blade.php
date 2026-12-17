@@ -36,7 +36,7 @@
                     </div>
                     <div class="col-12 col-md-4">
                         <dt>@lang('Fuel')</dt>
-                        <dd>{{ ['octane' => 'Octane', 'petrol' => 'Petrol', 'diesel' => 'Diesel', 'cng' => 'CNG', 'lpg' => 'LPG', 'hybrid' => 'Hybrid', 'electric' => 'Electric'][$vehicle->fuel_type] ?? $vehicle->fuel_type }}</dd>
+                        <dd>{{ ['octane' => 'Octane', 'petrol' => 'Petrol', 'diesel' => 'Diesel', 'cng' => 'CNG', 'lpg' => 'LPG', 'hybrid' => 'Hybrid', 'electric' => 'Electric'][$vehicle->fuel_type ?? ''] ?? $vehicle->fuel_type }}</dd>
                     </div>
                     <div class="col-12 col-md-4">
                         <dt>@lang('Branch')</dt>

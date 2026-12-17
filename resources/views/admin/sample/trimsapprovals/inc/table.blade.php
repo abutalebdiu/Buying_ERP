@@ -21,7 +21,7 @@
                 <td>{{ optional($item->style)->style_no }}</td>
                 <td>{{ collect([optional($item->product)->code, optional($item->product)->name])->filter()->implode(' - ') }}</td>
                 <td>{{ optional($item->submitted_on)->format('d M Y') }}</td>
-                <td>{{ ['pending' => 'Pending', 'approved' => 'Approved', 'approved_with_comments' => 'Approved with comments', 'resubmit' => 'Resubmit', 'rejected' => 'Rejected'][$item->result] ?? $item->result }}</td>
+                <td>{{ ['pending' => 'Pending', 'approved' => 'Approved', 'approved_with_comments' => 'Approved with comments', 'resubmit' => 'Resubmit', 'rejected' => 'Rejected'][$item->result ?? ''] ?? $item->result }}</td>
                 <td>{{ optional($item->result_on)->format('d M Y') }}</td>
                 <td>{{ optional($item->entryuser)->name }}</td>
                 <td><span class="btn btn-{{ statusButton($item->status) }} btn-sm">{{ $item->status }}</span></td>

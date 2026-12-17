@@ -20,7 +20,7 @@
             <tr>
                 <td>{{ $bankfacilities->firstItem() + $loop->index }}</td>
                 <td>{{ $item->bank_name }}</td>
-                <td>{{ __(\App\Support\Lc::FACILITY_TYPES[$item->facility_type] ?? (string) $item->facility_type) }}</td>
+                <td>{{ __(\App\Support\Lc::FACILITY_TYPES[$item->facility_type ?? ''] ?? (string) $item->facility_type) }}</td>
                 <td>{{ $item->currency?->code }}</td>
                 <td class="text-end">{{ \App\Lib\ErpFormat::number($item->limit_amount, 4, 2) }}</td>
                 <td class="text-end">{{ \App\Lib\ErpFormat::number($item->base_amount, 2, 2) }}</td>

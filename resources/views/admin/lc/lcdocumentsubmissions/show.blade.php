@@ -87,7 +87,7 @@
             'locked' => (bool) (method_exists($lcdocumentsubmission, 'childLocked') ? $lcdocumentsubmission->childLocked('discrepancies') : $lcdocumentsubmission->children_locked),
             'addable' => ! method_exists($lcdocumentsubmission, 'childAddable') || $lcdocumentsubmission->childAddable('discrepancies'),
             'columns' => [
-                'Discrepancy' => fn ($r) => __(\App\Support\Lc::DISCREPANCY_KINDS[$r->kind] ?? (string) $r->kind),
+                'Discrepancy' => fn ($r) => __(\App\Support\Lc::DISCREPANCY_KINDS[$r->kind ?? ''] ?? (string) $r->kind),
                 'Found by System' => fn ($r) => $r->is_auto ? __('Yes') : __('No'),
                 'Details' => fn ($r) => \Illuminate\Support\Str::limit($r->description, 80),
                 'Discrepancy Fee' => fn ($r) => \App\Lib\ErpFormat::number($r->fee, 4, 2),

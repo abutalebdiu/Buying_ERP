@@ -20,7 +20,7 @@
                 <td>{{ $item->code }}</td>
                 <td>{{ $item->name }}</td>
                 <td>{{ optional($item->country)->name }}</td>
-                <td>{{ ['sea' => 'Sea port', 'air' => 'Airport', 'land' => 'Land port'][$item->type] ?? $item->type }}</td>
+                <td>{{ ['sea' => 'Sea port', 'air' => 'Airport', 'land' => 'Land port'][$item->type ?? ''] ?? $item->type }}</td>
                 <td>{{ optional($item->entryuser)->name }}</td>
                 <td><span class="btn btn-{{ statusButton($item->status) }} btn-sm">{{ $item->status }}</span></td>
                 <td class="text-end">

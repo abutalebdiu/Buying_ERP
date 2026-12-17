@@ -7,7 +7,7 @@
     $bal = Hr::tripBalance((object) $item->getAttributes());
     $over = $item->stage === 'approved' && $item->to_on && $item->to_on->lt(today());
     $cards = [
-        ['Stage', Hr::label(Hr::TRAVEL_STAGES, $item->stage), $item->approved_at ? __('Approved :d by :n', ['d' => $item->approved_at->format('d M Y'), 'n' => optional($item->approvedBy)->name ?? '-']) : ($item->reject_reason ?: __('Entered by :n', ['n' => optional($item->entryuser)->name ?? '-'])), 'bi-flag', Hr::BADGES[$item->stage] ?? 'secondary'],
+        ['Stage', Hr::label(Hr::TRAVEL_STAGES, $item->stage), $item->approved_at ? __('Approved :d by :n', ['d' => $item->approved_at->format('d M Y'), 'n' => optional($item->approvedBy)->name ?? '-']) : ($item->reject_reason ?: __('Entered by :n', ['n' => optional($item->entryuser)->name ?? '-'])), 'bi-flag', Hr::BADGES[$item->stage ?? ''] ?? 'secondary'],
         ['Days', $item->from_on && $item->to_on ? (int) $item->from_on->diffInDays($item->to_on) + 1 : '-', $item->from_on ? $item->from_on->format('d M') . ' - ' . optional($item->to_on)->format('d M Y') : '', 'bi-calendar-range', 'info'],
         ['Advance (BDT)', number_format((float) $item->advance, 2), __('Estimated cost :e', ['e' => number_format((float) $item->estimated_cost, 2)]), 'bi-cash', 'primary'],
         ['Balance (BDT)', $bal === null ? '-' : number_format(abs($bal), 2), $bal === null ? ($over ? __('Trip is over: settle it') : __('After settlement')) : ($bal > 0 ? __('To pay the employee') : ($bal < 0 ? __('Employee returns this') : __('Advance covered it'))), 'bi-arrow-left-right', $bal === null ? ($over ? 'danger' : 'secondary') : ($bal == 0 ? 'success' : 'warning')],

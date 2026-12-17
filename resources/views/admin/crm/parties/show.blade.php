@@ -26,7 +26,7 @@
                         <h5 class="erp-title">{{ $party->company_name ?: $party->name }}</h5>
                         <div class="erp-sub">
                             {{ $party->code ?: '#' . $party->id }} ·
-                            <span class="badge bg-primary-subtle text-primary-emphasis">@lang($types[$party->type] ?? ucfirst((string) $party->type))</span>
+                            <span class="badge bg-primary-subtle text-primary-emphasis">@lang($types[$party->type ?? ''] ?? ucfirst((string) $party->type))</span>
                             @if ($party->is_bonded) <span class="badge bg-info-subtle text-info-emphasis">@lang('Bonded')</span> @endif
                             <span class="badge bg-{{ (int) $party->status === 1 ? 'success' : 'secondary' }}">{{ (int) $party->status === 1 ? __('Active') : __('Inactive') }}</span>
                         </div>

@@ -40,7 +40,7 @@
                                     <td><select name="rows[{{ $i }}][defect_code_id]" class="form-select form-select-sm{{ $bad($f('defect_code_id')) }}">
                                         <option value="">@lang('Select one')</option>
                                         @foreach ($codes as $c)
-                                            <option value="{{ $c->id }}" @selected((string) $o('defect_code_id') === (string) $c->id) @disabled(in_array((string) $c->id, $taken, true))>{{ collect([$c->code, $c->name])->filter()->implode(' - ') }}{{ $c->severity ? ' (' . __($sev[$c->severity] ?? $c->severity) . ')' : '' }}{{ in_array((string) $c->id, $taken, true) ? ' · ' . __('already recorded') : '' }}</option>
+                                            <option value="{{ $c->id }}" @selected((string) $o('defect_code_id') === (string) $c->id) @disabled(in_array((string) $c->id, $taken, true))>{{ collect([$c->code, $c->name])->filter()->implode(' - ') }}{{ $c->severity ? ' (' . __($sev[$c->severity ?? ''] ?? $c->severity) . ')' : '' }}{{ in_array((string) $c->id, $taken, true) ? ' · ' . __('already recorded') : '' }}</option>
                                         @endforeach
                                     </select></td>
                                     <td><select name="rows[{{ $i }}][severity]" class="form-select form-select-sm{{ $bad($f('severity')) }}">

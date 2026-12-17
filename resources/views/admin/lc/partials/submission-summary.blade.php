@@ -41,7 +41,7 @@
                 <div class="fw-semibold mb-1"><i class="bi bi-exclamation-octagon"></i> @lang('The bank may refuse these documents or charge a fee until the buyer accepts the discrepancies:')</div>
                 <ul class="mb-0 ps-3">
                     @foreach ($open as $x)
-                        <li>{{ __(Lc::DISCREPANCY_KINDS[$x->kind] ?? 'Other') }}: {{ $x->description }}</li>
+                        <li>{{ __(Lc::DISCREPANCY_KINDS[$x->kind ?? ''] ?? 'Other') }}: {{ $x->description }}</li>
                     @endforeach
                 </ul>
             </div>

@@ -35,7 +35,7 @@ class SharesWithinCommission implements ValidationRule
 
             return;
         }
-        $amount = \App\Traits\ComputesCommissionShare::amountFor($order, $this->basis, (float) $value);
+        $amount = \App\Models\Merchandising\CommissionShare::amountFor($order, $this->basis, (float) $value);
         $others = (float) DB::table('commission_shares')->whereNull('deleted_at')->where('order_id', $order->id)
             ->when($this->exceptId, fn ($q) => $q->where('id', '!=', $this->exceptId))->sum('amount');
         if ($others + $amount > $total + 0.00005) {

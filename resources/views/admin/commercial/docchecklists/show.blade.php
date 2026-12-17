@@ -32,7 +32,7 @@
                     </div>
                     <div class="col-12 col-md-4">
                         <dt>@lang('Document')</dt>
-                        <dd>{{ __(\App\Support\Export::DOC_TYPES[$docchecklist->doc_type] ?? (string) $docchecklist->doc_type) }}</dd>
+                        <dd>{{ __(\App\Support\Export::DOC_TYPES[$docchecklist->doc_type ?? ''] ?? (string) $docchecklist->doc_type) }}</dd>
                     </div>
                     <div class="col-12 col-md-4">
                         <dt>@lang('Required by Bank')</dt>

@@ -21,8 +21,8 @@
             <tr>
                 <td>{{ $reportschedules->firstItem() + $loop->index }}</td>
                 <td>{{ $item->name }}</td>
-                <td>{{ __(\App\Support\Board::MAIL_REPORTS[$item->report_code][0] ?? $item->report_code) }}</td>
-                <td>{{ __(\App\Support\Board::FREQUENCIES[$item->frequency] ?? $item->frequency) }}</td>
+                <td>{{ __(\App\Support\Board::MAIL_REPORTS[$item->report_code ?? ''][0] ?? $item->report_code) }}</td>
+                <td>{{ __(\App\Support\Board::FREQUENCIES[$item->frequency ?? ''] ?? $item->frequency) }}</td>
                 <td>{{ $item->send_at }}</td>
                 <td>{{ \Illuminate\Support\Str::limit($item->recipients, 80) }}</td>
                 <td>{{ optional($item->last_run_at)->format('d M Y h:i A') }}</td>

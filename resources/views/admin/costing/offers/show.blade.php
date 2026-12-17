@@ -24,7 +24,7 @@
                             @if ($offer->revision)<span class="badge bg-light text-dark border ms-1">@lang('Revision') {{ $offer->revision }}</span>@endif
                         </h5>
                         <div class="erp-sub">{{ collect([$offer->customer?->code, $offer->customer?->company_name ?: $offer->customer?->name])->filter()->implode(' - ') }}
-                            @if ($offer->business_model) · {{ __(\App\Support\OrderMerch::MODELS[$offer->business_model] ?? $offer->business_model) }} @endif</div>
+                            @if ($offer->business_model) · {{ __(\App\Support\OrderMerch::MODELS[$offer->business_model ?? ''] ?? $offer->business_model) }} @endif</div>
                     </div>
                 </div>
                 <div class="d-flex flex-wrap gap-2">
@@ -127,7 +127,7 @@
                                     <td class="text-end">{{ (float) $l->factory_price ? $rate($l->factory_price) : '-' }}</td>
                                     <td class="text-end">{{ (float) $l->factory_price ? number_format($value - round((float) $l->qty * (float) $l->factory_price, 2), 2) : '-' }}</td>
                                 @endif
-                                @if ($agency)<td>{{ $l->commission_basis ? __($bases[$l->commission_basis] ?? $l->commission_basis) . ' ' . $rate($l->commission_rate) : '-' }}</td>@endif
+                                @if ($agency)<td>{{ $l->commission_basis ? __($bases[$l->commission_basis ?? ''] ?? $l->commission_basis) . ' ' . $rate($l->commission_rate) : '-' }}</td>@endif
                                 <td>{{ $l->note }}</td>
                             </tr>
                         @endforeach

@@ -77,7 +77,7 @@
     </div>
     <div class="card-body">
         <dl class="row erp-detail mb-0">
-            <div class="col-6 col-md-3"><dt>@lang('Model')</dt><dd>{{ __(\App\Support\OrderMerch::MODELS[$item->business_model] ?? '-') }}</dd></div>
+            <div class="col-6 col-md-3"><dt>@lang('Model')</dt><dd>{{ __(\App\Support\OrderMerch::MODELS[$item->business_model ?? ''] ?? '-') }}</dd></div>
             <div class="col-6 col-md-3"><dt>@lang('Order Status')</dt><dd>{{ __($order->order_status ?? 'Draft') }}</dd></div>
             <div class="col-12 col-md-6"><dt>@lang('Who pays the factory')</dt><dd>
                 @if ($commissionOnly)

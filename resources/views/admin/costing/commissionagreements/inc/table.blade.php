@@ -26,9 +26,9 @@
                 <td>{{ $item->code }}</td>
                 <td>{{ collect([optional($item->buyer)->code, optional($item->buyer)->company_name])->filter()->implode(' - ') }}</td>
                 <td>{{ collect([optional($item->factory)->code, optional($item->factory)->company_name])->filter()->implode(' - ') }}</td>
-                <td>{{ ['pass_through' => 'Full payment through buying house', 'commission_only' => 'Commission only (buyer pays factory direct)'][$item->money_path] ?? $item->money_path }}</td>
-                <td>{{ ['buyer' => 'Buyer pays', 'factory' => 'Factory pays'][$item->payer] ?? $item->payer }}</td>
-                <td>{{ ['percent' => 'Percent of FOB', 'per_piece' => 'Per piece', 'per_dozen' => 'Per dozen', 'per_order' => 'Per order (fixed)'][$item->basis] ?? $item->basis }}</td>
+                <td>{{ ['pass_through' => 'Full payment through buying house', 'commission_only' => 'Commission only (buyer pays factory direct)'][$item->money_path ?? ''] ?? $item->money_path }}</td>
+                <td>{{ ['buyer' => 'Buyer pays', 'factory' => 'Factory pays'][$item->payer ?? ''] ?? $item->payer }}</td>
+                <td>{{ ['percent' => 'Percent of FOB', 'per_piece' => 'Per piece', 'per_dozen' => 'Per dozen', 'per_order' => 'Per order (fixed)'][$item->basis ?? ''] ?? $item->basis }}</td>
                 <td class="text-end">{{ \App\Lib\ErpFormat::number($item->rate, 6, 2) }}</td>
                 <td>{{ $item->currency?->code }}</td>
                 <td>{{ optional($item->valid_from)->format('d M Y') }}</td>

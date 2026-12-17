@@ -35,7 +35,7 @@
                 </td>
                 <td class="text-wrap">
                     {{ \Illuminate\Support\Str::limit($lead->subject, 60) }}
-                    <div class="small text-muted">@lang(\App\Models\Website\WebsiteLead::TYPES[$lead->type] ?? $lead->type)</div>
+                    <div class="small text-muted">@lang(\App\Models\Website\WebsiteLead::TYPES[$lead->type ?? ''] ?? $lead->type)</div>
                 </td>
                 <td>{{ $lead->source }}</td>
                 <td>

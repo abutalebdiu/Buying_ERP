@@ -32,7 +32,7 @@
                     </div>
                     <div class="col-12 col-md-4">
                         <dt>@lang('Certificate')</dt>
-                        <dd>{{ __(\App\Support\Export::COO_TYPES[$coorecord->type] ?? (string) $coorecord->type) }}</dd>
+                        <dd>{{ __(\App\Support\Export::COO_TYPES[$coorecord->type ?? ''] ?? (string) $coorecord->type) }}</dd>
                     </div>
                     <div class="col-12 col-md-4">
                         <dt>@lang('Certificate No.')</dt>

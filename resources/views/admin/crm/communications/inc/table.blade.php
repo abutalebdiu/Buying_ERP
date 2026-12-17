@@ -21,9 +21,9 @@
         @forelse($communications as $item)
             <tr>
                 <td>{{ $communications->firstItem() + $loop->index }}</td>
-                <td>{{ ['App\\Models\\User' => 'Party'][$item->related_type] ?? $item->related_type }}</td>
+                <td>{{ ['App\\Models\\User' => 'Party'][$item->related_type ?? ''] ?? $item->related_type }}</td>
                 <td>{{ collect([optional($item->related)->code, optional($item->related)->company_name])->filter()->implode(' - ') }}</td>
-                <td>{{ ['call' => 'Phone call', 'meeting' => 'Meeting', 'email' => 'Email', 'visit' => 'Visit', 'video' => 'Video call', 'message' => 'Message'][$item->type] ?? $item->type }}</td>
+                <td>{{ ['call' => 'Phone call', 'meeting' => 'Meeting', 'email' => 'Email', 'visit' => 'Visit', 'video' => 'Video call', 'message' => 'Message'][$item->type ?? ''] ?? $item->type }}</td>
                 <td>{{ $item->subject }}</td>
                 <td>{{ \Illuminate\Support\Str::limit($item->body, 80) }}</td>
                 <td>{{ optional($item->happened_at)->format('d M Y h:i A') }}</td>

@@ -28,7 +28,7 @@
                 <td>{{ $item->booking_no }}</td>
                 <td>{{ optional($item->booked_on)->format('d M Y') }}</td>
                 <td>{{ optional($item->cut_off)->format('d M Y h:i A') }}</td>
-                <td>{{ __(\App\Support\Logistics::containerTypes()[$item->container_type] ?? (string) $item->container_type) }}</td>
+                <td>{{ __(\App\Support\Logistics::containerTypes()[$item->container_type ?? ''] ?? (string) $item->container_type) }}</td>
                 <td class="text-end">{{ $item->container_qty }}</td>
                 <td>{{ optional($item->etd)->format('d M Y') }}</td>
                 <td>{{ optional($item->entryuser)->name }}</td>

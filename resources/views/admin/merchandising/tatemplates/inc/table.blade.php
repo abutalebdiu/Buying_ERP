@@ -17,7 +17,7 @@
             <tr>
                 <td>{{ $tatemplates->firstItem() + $loop->index }}</td>
                 <td>{{ $item->name }}</td>
-                <td>{{ ['agency' => 'Buying house commission', 'direct' => 'Direct export', 'both' => 'Both'][$item->business_model] ?? $item->business_model }}</td>
+                <td>{{ ['agency' => 'Buying house commission', 'direct' => 'Direct export', 'both' => 'Both'][$item->business_model ?? ''] ?? $item->business_model }}</td>
                 <td class="text-end">{{ $item->lead_days }}</td>
                 <td>{{ optional($item->entryuser)->name }}</td>
                 <td><span class="btn btn-{{ statusButton($item->status) }} btn-sm">{{ $item->status }}</span></td>

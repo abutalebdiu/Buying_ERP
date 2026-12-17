@@ -19,9 +19,9 @@
         @forelse($permits as $item)
             <tr>
                 <td>{{ $permits->firstItem() + $loop->index }}</td>
-                <td>{{ __(\App\Support\Export::PERMIT_TYPES[$item->permit_type] ?? (string) $item->permit_type) }}</td>
+                <td>{{ __(\App\Support\Export::PERMIT_TYPES[$item->permit_type ?? ''] ?? (string) $item->permit_type) }}</td>
                 <td>{{ $item->number }}</td>
-                <td>{{ __(\App\Support\Export::PERMIT_FOR[$item->related_type] ?? (string) $item->related_type) }}</td>
+                <td>{{ __(\App\Support\Export::PERMIT_FOR[$item->related_type ?? ''] ?? (string) $item->related_type) }}</td>
                 <td>{{ $item->target_label }}</td>
                 <td>{{ optional($item->issued_on)->format('d M Y') }}</td>
                 <td>{{ optional($item->expires_on)->format('d M Y') }}</td>

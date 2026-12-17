@@ -28,7 +28,7 @@
                 <dl class="row erp-detail mb-0">
                     <div class="col-12 col-md-4">
                         <dt>@lang('Party Type')</dt>
-                        <dd>{{ ['App\\Models\\User' => 'Party'][$communication->related_type] ?? $communication->related_type }}</dd>
+                        <dd>{{ ['App\\Models\\User' => 'Party'][$communication->related_type ?? ''] ?? $communication->related_type }}</dd>
                     </div>
                     <div class="col-12 col-md-4">
                         <dt>@lang('Party')</dt>
@@ -36,7 +36,7 @@
                     </div>
                     <div class="col-12 col-md-4">
                         <dt>@lang('Type')</dt>
-                        <dd>{{ ['call' => 'Phone call', 'meeting' => 'Meeting', 'email' => 'Email', 'visit' => 'Visit', 'video' => 'Video call', 'message' => 'Message'][$communication->type] ?? $communication->type }}</dd>
+                        <dd>{{ ['call' => 'Phone call', 'meeting' => 'Meeting', 'email' => 'Email', 'visit' => 'Visit', 'video' => 'Video call', 'message' => 'Message'][$communication->type ?? ''] ?? $communication->type }}</dd>
                     </div>
                     <div class="col-12 col-md-4">
                         <dt>@lang('Subject')</dt>

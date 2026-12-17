@@ -36,7 +36,7 @@
                     </div>
                     <div class="col-12 col-md-4">
                         <dt>@lang('Type')</dt>
-                        <dd>{{ ['lc_sight' => 'LC at sight', 'lc_usance' => 'LC usance', 'tt_advance' => 'TT in advance', 'tt_after' => 'TT after shipment', 'dp' => 'D/P', 'da' => 'D/A', 'cad' => 'CAD', 'open' => 'Open account'][$paymentterm->type] ?? $paymentterm->type }}</dd>
+                        <dd>{{ ['lc_sight' => 'LC at sight', 'lc_usance' => 'LC usance', 'tt_advance' => 'TT in advance', 'tt_after' => 'TT after shipment', 'dp' => 'D/P', 'da' => 'D/A', 'cad' => 'CAD', 'open' => 'Open account'][$paymentterm->type ?? ''] ?? $paymentterm->type }}</dd>
                     </div>
                     <div class="col-12 col-md-4">
                         <dt>@lang('Days')</dt>

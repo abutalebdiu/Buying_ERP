@@ -137,7 +137,7 @@
                                     @foreach ($failures as $f)
                                         <tr>
                                             <td class="text-start text-nowrap">{{ \Carbon\Carbon::parse($f->created_at)->format('d M Y h:i A') }}</td>
-                                            <td class="text-start"><span class="badge bg-{{ $evColor[$f->event] ?? 'secondary' }}">{{ __(ucfirst($f->event)) }}</span></td>
+                                            <td class="text-start"><span class="badge bg-{{ $evColor[$f->event ?? ''] ?? 'secondary' }}">{{ __(ucfirst($f->event)) }}</span></td>
                                             <td class="text-start">{{ $f->username ?: '—' }}</td>
                                             <td class="text-start">{{ $f->guard === 'admin' ? __('Admin panel') : __('Employee portal') }}</td>
                                             <td class="text-start">{{ $f->ip }}</td>

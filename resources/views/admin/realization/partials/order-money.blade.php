@@ -102,8 +102,8 @@
                 <h6 class="small fw-semibold text-muted text-uppercase mt-3">@lang('Buyer claims')</h6>
                 @foreach ($claims as $c)
                     <div class="d-flex justify-content-between small mb-1">
-                        <span>@if (adminCan('admin.buyerclaim.show'))<a href="{{ route('admin.buyerclaim.show', $c->id) }}">{{ $c->code }}</a>@else{{ $c->code }}@endif · {{ __(Income::CLAIM_TYPES[$c->claim_type] ?? (string) $c->claim_type) }}</span>
-                        <span>{!! Income::badge($c->stage, __(Income::CLAIM_STAGES[$c->stage] ?? $c->stage)) !!} {{ Export::currencyCode($c->currency_id) }} {{ Export::money((float) $c->agreed_amount > 0 ? $c->agreed_amount : $c->claimed_amount) }}</span>
+                        <span>@if (adminCan('admin.buyerclaim.show'))<a href="{{ route('admin.buyerclaim.show', $c->id) }}">{{ $c->code }}</a>@else{{ $c->code }}@endif · {{ __(Income::CLAIM_TYPES[$c->claim_type ?? ''] ?? (string) $c->claim_type) }}</span>
+                        <span>{!! Income::badge($c->stage, __(Income::CLAIM_STAGES[$c->stage ?? ''] ?? $c->stage)) !!} {{ Export::currencyCode($c->currency_id) }} {{ Export::money((float) $c->agreed_amount > 0 ? $c->agreed_amount : $c->claimed_amount) }}</span>
                     </div>
                 @endforeach
             @endif

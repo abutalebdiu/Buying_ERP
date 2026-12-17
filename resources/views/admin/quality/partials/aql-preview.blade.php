@@ -12,7 +12,7 @@
     <div class="card-header d-flex flex-wrap align-items-center gap-2">
         <span class="erp-icon erp-icon-sm"><i class="bi bi-table"></i></span>
         <h6 class="erp-title mb-0">@lang('Sampling with this plan')</h6>
-        <span class="badge bg-light text-dark">{{ __($levels[$item->inspection_level] ?? $item->inspection_level) }}</span>
+        <span class="badge bg-light text-dark">{{ __($levels[$item->inspection_level ?? ''] ?? $item->inspection_level) }}</span>
         <span class="small text-muted">@lang('ISO 2859-1 · single sampling · normal inspection')</span>
     </div>
     <div class="card-body">

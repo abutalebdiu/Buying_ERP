@@ -67,7 +67,7 @@ class TaxDeduction extends Model
         $existing = self::where('payment_table', $paymentTable)->where('payment_id', $paymentId)->get();
 
         foreach ($existing as $deduction) {
-            $moduleId = self::MODULE_IDS[$deduction->direction][$deduction->tax_type] ?? null;
+            $moduleId = self::MODULE_IDS[$deduction->direction ?? ''][$deduction->tax_type ?? ''] ?? null;
 
             if ($moduleId) {
                 // Matched on module AND row id together: module_invoice_id is

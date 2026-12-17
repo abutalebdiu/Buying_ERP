@@ -36,7 +36,7 @@
                     </div>
                     <div class="col-12 col-md-4">
                         <dt>@lang('Severity')</dt>
-                        <dd>{{ ['critical' => 'Critical', 'major' => 'Major', 'minor' => 'Minor'][$inspectiondefect->severity] ?? $inspectiondefect->severity }}</dd>
+                        <dd>{{ ['critical' => 'Critical', 'major' => 'Major', 'minor' => 'Minor'][$inspectiondefect->severity ?? ''] ?? $inspectiondefect->severity }}</dd>
                     </div>
                     <div class="col-12 col-md-4">
                         <dt>@lang('Found')</dt>

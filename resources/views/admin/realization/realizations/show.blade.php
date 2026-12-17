@@ -91,7 +91,7 @@
             'locked' => (bool) (method_exists($realization, 'childLocked') ? $realization->childLocked('realization_distributions') : $realization->children_locked),
             'addable' => ! method_exists($realization, 'childAddable') || $realization->childAddable('realization_distributions'),
             'columns' => [
-                'Goes To' => fn ($r) => __(\App\Support\Income::DIST_HEADS[$r->head] ?? (string) $r->head),
+                'Goes To' => fn ($r) => __(\App\Support\Income::DIST_HEADS[$r->head ?? ''] ?? (string) $r->head),
                 'Settles' => fn ($r) => $r->reference_label,
                 'Amount' => fn ($r) => \App\Lib\ErpFormat::number($r->amount, 4, 2),
                 'In BDT' => fn ($r) => \App\Lib\ErpFormat::number($r->base_amount, 2, 2),

@@ -15,8 +15,8 @@
     $finisher = $item->finished_by ? DB::table('admins')->where('id', $item->finished_by)->value('name') : null;
     $openCapas = DB::table('capas')->where('inspection_id', $item->id)->whereNull('deleted_at')->whereNull('closed_on')->count();
     $allCapas = DB::table('capas')->where('inspection_id', $item->id)->whereNull('deleted_at')->count();
-    $levelName = $item->aqlPlan ? (config('crud.column_options.aql_plans.inspection_level')[$item->aqlPlan->inspection_level] ?? $item->aqlPlan->inspection_level) : null;
-    $resultColor = $finished ? (Qc::RESULT_COLORS[$item->result] ?? 'secondary') : 'warning';
+    $levelName = $item->aqlPlan ? (config('crud.column_options.aql_plans.inspection_level')[$item->aqlPlan->inspection_level ?? ''] ?? $item->aqlPlan->inspection_level) : null;
+    $resultColor = $finished ? (Qc::RESULT_COLORS[$item->result ?? ''] ?? 'secondary') : 'warning';
 @endphp
 
 <div class="row g-3 mt-0">

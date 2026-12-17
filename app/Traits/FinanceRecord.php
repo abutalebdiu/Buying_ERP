@@ -77,7 +77,7 @@ trait FinanceRecord
 
     protected static function fillPostingRules($row): void
     {
-        $row->description = $row->description ?: (Finance::EVENTS[$row->event][0] ?? null);
+        $row->description = $row->description ?: (Finance::EVENTS[$row->event ?? ''][0] ?? null);
         if ($row->business_model === 'direct') {
             $row->money_path = 'any';
         }

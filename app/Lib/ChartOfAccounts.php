@@ -276,7 +276,7 @@ class ChartOfAccounts
         $linked = 0;
 
         foreach (Account::whereNull('ledger_account_id')->get() as $account) {
-            if ($code = self::TAX_ACCOUNTS[$account->title] ?? null) {
+            if ($code = self::TAX_ACCOUNTS[$account->title ?? ''] ?? null) {
                 $account->forceFill(['ledger_account_id' => $byCode[$code] ?? null])->save();
                 $linked++;
                 continue;

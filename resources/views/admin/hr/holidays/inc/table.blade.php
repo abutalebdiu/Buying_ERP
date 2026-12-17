@@ -18,7 +18,7 @@
                 <td>{{ $holidays->firstItem() + $loop->index }}</td>
                 <td>{{ optional($item->holiday_on)->format('d M Y') }}</td>
                 <td>{{ $item->name }}</td>
-                <td>{{ ['public' => 'Public holiday', 'festival' => 'Festival', 'weekly' => 'Weekly off', 'company' => 'Company holiday'][$item->type] ?? $item->type }}</td>
+                <td>{{ ['public' => 'Public holiday', 'festival' => 'Festival', 'weekly' => 'Weekly off', 'company' => 'Company holiday'][$item->type ?? ''] ?? $item->type }}</td>
                 <td>{{ optional($item->entryuser)->name }}</td>
                 <td><span class="btn btn-{{ statusButton($item->status) }} btn-sm">{{ $item->status }}</span></td>
                 <td class="text-end">

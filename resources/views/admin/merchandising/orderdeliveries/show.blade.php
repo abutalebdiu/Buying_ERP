@@ -52,7 +52,7 @@
                     </div>
                     <div class="col-12 col-md-4">
                         <dt>@lang('Ship Mode')</dt>
-                        <dd>{{ ['sea' => 'Sea', 'air' => 'Air', 'sea_air' => 'Sea-air', 'road' => 'Road', 'courier' => 'Courier'][$orderdelivery->ship_mode] ?? $orderdelivery->ship_mode }}</dd>
+                        <dd>{{ ['sea' => 'Sea', 'air' => 'Air', 'sea_air' => 'Sea-air', 'road' => 'Road', 'courier' => 'Courier'][$orderdelivery->ship_mode ?? ''] ?? $orderdelivery->ship_mode }}</dd>
                     </div>
                     <div class="col-12 col-md-4">
                         <dt>@lang('Destination Port')</dt>

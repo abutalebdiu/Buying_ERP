@@ -56,7 +56,7 @@
                     </div>
                     <div class="col-12 col-md-4">
                         <dt>@lang('Gender')</dt>
-                        <dd>{{ ['men' => 'Men', 'women' => 'Women', 'boys' => 'Boys', 'girls' => 'Girls', 'unisex' => 'Unisex', 'kids' => 'Kids', 'baby' => 'Baby'][$style->gender] ?? $style->gender }}</dd>
+                        <dd>{{ ['men' => 'Men', 'women' => 'Women', 'boys' => 'Boys', 'girls' => 'Girls', 'unisex' => 'Unisex', 'kids' => 'Kids', 'baby' => 'Baby'][$style->gender ?? ''] ?? $style->gender }}</dd>
                     </div>
                     <div class="col-12 col-md-4">
                         <dt>@lang('Composition')</dt>
@@ -143,7 +143,7 @@
                 'Qty' => fn ($r) => \App\Lib\ErpFormat::number($r->qty, 3, 2),
                 'Required On' => fn ($r) => optional($r->required_on)->format('d M Y'),
                 'Sent On' => fn ($r) => optional($r->sent_on)->format('d M Y'),
-                'Result' => fn ($r) => ['pending' => 'Pending', 'approved' => 'Approved', 'approved_with_comments' => 'Approved with comments', 'resubmit' => 'Resubmit', 'rejected' => 'Rejected'][$r->result] ?? $r->result,
+                'Result' => fn ($r) => ['pending' => 'Pending', 'approved' => 'Approved', 'approved_with_comments' => 'Approved with comments', 'resubmit' => 'Resubmit', 'rejected' => 'Rejected'][$r->result ?? ''] ?? $r->result,
                 'Status' => fn ($r) => $r->status,
             ],
         ])
@@ -156,7 +156,7 @@
                 'Color' => fn ($r) => collect([optional($r->color)->code, optional($r->color)->name])->filter()->implode(' - '),
                 'Submit No' => fn ($r) => $r->submit_no,
                 'Submitted On' => fn ($r) => optional($r->submitted_on)->format('d M Y'),
-                'Result' => fn ($r) => ['pending' => 'Pending', 'approved' => 'Approved', 'approved_with_comments' => 'Approved with comments', 'resubmit' => 'Resubmit', 'rejected' => 'Rejected'][$r->result] ?? $r->result,
+                'Result' => fn ($r) => ['pending' => 'Pending', 'approved' => 'Approved', 'approved_with_comments' => 'Approved with comments', 'resubmit' => 'Resubmit', 'rejected' => 'Rejected'][$r->result ?? ''] ?? $r->result,
                 'Result On' => fn ($r) => optional($r->result_on)->format('d M Y'),
                 'Factory' => fn ($r) => collect([optional($r->factory)->code, optional($r->factory)->company_name])->filter()->implode(' - '),
                 'Status' => fn ($r) => $r->status,
@@ -170,7 +170,7 @@
             'columns' => [
                 'Product' => fn ($r) => collect([optional($r->product)->code, optional($r->product)->name])->filter()->implode(' - '),
                 'Submitted On' => fn ($r) => optional($r->submitted_on)->format('d M Y'),
-                'Result' => fn ($r) => ['pending' => 'Pending', 'approved' => 'Approved', 'approved_with_comments' => 'Approved with comments', 'resubmit' => 'Resubmit', 'rejected' => 'Rejected'][$r->result] ?? $r->result,
+                'Result' => fn ($r) => ['pending' => 'Pending', 'approved' => 'Approved', 'approved_with_comments' => 'Approved with comments', 'resubmit' => 'Resubmit', 'rejected' => 'Rejected'][$r->result ?? ''] ?? $r->result,
                 'Result On' => fn ($r) => optional($r->result_on)->format('d M Y'),
                 'Status' => fn ($r) => $r->status,
             ],

@@ -19,11 +19,11 @@
         @forelse($dataimports as $item)
             <tr>
                 <td>{{ $dataimports->firstItem() + $loop->index }}</td>
-                <td>{{ __(\App\Support\Import::TYPES[$item->type][0] ?? $item->type) }}</td>
+                <td>{{ __(\App\Support\Import::TYPES[$item->type ?? ''][0] ?? $item->type) }}</td>
                 <td>{{ $item->original_name }}</td>
                 <td class="text-end">{{ $item->rows_total }}</td>
                 <td class="text-end">{{ $item->rows_ok }}</td>
-                <td><span class="badge bg-{{ ['imported' => 'success', 'checked' => 'info', 'has_errors' => 'danger'][$item->stage] ?? 'secondary' }}">{{ __(\App\Support\Import::STAGES[$item->stage] ?? $item->stage) }}</span></td>
+                <td><span class="badge bg-{{ ['imported' => 'success', 'checked' => 'info', 'has_errors' => 'danger'][$item->stage ?? ''] ?? 'secondary' }}">{{ __(\App\Support\Import::STAGES[$item->stage ?? ''] ?? $item->stage) }}</span></td>
                 <td>{{ optional($item->importedBy)->name }}</td>
                 <td>{{ optional($item->entryuser)->name }}</td>
                 <td><span class="btn btn-{{ statusButton($item->status) }} btn-sm">{{ $item->status }}</span></td>

@@ -22,10 +22,10 @@
                 <td>{{ $costsheets->firstItem() + $loop->index }}</td>
                 <td>{{ $item->code }}</td>
                 <td>{{ optional($item->style)->style_no }}</td>
-                <td>{{ ['commission' => 'Buying house commission', 'direct_export' => 'Direct export'][$item->business_model] ?? $item->business_model }}</td>
+                <td>{{ ['commission' => 'Buying house commission', 'direct_export' => 'Direct export'][$item->business_model ?? ''] ?? $item->business_model }}</td>
                 <td class="text-end">{{ \App\Lib\ErpFormat::number($item->qty, 3, 2) }}</td>
                 <td class="text-end">{{ \App\Lib\ErpFormat::number($item->final_price, 4, 2) }}</td>
-                <td>{{ ['percent' => 'Percent of FOB', 'per_piece' => 'Per piece', 'per_dozen' => 'Per dozen', 'per_order' => 'Per order (fixed)'][$item->commission_basis] ?? $item->commission_basis }}</td>
+                <td>{{ ['percent' => 'Percent of FOB', 'per_piece' => 'Per piece', 'per_dozen' => 'Per dozen', 'per_order' => 'Per order (fixed)'][$item->commission_basis ?? ''] ?? $item->commission_basis }}</td>
                 <td class="text-end">{{ \App\Lib\ErpFormat::number($item->commission_rate, 6, 2) }}</td>
                 <td>{{ optional($item->entryuser)->name }}</td>
                 <td><span class="btn btn-{{ statusButton($item->status) }} btn-sm">{{ $item->status }}</span></td>

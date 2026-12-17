@@ -21,7 +21,7 @@
                     <span class="erp-icon"><i class="bi bi-building"></i></span>
                     <div>
                         <h5 class="erp-title">{{ $warehouse->name }} @if ($warehouse->code)<span class="text-muted fw-normal">· {{ $warehouse->code }}</span>@endif</h5>
-                        <div class="erp-sub">{{ __(Inventory::WAREHOUSE_TYPES[$warehouse->type] ?? ucfirst((string) $warehouse->type)) }} @if ($warehouse->address) · {{ $warehouse->address }} @endif</div>
+                        <div class="erp-sub">{{ __(Inventory::WAREHOUSE_TYPES[$warehouse->type ?? ''] ?? ucfirst((string) $warehouse->type)) }} @if ($warehouse->address) · {{ $warehouse->address }} @endif</div>
                     </div>
                 </div>
                 <div class="d-flex flex-wrap gap-2">
@@ -41,7 +41,7 @@
                                 <thead class="table-light"><tr><th>@lang('Product')</th><th class="text-end">@lang('On Hand')</th><th class="text-end">@lang('Reserved')</th><th class="text-end">@lang('Free')</th></tr></thead>
                                 <tbody>
                                 @forelse ($stock as $s)
-                                    @php($r = (float) ($reserved[$s->product_id] ?? 0))
+                                    @php($r = (float) ($reserved[$s->product_id ?? ''] ?? 0))
                                     <tr>
                                         <td><div class="fw-semibold">{{ $s->product }}</div><div class="small text-muted">{{ $s->code }}</div></td>
                                         <td class="text-end">{{ Inventory::qty($s->qty) }}</td>
@@ -83,7 +83,7 @@
                         @forelse ($last as $m)
                             <tr>
                                 <td>{{ \Carbon\Carbon::parse($m->moved_on)->format('d M Y') }}</td>
-                                <td>{{ __(Inventory::SOURCE_LABELS[$m->source_type] ?? $m->source_type) }}</td>
+                                <td>{{ __(Inventory::SOURCE_LABELS[$m->source_type ?? ''] ?? $m->source_type) }}</td>
                                 <td>{{ $m->product }}</td>
                                 <td class="text-end text-success">{{ $m->direction === 'in' ? Inventory::qty($m->qty) : '' }}</td>
                                 <td class="text-end text-danger">{{ $m->direction === 'out' ? Inventory::qty($m->qty) : '' }}</td>

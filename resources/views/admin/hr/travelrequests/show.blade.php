@@ -48,7 +48,7 @@
                     </div>
                     <div class="col-12 col-md-4">
                         <dt>@lang('Travel By')</dt>
-                        <dd>{{ ['air' => 'Air', 'train' => 'Train', 'bus' => 'Bus', 'launch' => 'Launch / ship', 'car' => 'Hired car', 'office_vehicle' => 'Office vehicle', 'other' => 'Other'][$travelrequest->travel_mode] ?? $travelrequest->travel_mode }}</dd>
+                        <dd>{{ ['air' => 'Air', 'train' => 'Train', 'bus' => 'Bus', 'launch' => 'Launch / ship', 'car' => 'Hired car', 'office_vehicle' => 'Office vehicle', 'other' => 'Other'][$travelrequest->travel_mode ?? ''] ?? $travelrequest->travel_mode }}</dd>
                     </div>
                     <div class="col-12 col-md-4">
                         <dt>@lang('Office Vehicle')</dt>

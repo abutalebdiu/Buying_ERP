@@ -21,10 +21,10 @@
             <tr>
                 <td>{{ $backuplogs->firstItem() + $loop->index }}</td>
                 <td>{{ optional($item->started_at)->format('d M Y h:i A') }}</td>
-                <td class="text-nowrap">{{ __(Backup::TYPES[$item->backup_type] ?? $item->backup_type) }}</td>
+                <td class="text-nowrap">{{ __(Backup::TYPES[$item->backup_type ?? ''] ?? $item->backup_type) }}</td>
                 <td class="small">{{ $item->file ?: '—' }} @if ($item->file && ! $onServer)<span class="badge bg-light text-muted border">@lang('removed')</span>@endif</td>
                 <td class="text-end">{{ $item->size_mb === null ? '—' : number_format((float) $item->size_mb, 3) }}</td>
-                <td><span class="badge bg-{{ ['ok' => 'success', 'failed' => 'danger', 'running' => 'warning'][$item->stage] ?? 'secondary' }}">{{ __(Backup::STAGES[$item->stage] ?? $item->stage) }}</span>
+                <td><span class="badge bg-{{ ['ok' => 'success', 'failed' => 'danger', 'running' => 'warning'][$item->stage ?? ''] ?? 'secondary' }}">{{ __(Backup::STAGES[$item->stage ?? ''] ?? $item->stage) }}</span>
                     @if ($item->error)<div class="small text-danger">{{ \Illuminate\Support\Str::limit($item->error, 80) }}</div>@endif</td>
                 <td>
                     @if ($item->stage !== 'ok')

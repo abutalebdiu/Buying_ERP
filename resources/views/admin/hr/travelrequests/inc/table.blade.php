@@ -26,7 +26,7 @@
                 <td>{{ $item->destination }}</td>
                 <td>{{ optional($item->from_on)->format('d M Y') }}</td>
                 <td>{{ optional($item->to_on)->format('d M Y') }}</td>
-                <td>{{ ['air' => 'Air', 'train' => 'Train', 'bus' => 'Bus', 'launch' => 'Launch / ship', 'car' => 'Hired car', 'office_vehicle' => 'Office vehicle', 'other' => 'Other'][$item->travel_mode] ?? $item->travel_mode }}</td>
+                <td>{{ ['air' => 'Air', 'train' => 'Train', 'bus' => 'Bus', 'launch' => 'Launch / ship', 'car' => 'Hired car', 'office_vehicle' => 'Office vehicle', 'other' => 'Other'][$item->travel_mode ?? ''] ?? $item->travel_mode }}</td>
                 <td class="text-end">{{ \App\Lib\ErpFormat::number($item->advance, 2, 2) }}</td>
                 <td>{{ \App\Support\Hr::label(\App\Support\Hr::TRAVEL_STAGES, $item->stage) }}</td>
                 <td>{{ optional($item->entryuser)->name }}</td>

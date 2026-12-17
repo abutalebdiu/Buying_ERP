@@ -36,11 +36,11 @@
                     </div>
                     <div class="col-12 col-md-4">
                         <dt>@lang('Model')</dt>
-                        <dd>{{ __(\App\Support\OrderMerch::MODELS[$shipment->business_model] ?? (string) $shipment->business_model) }}</dd>
+                        <dd>{{ __(\App\Support\OrderMerch::MODELS[$shipment->business_model ?? ''] ?? (string) $shipment->business_model) }}</dd>
                     </div>
                     <div class="col-12 col-md-4">
                         <dt>@lang('Ship Mode')</dt>
-                        <dd>{{ __(\App\Support\OrderMerch::SHIP_MODES[$shipment->ship_mode] ?? (string) $shipment->ship_mode) }}</dd>
+                        <dd>{{ __(\App\Support\OrderMerch::SHIP_MODES[$shipment->ship_mode ?? ''] ?? (string) $shipment->ship_mode) }}</dd>
                     </div>
                     <div class="col-12 col-md-4">
                         <dt>@lang('Incoterm')</dt>
@@ -166,7 +166,7 @@
             'addQuery' => ['shipment_id' => $shipment->id],
             'locked' => (bool) (method_exists($shipment, 'childLocked') ? $shipment->childLocked('doc_checklists') : $shipment->children_locked),
             'columns' => [
-                'Document' => fn ($r) => __(\App\Support\Export::DOC_TYPES[$r->doc_type] ?? (string) $r->doc_type),
+                'Document' => fn ($r) => __(\App\Support\Export::DOC_TYPES[$r->doc_type ?? ''] ?? (string) $r->doc_type),
                 'Required by Bank' => fn ($r) => $r->required ? __('Yes') : __('No'),
                 'Ready On' => fn ($r) => optional($r->ready_on)->format('d M Y'),
                 'Remarks' => fn ($r) => $r->remarks,
@@ -180,7 +180,7 @@
             'addQuery' => ['shipment_id' => $shipment->id],
             'locked' => (bool) (method_exists($shipment, 'childLocked') ? $shipment->childLocked('coo_records') : $shipment->children_locked),
             'columns' => [
-                'Certificate' => fn ($r) => __(\App\Support\Export::COO_TYPES[$r->type] ?? (string) $r->type),
+                'Certificate' => fn ($r) => __(\App\Support\Export::COO_TYPES[$r->type ?? ''] ?? (string) $r->type),
                 'Certificate No.' => fn ($r) => $r->number,
                 'Issued On' => fn ($r) => optional($r->issued_on)->format('d M Y'),
                 'Issued By' => fn ($r) => $r->issued_by,
@@ -226,7 +226,7 @@
             'columns' => [
                 'Bill of Export No.' => fn ($r) => $r->number,
                 'Declared On' => fn ($r) => optional($r->declared_on)->format('d M Y'),
-                'Customs Station' => fn ($r) => __(\App\Support\Export::CUSTOMS_STATIONS[$r->customs_station] ?? (string) $r->customs_station),
+                'Customs Station' => fn ($r) => __(\App\Support\Export::CUSTOMS_STATIONS[$r->customs_station ?? ''] ?? (string) $r->customs_station),
                 'C&F Agent' => fn ($r) => collect([optional($r->cnfAgent)->code, optional($r->cnfAgent)->company_name])->filter()->implode(' - '),
                 'Assessed Value' => fn ($r) => \App\Lib\ErpFormat::number($r->assessed_value, 4, 2),
                 'Status' => fn ($r) => $r->status,
@@ -244,7 +244,7 @@
                 'Booking No.' => fn ($r) => $r->booking_no,
                 'Booked On' => fn ($r) => optional($r->booked_on)->format('d M Y'),
                 'Cargo Cut-off' => fn ($r) => optional($r->cut_off)->format('d M Y h:i A'),
-                'Container Type' => fn ($r) => __(\App\Support\Logistics::containerTypes()[$r->container_type] ?? (string) $r->container_type),
+                'Container Type' => fn ($r) => __(\App\Support\Logistics::containerTypes()[$r->container_type ?? ''] ?? (string) $r->container_type),
                 'Containers' => fn ($r) => $r->container_qty,
                 'ETD' => fn ($r) => optional($r->etd)->format('d M Y'),
                 'Status' => fn ($r) => $r->status,
@@ -259,7 +259,7 @@
             'columns' => [
                 'Container No.' => fn ($r) => $r->container_no,
                 'Seal No.' => fn ($r) => $r->seal_no,
-                'Size' => fn ($r) => __(\App\Support\Logistics::sizeOptions()[$r->size] ?? (string) $r->size),
+                'Size' => fn ($r) => __(\App\Support\Logistics::sizeOptions()[$r->size ?? ''] ?? (string) $r->size),
                 'Loaded Volume (CBM)' => fn ($r) => \App\Lib\ErpFormat::number($r->cbm, 3, 2),
                 'Status' => fn ($r) => $r->status,
             ],

@@ -228,7 +228,7 @@ class ManageCustomerController extends Controller
         // A tab request needs only its own rows — not the summary, and not the
         // other tables.
         if (request()->ajax() && request('tab')) {
-            $partial = self::STATEMENT_TABS[request('tab')] ?? null;
+            $partial = self::STATEMENT_TABS[request('tab') ?? ''] ?? null;
 
             abort_if(! $partial, 404);
 
@@ -440,7 +440,7 @@ class ManageCustomerController extends Controller
         // request can supply.
         $scope = $request->being_sent_to;
 
-        if (!array_key_exists($scope, User::notifyToUser())) {
+        if (!array_key_exists($scope ?? '', User::notifyToUser())) {
             return response()->json(['error' => ['Invalid recipient group']]);
         }
 

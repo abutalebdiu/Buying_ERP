@@ -157,8 +157,8 @@ class RequisitionController extends Controller
 
         $columns = [
             'SL'          => null,
-            'Employee'    => fn ($r) => $employeeNames[$r->employee_id] ?? '',
-            'Product'     => fn ($r) => $productNames[$r->product_id] ?? '',
+            'Employee'    => fn ($r) => $employeeNames[$r->employee_id ?? ''] ?? '',
+            'Product'     => fn ($r) => $productNames[$r->product_id ?? ''] ?? '',
             'Issued'      => fn ($r) => 0 + $r->issued,
             'Sold'        => fn ($r) => 0 + $r->sold,
             'Returned'    => fn ($r) => 0 + $r->returned,

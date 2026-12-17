@@ -32,7 +32,7 @@
                     </div>
                     <div class="col-12 col-md-4">
                         <dt>@lang('Depreciation Method')</dt>
-                        <dd>{{ ['straight_line' => 'Straight line', 'reducing_balance' => 'Reducing balance'][$assetcategory->depreciation_method] ?? $assetcategory->depreciation_method }}</dd>
+                        <dd>{{ ['straight_line' => 'Straight line', 'reducing_balance' => 'Reducing balance'][$assetcategory->depreciation_method ?? ''] ?? $assetcategory->depreciation_method }}</dd>
                     </div>
                     <div class="col-12 col-md-4">
                         <dt>@lang('Rate')</dt>

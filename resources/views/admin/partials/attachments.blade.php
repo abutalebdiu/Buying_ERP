@@ -19,7 +19,7 @@
         }
         if ($a->party_id) {
             return '<span class="badge bg-info-subtle text-info-emphasis" title="' . e(__('Sent by the party from the portal')) . '"><i class="bi bi-person-up"></i> '
-                . e($attParties[$a->party_id] ?? __('Party')) . '</span>';
+                . e($attParties[$a->party_id ?? ''] ?? __('Party')) . '</span>';
         }
         $badge = $a->portal
             ? '<i class="bi bi-eye"></i> ' . e(__('In portal'))

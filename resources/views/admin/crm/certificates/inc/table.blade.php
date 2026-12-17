@@ -19,9 +19,9 @@
         @forelse($certificates as $item)
             <tr>
                 <td>{{ $certificates->firstItem() + $loop->index }}</td>
-                <td>{{ ['App\\Models\\User' => 'Party'][$item->holder_type] ?? $item->holder_type }}</td>
+                <td>{{ ['App\\Models\\User' => 'Party'][$item->holder_type ?? ''] ?? $item->holder_type }}</td>
                 <td>{{ collect([optional($item->holder)->code, optional($item->holder)->company_name])->filter()->implode(' - ') }}</td>
-                <td>{{ ['trade_licence' => 'Trade licence', 'irc' => 'IRC (import)', 'erc' => 'ERC (export)', 'bond_licence' => 'Bond licence', 'bgmea' => 'BGMEA membership', 'bkmea' => 'BKMEA membership', 'fire' => 'Fire licence', 'environment' => 'Environment clearance', 'rsc' => 'RSC / building safety', 'bsci' => 'amfori BSCI', 'sedex' => 'Sedex / SMETA', 'wrap' => 'WRAP', 'oeko_tex' => 'OEKO-TEX', 'gots' => 'GOTS', 'iso' => 'ISO', 'other' => 'Other'][$item->type] ?? $item->type }}</td>
+                <td>{{ ['trade_licence' => 'Trade licence', 'irc' => 'IRC (import)', 'erc' => 'ERC (export)', 'bond_licence' => 'Bond licence', 'bgmea' => 'BGMEA membership', 'bkmea' => 'BKMEA membership', 'fire' => 'Fire licence', 'environment' => 'Environment clearance', 'rsc' => 'RSC / building safety', 'bsci' => 'amfori BSCI', 'sedex' => 'Sedex / SMETA', 'wrap' => 'WRAP', 'oeko_tex' => 'OEKO-TEX', 'gots' => 'GOTS', 'iso' => 'ISO', 'other' => 'Other'][$item->type ?? ''] ?? $item->type }}</td>
                 <td>{{ $item->number }}</td>
                 <td>{{ optional($item->issued_on)->format('d M Y') }}</td>
                 <td>{{ optional($item->expires_on)->format('d M Y') }}</td>

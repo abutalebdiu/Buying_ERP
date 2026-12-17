@@ -22,7 +22,7 @@
         </div></div></div>
         <div class="col-6 col-lg-3"><div class="card h-100"><div class="card-body py-2">
             <small class="text-muted d-block">@lang('Port')</small>
-            <strong>{{ $ports[$order->loading_port_id] ?? '—' }} → {{ $ports[$order->destination_port_id] ?? '—' }}</strong>
+            <strong>{{ $ports[$order->loading_port_id ?? ''] ?? '—' }} → {{ $ports[$order->destination_port_id ?? ''] ?? '—' }}</strong>
         </div></div></div>
     </div>
 

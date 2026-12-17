@@ -24,10 +24,10 @@
                 <td>{{ optional($item->style)->style_no }}</td>
                 <td>{{ $item->order?->oid }}</td>
                 <td>{{ collect([optional($item->lab)->code, optional($item->lab)->company_name])->filter()->implode(' - ') }}</td>
-                <td>{{ ['composition' => 'Fibre composition', 'color_fastness' => 'Colour fastness', 'shrinkage' => 'Dimensional stability (shrinkage)', 'pilling' => 'Pilling', 'strength' => 'Tensile / seam strength', 'weight' => 'Fabric weight (GSM)', 'ph' => 'pH value', 'azo' => 'Azo dyes / restricted chemicals', 'formaldehyde' => 'Formaldehyde', 'flammability' => 'Flammability', 'other' => 'Other'][$item->test_type] ?? $item->test_type }}</td>
+                <td>{{ ['composition' => 'Fibre composition', 'color_fastness' => 'Colour fastness', 'shrinkage' => 'Dimensional stability (shrinkage)', 'pilling' => 'Pilling', 'strength' => 'Tensile / seam strength', 'weight' => 'Fabric weight (GSM)', 'ph' => 'pH value', 'azo' => 'Azo dyes / restricted chemicals', 'formaldehyde' => 'Formaldehyde', 'flammability' => 'Flammability', 'other' => 'Other'][$item->test_type ?? ''] ?? $item->test_type }}</td>
                 <td>{{ optional($item->sent_on)->format('d M Y') }}</td>
                 <td>{{ optional($item->result_on)->format('d M Y') }}</td>
-                <td>{{ ['pending' => 'Waiting for result', 'pass' => 'Pass', 'fail' => 'Fail'][$item->result] ?? $item->result }}</td>
+                <td>{{ ['pending' => 'Waiting for result', 'pass' => 'Pass', 'fail' => 'Fail'][$item->result ?? ''] ?? $item->result }}</td>
                 <td>{{ $item->report_no }}</td>
                 <td>{{ optional($item->entryuser)->name }}</td>
                 <td><span class="btn btn-{{ statusButton($item->status) }} btn-sm">{{ $item->status }}</span></td>

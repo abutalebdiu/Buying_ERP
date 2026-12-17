@@ -313,7 +313,7 @@ class Reconciliation
 
         foreach (BankReconciliation::query()->orderByDesc('statement_date')->get() as $row) {
             // The newest agreed statement wins over a newer half-finished one.
-            $seen = $out[$row->account_id] ?? null;
+            $seen = $out[$row->account_id ?? ''] ?? null;
 
             if ($seen && ($seen['closed'] || !$row->isClosed())) {
                 continue;

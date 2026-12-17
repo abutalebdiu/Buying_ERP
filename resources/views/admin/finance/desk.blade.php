@@ -175,7 +175,7 @@
                         @forelse ($recent as $e)
                             <div class="d-flex justify-content-between small mb-2">
                                 <span>@if (adminCan('admin.journal.show'))<a href="{{ route('admin.journal.show', $e->id) }}" class="fw-semibold">{{ $e->entry_no }}</a>@else<span class="fw-semibold">{{ $e->entry_no }}</span>@endif
-                                    · {{ $e->narration }}<div class="text-muted">{{ $d($e->date) }} · {{ __(Posting::SOURCE_LABELS[$e->source_type] ?? $e->source_type) }}</div></span>
+                                    · {{ $e->narration }}<div class="text-muted">{{ $d($e->date) }} · {{ __(Posting::SOURCE_LABELS[$e->source_type ?? ''] ?? $e->source_type) }}</div></span>
                                 <span class="fw-semibold text-nowrap">{{ Export::money($e->total) }}</span>
                             </div>
                         @empty

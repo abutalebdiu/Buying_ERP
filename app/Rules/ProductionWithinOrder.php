@@ -30,7 +30,7 @@ class ProductionWithinOrder implements ValidationRule
         $left = round($limit - $done, 3);
         if ((float) $value > $left + 0.0005) {
             $fail(__(':stage has :done pcs already; only :left more fit this order (:total in all:tol).', [
-                'stage' => __(Sourcing::PRODUCTION_STAGES[$this->stage] ?? $this->stage),
+                'stage' => __(Sourcing::PRODUCTION_STAGES[$this->stage ?? ''] ?? $this->stage),
                 'done' => Sourcing::qty($done), 'left' => Sourcing::qty(max($left, 0)), 'total' => Sourcing::qty($limit),
                 'tol' => $tolerance > 0 ? ', ' . __('with the :pct% ship tolerance', ['pct' => Sourcing::qty($tolerance)]) : '',
             ]));

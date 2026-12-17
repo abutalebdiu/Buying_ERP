@@ -17,9 +17,9 @@
         @forelse($commissionshares as $item)
             <tr>
                 <td>{{ $commissionshares->firstItem() + $loop->index }}</td>
-                <td>{{ ['agent' => 'Agent (party)', 'employee' => 'Employee'][$item->party_type] ?? $item->party_type }}</td>
+                <td>{{ ['agent' => 'Agent (party)', 'employee' => 'Employee'][$item->party_type ?? ''] ?? $item->party_type }}</td>
                 <td>{{ $item->party_label }}</td>
-                <td>{{ ['percent' => 'Percent of the order commission', 'per_piece' => 'Per piece', 'fixed' => 'Fixed amount'][$item->basis] ?? $item->basis }}</td>
+                <td>{{ ['percent' => 'Percent of the order commission', 'per_piece' => 'Per piece', 'fixed' => 'Fixed amount'][$item->basis ?? ''] ?? $item->basis }}</td>
                 <td class="text-end">{{ \App\Lib\ErpFormat::number($item->rate, 6, 2) }}</td>
                 <td>{{ optional($item->entryuser)->name }}</td>
                 <td><span class="btn btn-{{ statusButton($item->status) }} btn-sm">{{ $item->status }}</span></td>

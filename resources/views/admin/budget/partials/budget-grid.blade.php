@@ -30,7 +30,7 @@
         <div class="d-flex align-items-center gap-3">
             <span class="erp-icon"><i class="bi bi-pie-chart"></i></span>
             <div>
-                <h5 class="erp-title">{{ $b->name }} <span class="badge bg-{{ Budget::STAGES[$b->stage] ?? 'secondary' }} ms-1">@lang($b->stage)</span></h5>
+                <h5 class="erp-title">{{ $b->name }} <span class="badge bg-{{ Budget::STAGES[$b->stage ?? ''] ?? 'secondary' }} ms-1">@lang($b->stage)</span></h5>
                 <div class="erp-sub">
                     {{ Budget::scopeLabel($b) }} · {{ optional(Budget::year($b->financial_year_id))->name }} · @lang('Version') {{ $b->version }}
                     @if ($b->stage !== 'Draft' && $approver) · @lang('Approved by :n on :d', ['n' => $approver, 'd' => Carbon::parse($b->approved_at)->format('d M Y')]) @endif

@@ -100,7 +100,7 @@ class DataImportController extends Controller
         $path = $dataimport->file_path ? Storage::disk('local')->path($dataimport->file_path) : null;
         [$rows] = $path && is_file($path) ? Import::read($path, $dataimport->type) : [[], null];
         $errors = json_decode((string) $dataimport->errors, true) ?: [];
-        $columns = array_keys(Import::TYPES[$dataimport->type][1] ?? []);
+        $columns = array_keys(Import::TYPES[$dataimport->type ?? ''][1] ?? []);
 
         return view('admin.system.dataimports.show', ['dataimport' => $dataimport, 'preview' => array_slice($rows, 0, 50),
             'errors_list' => $errors, 'columns' => $columns, 'fileGone' => ! ($path && is_file($path))]);

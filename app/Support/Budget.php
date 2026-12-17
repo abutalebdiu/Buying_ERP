@@ -167,9 +167,9 @@ class Budget
                 'unbudgeted' => ! isset($lines[$l->id]), 'months' => $byMonth,
                 'over' => $l->type === 'Expense' && isset($lines[$l->id]) && $act > $bud + 0.005,
             ];
-            $tot[$l->type]['budget'] += $bud;
-            $tot[$l->type]['actual'] += $act;
-            $tot[$l->type]['year'] += $year;
+            $tot[$l->type ?? '']['budget'] += $bud;
+            $tot[$l->type ?? '']['actual'] += $act;
+            $tot[$l->type ?? '']['year'] += $year;
         }
 
         return ['rows' => $rows, 'totals' => $tot, 'upto' => $upto, 'months' => $months, 'label' => end($in)[1] ?? ''];

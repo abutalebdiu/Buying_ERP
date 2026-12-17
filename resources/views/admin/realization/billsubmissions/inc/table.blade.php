@@ -23,7 +23,7 @@
                 <td>{{ $billsubmissions->firstItem() + $loop->index }}</td>
                 <td>{{ $item->code }}</td>
                 <td>{{ $item->commercialInvoice?->code }}</td>
-                <td>{{ __(\App\Support\Income::PAYMENT_MODES[$item->payment_mode] ?? (string) $item->payment_mode) }}</td>
+                <td>{{ __(\App\Support\Income::PAYMENT_MODES[$item->payment_mode ?? ''] ?? (string) $item->payment_mode) }}</td>
                 <td>{{ optional($item->submitted_on)->format('d M Y') }}</td>
                 <td class="text-end">{{ \App\Lib\ErpFormat::number($item->amount, 4, 2) }}</td>
                 <td>{{ $item->currency?->code }}</td>

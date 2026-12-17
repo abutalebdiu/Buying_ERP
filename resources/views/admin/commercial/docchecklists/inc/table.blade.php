@@ -17,7 +17,7 @@
         @forelse($docchecklists as $item)
             <tr>
                 <td>{{ $docchecklists->firstItem() + $loop->index }}</td>
-                <td>{{ __(\App\Support\Export::DOC_TYPES[$item->doc_type] ?? (string) $item->doc_type) }}</td>
+                <td>{{ __(\App\Support\Export::DOC_TYPES[$item->doc_type ?? ''] ?? (string) $item->doc_type) }}</td>
                 <td>{{ $item->required ? __('Yes') : __('No') }}</td>
                 <td>{{ optional($item->ready_on)->format('d M Y') }}</td>
                 <td>{{ $item->remarks }}</td>

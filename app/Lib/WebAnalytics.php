@@ -90,8 +90,8 @@ class WebAnalytics
 
         return $rows->map(fn ($row) => [
             'name'     => $row->item_id
-                ? ($names[$row->item_id] ?? 'Removed item')
-                : (Seo::PAGES[$row->route]['label'] ?? $row->path),
+                ? ($names[$row->item_id ?? ''] ?? 'Removed item')
+                : (Seo::PAGES[$row->route ?? '']['label'] ?? $row->path),
             'path'     => $row->path,
             'views'    => (int) $row->views,
             'visitors' => (int) $row->visitors,
@@ -107,10 +107,10 @@ class WebAnalytics
         $names = self::names($rows->pluck('item_id')->all());
 
         return $rows->map(fn ($row) => [
-            'name'     => $names[$row->item_id] ?? 'Removed item',
+            'name'     => $names[$row->item_id ?? ''] ?? 'Removed item',
             'views'    => (int) $row->views,
             'visitors' => (int) $row->visitors,
-            'leads'    => (int) ($asked[$row->item_id] ?? 0),
+            'leads'    => (int) ($asked[$row->item_id ?? ''] ?? 0),
         ])->all();
     }
 

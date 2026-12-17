@@ -83,9 +83,9 @@ class Import
     public static function template(string $type): string
     {
         $out = fopen('php://temp', 'r+');
-        fputcsv($out, array_keys(self::TYPES[$type][1]));
+        fputcsv($out, array_keys(self::TYPES[$type][1]), ',', '"', '\\');
         foreach (self::EXAMPLES[$type] ?? [] as $row) {
-            fputcsv($out, $row);
+            fputcsv($out, $row, ',', '"', '\\');
         }
         rewind($out);
 
@@ -103,7 +103,7 @@ class Import
         if (! $fh) {
             return [[], __('The file could not be read.')];
         }
-        $head = fgetcsv($fh);
+        $head = fgetcsv($fh, null, ',', '"', '\\');
         if (! $head) {
             return [[], __('The file is empty.')];
         }
@@ -120,7 +120,7 @@ class Import
         }
         $rows = [];
         $line = 1;
-        while (($cells = fgetcsv($fh)) !== false) {
+        while (($cells = fgetcsv($fh, null, ',', '"', '\\')) !== false) {
             $line++;
             if (count(array_filter($cells, fn ($c) => trim((string) $c) !== '')) === 0) {
                 continue;   // a blank line

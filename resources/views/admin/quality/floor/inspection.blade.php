@@ -9,7 +9,7 @@
     <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
         <div>
             <a href="{{ route('admin.floor.index') }}" class="small"><i class="bi bi-arrow-left"></i> @lang('On the Floor')</a>
-            <h5 class="mb-0 mt-1">{{ $item->code }} · {{ __($types[$item->type] ?? $item->type) }}</h5>
+            <h5 class="mb-0 mt-1">{{ $item->code }} · {{ __($types[$item->type ?? ''] ?? $item->type) }}</h5>
             <div class="small text-muted">{{ $order->oid ?? '' }} · {{ $order->buyer ?? '' }} · {{ $factory }}</div>
         </div>
         <a href="{{ route('admin.inspection.show', $item->id) }}" class="btn btn-sm btn-outline-secondary">@lang('Full page')</a>
@@ -55,7 +55,7 @@
                 <div class="tap-row" data-defect="{{ $d->id }}">
                     <div class="tap-name">
                         <strong class="sev-{{ $d->severity }}">{{ $useBn && $d->name_bn ? $d->name_bn : $d->name }}</strong>
-                        <small>{{ $d->code }} · @lang($severities[$d->severity] ?? ucfirst((string) $d->severity))</small>
+                        <small>{{ $d->code }} · @lang($severities[$d->severity ?? ''] ?? ucfirst((string) $d->severity))</small>
                     </div>
                     @if (! $finished && $canTap)
                         <button type="button" class="btn btn-outline-secondary tap-btn" data-delta="-1" aria-label="@lang('One less')">−</button>

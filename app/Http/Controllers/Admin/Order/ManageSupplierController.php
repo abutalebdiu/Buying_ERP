@@ -319,7 +319,7 @@ class ManageSupplierController extends Controller
         // request can supply.
         $scope = $request->being_sent_to;
 
-        if (!array_key_exists($scope, User::notifyToUser())) {
+        if (!array_key_exists($scope ?? '', User::notifyToUser())) {
             return response()->json(['error' => ['Invalid recipient group']]);
         }
 

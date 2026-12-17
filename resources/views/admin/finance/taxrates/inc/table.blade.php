@@ -19,7 +19,7 @@
         @forelse($taxrates as $item)
             <tr>
                 <td>{{ $taxrates->firstItem() + $loop->index }}</td>
-                <td>{{ ['vat' => 'VAT', 'ait' => 'AIT', 'tds' => 'TDS', 'vds' => 'VDS'][$item->tax_type] ?? $item->tax_type }}</td>
+                <td>{{ ['vat' => 'VAT', 'ait' => 'AIT', 'tds' => 'TDS', 'vds' => 'VDS'][$item->tax_type ?? ''] ?? $item->tax_type }}</td>
                 <td>{{ $item->name }}</td>
                 <td class="text-end">{{ \App\Lib\ErpFormat::number($item->rate, 4, 2) }}</td>
                 <td>{{ optional($item->effective_from)->format('d M Y') }}</td>

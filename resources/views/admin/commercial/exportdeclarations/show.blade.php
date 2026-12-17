@@ -40,7 +40,7 @@
                     </div>
                     <div class="col-12 col-md-4">
                         <dt>@lang('Customs Station')</dt>
-                        <dd>{{ __(\App\Support\Export::CUSTOMS_STATIONS[$exportdeclaration->customs_station] ?? (string) $exportdeclaration->customs_station) }}</dd>
+                        <dd>{{ __(\App\Support\Export::CUSTOMS_STATIONS[$exportdeclaration->customs_station ?? ''] ?? (string) $exportdeclaration->customs_station) }}</dd>
                     </div>
                     <div class="col-12 col-md-4">
                         <dt>@lang('C&F Agent')</dt>

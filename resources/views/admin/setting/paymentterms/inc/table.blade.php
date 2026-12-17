@@ -20,7 +20,7 @@
                 <td>{{ $paymentterms->firstItem() + $loop->index }}</td>
                 <td>{{ $item->code }}</td>
                 <td>{{ $item->name }}</td>
-                <td>{{ ['lc_sight' => 'LC at sight', 'lc_usance' => 'LC usance', 'tt_advance' => 'TT in advance', 'tt_after' => 'TT after shipment', 'dp' => 'D/P', 'da' => 'D/A', 'cad' => 'CAD', 'open' => 'Open account'][$item->type] ?? $item->type }}</td>
+                <td>{{ ['lc_sight' => 'LC at sight', 'lc_usance' => 'LC usance', 'tt_advance' => 'TT in advance', 'tt_after' => 'TT after shipment', 'dp' => 'D/P', 'da' => 'D/A', 'cad' => 'CAD', 'open' => 'Open account'][$item->type ?? ''] ?? $item->type }}</td>
                 <td class="text-end">{{ $item->days }}</td>
                 <td class="text-end">{{ \App\Lib\ErpFormat::number($item->advance_pct, 4, 2) }}</td>
                 <td>{{ optional($item->entryuser)->name }}</td>

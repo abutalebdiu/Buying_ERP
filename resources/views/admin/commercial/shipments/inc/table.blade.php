@@ -25,7 +25,7 @@
                 <td>{{ $item->code }}</td>
                 <td>{{ collect([optional($item->buyer)->code, optional($item->buyer)->company_name])->filter()->implode(' - ') }}</td>
                 <td>{{ collect([optional($item->factory)->code, optional($item->factory)->company_name])->filter()->implode(' - ') }}</td>
-                <td>{{ __(\App\Support\OrderMerch::SHIP_MODES[$item->ship_mode] ?? (string) $item->ship_mode) }}</td>
+                <td>{{ __(\App\Support\OrderMerch::SHIP_MODES[$item->ship_mode ?? ''] ?? (string) $item->ship_mode) }}</td>
                 <td>{{ collect([optional($item->dischargePort)->code, optional($item->dischargePort)->name])->filter()->implode(' - ') }}</td>
                 <td>{{ optional($item->ex_factory_on)->format('d M Y') }}</td>
                 <td>{{ optional($item->etd)->format('d M Y') }}</td>

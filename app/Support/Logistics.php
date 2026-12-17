@@ -120,7 +120,8 @@ class Logistics
             } else {
                 // A=10 ... Z=38, skipping multiples of 11 (11, 22, 33).
                 $v = 10;
-                for ($l = 'A'; $l !== $c; $l++) {
+                // Step by character code: PHP 8.5 warns on ++ of a letter string.
+                for ($l = ord('A'); $l !== ord($c); $l++) {
                     $v++;
                     if ($v % 11 === 0) {
                         $v++;

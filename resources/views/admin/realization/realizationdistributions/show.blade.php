@@ -32,7 +32,7 @@
                     </div>
                     <div class="col-12 col-md-4">
                         <dt>@lang('Goes To')</dt>
-                        <dd>{{ __(\App\Support\Income::DIST_HEADS[$realizationdistribution->head] ?? (string) $realizationdistribution->head) }}</dd>
+                        <dd>{{ __(\App\Support\Income::DIST_HEADS[$realizationdistribution->head ?? ''] ?? (string) $realizationdistribution->head) }}</dd>
                     </div>
                     <div class="col-12 col-md-4">
                         <dt>@lang('Bank Account')</dt>

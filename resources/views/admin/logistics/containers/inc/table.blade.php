@@ -21,7 +21,7 @@
                 <td>{{ $item->container_no }}</td>
                 <td>{{ $item->shipment?->code }}</td>
                 <td>{{ $item->seal_no }}</td>
-                <td>{{ __(\App\Support\Logistics::sizeOptions()[$item->size] ?? (string) $item->size) }}</td>
+                <td>{{ __(\App\Support\Logistics::sizeOptions()[$item->size ?? ''] ?? (string) $item->size) }}</td>
                 <td class="text-end">{{ \App\Lib\ErpFormat::number($item->cbm, 3, 2) }}</td>
                 <td>{{ optional($item->entryuser)->name }}</td>
                 <td><span class="btn btn-{{ statusButton($item->status) }} btn-sm">{{ $item->status }}</span></td>

@@ -30,7 +30,7 @@
         @forelse ($transactions as $item)
             @php
                 $isCredit = in_array($item->type, \App\Models\HR\ProvidentFundTransaction::CREDIT_TYPES, true);
-                [$colour, $label] = $tone[$item->type] ?? ['secondary', ucfirst($item->type)];
+                [$colour, $label] = $tone[$item->type ?? ''] ?? ['secondary', ucfirst($item->type)];
             @endphp
             <tr>
                 <td>

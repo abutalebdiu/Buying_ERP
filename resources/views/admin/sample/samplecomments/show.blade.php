@@ -40,7 +40,7 @@
                     </div>
                     <div class="col-12 col-md-4">
                         <dt>@lang('Result')</dt>
-                        <dd>{{ ['pending' => 'Pending', 'approved' => 'Approved', 'approved_with_comments' => 'Approved with comments', 'resubmit' => 'Resubmit', 'rejected' => 'Rejected'][$samplecomment->result] ?? $samplecomment->result }}</dd>
+                        <dd>{{ ['pending' => 'Pending', 'approved' => 'Approved', 'approved_with_comments' => 'Approved with comments', 'resubmit' => 'Resubmit', 'rejected' => 'Rejected'][$samplecomment->result ?? ''] ?? $samplecomment->result }}</dd>
                     </div>
                     @isset($samplecomment->status)
                         <div class="col-12 col-md-4">

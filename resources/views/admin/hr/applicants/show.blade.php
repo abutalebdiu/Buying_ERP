@@ -48,7 +48,7 @@
                     </div>
                     <div class="col-12 col-md-4">
                         <dt>@lang('Came Through')</dt>
-                        <dd>{{ ['website' => 'Company website', 'job_portal' => 'Job portal', 'referral' => 'Referral', 'walk_in' => 'Walk-in', 'agency' => 'Recruitment agency', 'social' => 'Social media', 'other' => 'Other'][$applicant->source] ?? $applicant->source }}</dd>
+                        <dd>{{ ['website' => 'Company website', 'job_portal' => 'Job portal', 'referral' => 'Referral', 'walk_in' => 'Walk-in', 'agency' => 'Recruitment agency', 'social' => 'Social media', 'other' => 'Other'][$applicant->source ?? ''] ?? $applicant->source }}</dd>
                     </div>
                     <div class="col-12 col-md-4">
                         <dt>@lang('Current Company')</dt>

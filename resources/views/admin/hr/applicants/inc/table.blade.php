@@ -24,7 +24,7 @@
                 <td>{{ collect([optional($item->jobPost)->code, optional($item->jobPost)->title])->filter()->implode(' - ') }}</td>
                 <td>{{ $item->phone }}</td>
                 <td>{{ optional($item->applied_on)->format('d M Y') }}</td>
-                <td>{{ ['website' => 'Company website', 'job_portal' => 'Job portal', 'referral' => 'Referral', 'walk_in' => 'Walk-in', 'agency' => 'Recruitment agency', 'social' => 'Social media', 'other' => 'Other'][$item->source] ?? $item->source }}</td>
+                <td>{{ ['website' => 'Company website', 'job_portal' => 'Job portal', 'referral' => 'Referral', 'walk_in' => 'Walk-in', 'agency' => 'Recruitment agency', 'social' => 'Social media', 'other' => 'Other'][$item->source ?? ''] ?? $item->source }}</td>
                 <td>{{ \App\Support\Hr::label(\App\Support\Hr::APPLICANT_STAGES, $item->stage) }}</td>
                 <td>{{ optional($item->interview_at)->format('d M Y h:i A') }}</td>
                 <td>{{ optional($item->entryuser)->name }}</td>

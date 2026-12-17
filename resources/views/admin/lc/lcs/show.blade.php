@@ -32,7 +32,7 @@
                     </div>
                     <div class="col-12 col-md-4">
                         <dt>@lang('LC Kind')</dt>
-                        <dd>{{ __(\App\Support\Lc::KINDS[$lc->kind] ?? (string) $lc->kind) }}</dd>
+                        <dd>{{ __(\App\Support\Lc::KINDS[$lc->kind ?? ''] ?? (string) $lc->kind) }}</dd>
                     </div>
                     <div class="col-12 col-md-4">
                         <dt>@lang('Own LC (in our books)')</dt>
@@ -56,7 +56,7 @@
                     </div>
                     <div class="col-12 col-md-4">
                         <dt>@lang('Payment')</dt>
-                        <dd>{{ __(\App\Support\Lc::TYPES[$lc->lc_type] ?? (string) $lc->lc_type) }}</dd>
+                        <dd>{{ __(\App\Support\Lc::TYPES[$lc->lc_type ?? ''] ?? (string) $lc->lc_type) }}</dd>
                     </div>
                     <div class="col-12 col-md-4">
                         <dt>@lang('Currency')</dt>

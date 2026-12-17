@@ -12,7 +12,7 @@
     $left = max(0, (int) $item->vacancies - $hired);
     $closes = $item->closes_on;
     $cards = [
-        ['Stage', Hr::label(Hr::POST_STAGES, $item->stage), $item->stage === 'closed' && $item->closed_reason ? $item->closed_reason : ($closes ? __('Applications close :d', ['d' => $closes->format('d M Y')]) : __('No closing date')), 'bi-flag', Hr::BADGES[$item->stage] ?? 'secondary'],
+        ['Stage', Hr::label(Hr::POST_STAGES, $item->stage), $item->stage === 'closed' && $item->closed_reason ? $item->closed_reason : ($closes ? __('Applications close :d', ['d' => $closes->format('d M Y')]) : __('No closing date')), 'bi-flag', Hr::BADGES[$item->stage ?? ''] ?? 'secondary'],
         ['Hired', $hired . ' / ' . (int) $item->vacancies, $left ? __(':n still to fill', ['n' => $left]) : __('All vacancies filled'), 'bi-person-check', $left ? 'warning' : 'success'],
         ['Applicants', $apps->count(), __(':i at interview, :o offered', ['i' => (int) ($byStage['interview'] ?? 0), 'o' => (int) ($byStage['offered'] ?? 0)]), 'bi-people', 'info'],
         ['Salary Range (BDT)', $item->salary_from || $item->salary_to ? number_format((float) $item->salary_from) . ' - ' . number_format((float) $item->salary_to) : '-', Hr::label(Hr::EMPLOYMENT_TYPES, $item->employment_type), 'bi-cash', 'secondary'],

@@ -32,7 +32,7 @@
                     </div>
                     <div class="col-12 col-md-4">
                         <dt>@lang('Scope')</dt>
-                        <dd>{{ ['all' => 'Whole agreement', 'product_category' => 'Product category', 'style' => 'Style'][$commissionrule->scope] ?? $commissionrule->scope }}</dd>
+                        <dd>{{ ['all' => 'Whole agreement', 'product_category' => 'Product category', 'style' => 'Style'][$commissionrule->scope ?? ''] ?? $commissionrule->scope }}</dd>
                     </div>
                     <div class="col-12 col-md-4">
                         <dt>@lang('Applies To')</dt>
@@ -40,7 +40,7 @@
                     </div>
                     <div class="col-12 col-md-4">
                         <dt>@lang('Basis')</dt>
-                        <dd>{{ ['percent' => 'Percent of FOB', 'per_piece' => 'Per piece', 'per_dozen' => 'Per dozen', 'per_order' => 'Per order (fixed)'][$commissionrule->basis] ?? $commissionrule->basis }}</dd>
+                        <dd>{{ ['percent' => 'Percent of FOB', 'per_piece' => 'Per piece', 'per_dozen' => 'Per dozen', 'per_order' => 'Per order (fixed)'][$commissionrule->basis ?? ''] ?? $commissionrule->basis }}</dd>
                     </div>
                     <div class="col-12 col-md-4">
                         <dt>@lang('Rate')</dt>

@@ -113,7 +113,7 @@ class BuyerPortalController extends Controller
                 'result' => $data['result'], 'party_id' => $this->me()->id]);
             DB::table('samples')->where('id', $sample->id)->update(['result' => $data['result'], 'updated_at' => now()]);
         });
-        Portal::tellStaff($this->me()->id, Portal::partyName($this->me()) . ' answered sample ' . $sample->code . ': ' . Portal::SAMPLE_RESULTS[$data['result']],
+        Portal::tellStaff($this->me()->id, Portal::partyName($this->me()) . ' answered sample ' . $sample->code . ': ' . Portal::SAMPLE_RESULTS[$data['result'] ?? ''],
             urlPath('admin.sample.show', $sample->id));
 
         return back()->withNotify([['success', 'Thank you, your answer was sent.']]);

@@ -22,7 +22,7 @@
                 <td>{{ $item->number }}</td>
                 <td>{{ $item->shipment?->code }}</td>
                 <td>{{ optional($item->declared_on)->format('d M Y') }}</td>
-                <td>{{ __(\App\Support\Export::CUSTOMS_STATIONS[$item->customs_station] ?? (string) $item->customs_station) }}</td>
+                <td>{{ __(\App\Support\Export::CUSTOMS_STATIONS[$item->customs_station ?? ''] ?? (string) $item->customs_station) }}</td>
                 <td>{{ collect([optional($item->cnfAgent)->code, optional($item->cnfAgent)->company_name])->filter()->implode(' - ') }}</td>
                 <td class="text-end">{{ \App\Lib\ErpFormat::number($item->assessed_value, 4, 2) }}</td>
                 <td>{{ optional($item->entryuser)->name }}</td>

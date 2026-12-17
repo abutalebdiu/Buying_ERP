@@ -40,7 +40,7 @@
                     </div>
                     <div class="col-12 col-md-4">
                         <dt>@lang('How')</dt>
-                        <dd>{{ __(\App\Support\Income::RECOVERY_METHODS[$factoryrecovery->method] ?? (string) $factoryrecovery->method) }}</dd>
+                        <dd>{{ __(\App\Support\Income::RECOVERY_METHODS[$factoryrecovery->method ?? ''] ?? (string) $factoryrecovery->method) }}</dd>
                     </div>
                     <div class="col-12 col-md-4">
                         <dt>@lang('Recovered On')</dt>

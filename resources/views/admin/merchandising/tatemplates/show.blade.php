@@ -32,7 +32,7 @@
                     </div>
                     <div class="col-12 col-md-4">
                         <dt>@lang('Business Model')</dt>
-                        <dd>{{ ['agency' => 'Buying house commission', 'direct' => 'Direct export', 'both' => 'Both'][$tatemplate->business_model] ?? $tatemplate->business_model }}</dd>
+                        <dd>{{ ['agency' => 'Buying house commission', 'direct' => 'Direct export', 'both' => 'Both'][$tatemplate->business_model ?? ''] ?? $tatemplate->business_model }}</dd>
                     </div>
                     <div class="col-12 col-md-4">
                         <dt>@lang('Lead Time (days)')</dt>
@@ -61,7 +61,7 @@
             'addQuery' => ['ta_template_id' => $tatemplate->id],
             'columns' => [
                 'Name' => fn ($r) => $r->name,
-                'Counted From' => fn ($r) => ['order_date' => 'Order date', 'confirmed_on' => 'Order confirmation', 'ex_factory' => 'First ex-factory date'][$r->base] ?? $r->base,
+                'Counted From' => fn ($r) => ['order_date' => 'Order date', 'confirmed_on' => 'Order confirmation', 'ex_factory' => 'First ex-factory date'][$r->base ?? ''] ?? $r->base,
                 'Days (+ after, - before)' => fn ($r) => $r->offset_days,
                 'Role' => fn ($r) => optional($r->role)->name,
                 'Sort' => fn ($r) => $r->sort,

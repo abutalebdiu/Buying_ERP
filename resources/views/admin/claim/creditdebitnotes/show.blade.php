@@ -28,7 +28,7 @@
                 <dl class="row erp-detail mb-0">
                     <div class="col-12 col-md-4">
                         <dt>@lang('Note')</dt>
-                        <dd>{{ __(\App\Support\Income::NOTE_TYPES[$creditdebitnote->note_type] ?? (string) $creditdebitnote->note_type) }}</dd>
+                        <dd>{{ __(\App\Support\Income::NOTE_TYPES[$creditdebitnote->note_type ?? ''] ?? (string) $creditdebitnote->note_type) }}</dd>
                     </div>
                     <div class="col-12 col-md-4">
                         <dt>@lang('To Party')</dt>

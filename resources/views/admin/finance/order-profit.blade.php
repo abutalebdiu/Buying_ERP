@@ -42,7 +42,7 @@
                                 <tr>
                                     <td>@if (adminCan('admin.order.show'))<a href="{{ route('admin.order.show', $o->id) }}" class="fw-semibold">{{ $o->oid }}</a>@else<span class="fw-semibold">{{ $o->oid }}</span>@endif</td>
                                     <td>{{ $o->buyer ?: '-' }}</td>
-                                    <td class="small">{{ __(Finance::MODELS[$o->business_model] ?? ($o->business_model ?: '-')) }}@if ($o->business_model === 'agency' && $o->money_path)<div class="text-muted">{{ __(Finance::PATHS[$o->money_path] ?? $o->money_path) }}</div>@endif</td>
+                                    <td class="small">{{ __(Finance::MODELS[$o->business_model ?? ''] ?? ($o->business_model ?: '-')) }}@if ($o->business_model === 'agency' && $o->money_path)<div class="text-muted">{{ __(Finance::PATHS[$o->money_path ?? ''] ?? $o->money_path) }}</div>@endif</td>
                                     <td class="text-end">{{ Export::money($o->earned) }}</td>
                                     <td class="text-end">{{ Export::money($o->planned) }}</td>
                                     <td class="text-end">{{ Export::money($o->actual) }}</td>

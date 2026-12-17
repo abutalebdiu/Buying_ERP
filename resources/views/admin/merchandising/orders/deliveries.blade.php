@@ -41,7 +41,7 @@
                                         value="{{ $o('delivery_no') }}" placeholder="{{ $next + $i }}" data-no="{{ $next + $i }}"></td>
                                     <td><select name="rows[{{ $i }}][order_detail_id]" class="form-select form-select-sm{{ $bad($f('order_detail_id')) }}">
                                         <option value="">@lang('Whole order')</option>
-                                        @foreach ($lines as $l)<option value="{{ $l->id }}" @selected((string) $o('order_detail_id') === (string) $l->id)>{{ $styles[$l->style_id] ?? ('#' . $l->id) }}{{ $l->color_id ? ' · ' . ($colors[$l->color_id] ?? '') : '' }} ({{ $num($l->qty) }})</option>@endforeach
+                                        @foreach ($lines as $l)<option value="{{ $l->id }}" @selected((string) $o('order_detail_id') === (string) $l->id)>{{ $styles[$l->style_id ?? ''] ?? ('#' . $l->id) }}{{ $l->color_id ? ' · ' . ($colors[$l->color_id ?? ''] ?? '') : '' }} ({{ $num($l->qty) }})</option>@endforeach
                                     </select></td>
                                     <td><input type="date" name="rows[{{ $i }}][ex_factory_on]" value="{{ $o('ex_factory_on') }}" class="form-control form-control-sm{{ $bad($f('ex_factory_on')) }}"></td>
                                     <td><input type="date" name="rows[{{ $i }}][etd]" value="{{ $o('etd') }}" class="form-control form-control-sm{{ $bad($f('etd')) }}"></td>

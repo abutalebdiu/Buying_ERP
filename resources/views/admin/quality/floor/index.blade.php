@@ -16,7 +16,7 @@
         <a href="{{ route('admin.floor.inspection', $i->id) }}" class="card floor-card mb-2 text-decoration-none">
             <div class="card-body py-2 d-flex justify-content-between align-items-center gap-2">
                 <div>
-                    <strong>{{ $i->code }}</strong> · {{ __($types[$i->type] ?? $i->type) }}
+                    <strong>{{ $i->code }}</strong> · {{ __($types[$i->type ?? ''] ?? $i->type) }}
                     <div class="small text-muted">{{ $i->oid }} · {{ $i->factory }} · {{ \Carbon\Carbon::parse($i->inspected_on)->format('d M') }}</div>
                     @if (! $i->aql_plan_id || (float) $i->lot_qty < 1)
                         <div class="small text-warning">@lang('Needs an AQL plan and lot qty before it can be finished')</div>

@@ -49,7 +49,7 @@
                     </div>
                     <div class="col-12 col-md-4">
                         <dt>@lang('Business Model')</dt>
-                        <dd>{{ ['commission' => 'Buying house commission', 'direct_export' => 'Direct export'][$costsheet->business_model] ?? $costsheet->business_model }}</dd>
+                        <dd>{{ ['commission' => 'Buying house commission', 'direct_export' => 'Direct export'][$costsheet->business_model ?? ''] ?? $costsheet->business_model }}</dd>
                     </div>
                     <div class="col-12 col-md-4">
                         <dt>@lang('Currency')</dt>
@@ -69,7 +69,7 @@
                     </div>
                     <div class="col-12 col-md-4">
                         <dt>@lang('Commission Basis')</dt>
-                        <dd>{{ ['percent' => 'Percent of FOB', 'per_piece' => 'Per piece', 'per_dozen' => 'Per dozen', 'per_order' => 'Per order (fixed)'][$costsheet->commission_basis] ?? $costsheet->commission_basis }}</dd>
+                        <dd>{{ ['percent' => 'Percent of FOB', 'per_piece' => 'Per piece', 'per_dozen' => 'Per dozen', 'per_order' => 'Per order (fixed)'][$costsheet->commission_basis ?? ''] ?? $costsheet->commission_basis }}</dd>
                     </div>
                     <div class="col-12 col-md-4">
                         <dt>@lang('Commission Rate')</dt>

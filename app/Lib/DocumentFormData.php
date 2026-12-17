@@ -29,7 +29,7 @@ class DocumentFormData
                 'price'          => (float) $line->price,
                 'qty'            => (float) $line->qty,
                 'note'           => $line->{$noteColumn},
-                'returned'       => $returned[$line->product_id] ?? 0,
+                'returned'       => $returned[$line->product_id ?? ''] ?? 0,
             ])->values()->all();
         }
 

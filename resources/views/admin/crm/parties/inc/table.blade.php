@@ -21,7 +21,7 @@
                 <td>{{ $item->code ?? '-' }}</td>
                 <td><a href="{{ route('admin.party.show', $item->id) }}" class="fw-semibold">{{ $item->company_name }}</a>
                     @if ($item->short_company_name)<div class="text-muted small">{{ $item->short_company_name }}</div>@endif</td>
-                <td><span class="badge bg-light text-dark border">@lang($typeLabels[$item->type] ?? $item->type)</span>
+                <td><span class="badge bg-light text-dark border">@lang($typeLabels[$item->type ?? ''] ?? $item->type)</span>
                     @if ($item->is_bonded)<span class="badge bg-info-subtle text-info-emphasis border">@lang('Bonded')</span>@endif</td>
                 <td>{{ $item->name }}
                     @if ($item->mobile)<div class="text-muted small">{{ $item->mobile }}</div>@endif</td>

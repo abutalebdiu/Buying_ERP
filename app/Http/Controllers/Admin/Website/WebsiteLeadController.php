@@ -47,7 +47,7 @@ class WebsiteLeadController extends Controller
         $columns = [
             'SL'      => null,
             'Date'    => fn ($r) => showDateTime($r->created_at),
-            'Type'    => fn ($r) => WebsiteLead::TYPES[$r->type] ?? $r->type,
+            'Type'    => fn ($r) => WebsiteLead::TYPES[$r->type ?? ''] ?? $r->type,
             'Name'    => 'name',
             'Phone'   => 'phone',
             'Email'   => 'email',

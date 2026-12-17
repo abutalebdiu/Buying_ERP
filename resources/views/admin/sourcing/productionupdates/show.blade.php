@@ -40,7 +40,7 @@
                     </div>
                     <div class="col-12 col-md-4">
                         <dt>@lang('Stage')</dt>
-                        <dd>{{ ['cutting' => 'Cutting', 'sewing' => 'Sewing', 'finishing' => 'Finishing', 'packing' => 'Packing'][$productionupdate->stage] ?? $productionupdate->stage }}</dd>
+                        <dd>{{ ['cutting' => 'Cutting', 'sewing' => 'Sewing', 'finishing' => 'Finishing', 'packing' => 'Packing'][$productionupdate->stage ?? ''] ?? $productionupdate->stage }}</dd>
                     </div>
                     <div class="col-12 col-md-4">
                         <dt>@lang('Colour')</dt>

@@ -55,7 +55,7 @@
                                 <tr>
                                     <td>
                                         @if (adminCan('admin.shipment.show'))<a href="{{ route('admin.shipment.show', $s->id) }}" class="fw-semibold">{{ $s->code }}</a>@else<span class="fw-semibold">{{ $s->code }}</span>@endif
-                                        <div class="small text-muted">{{ __(OrderMerch::SHIP_MODES[$s->ship_mode] ?? (string) $s->ship_mode) }}@if ($s->forwarder) · {{ $s->forwarder }}@endif</div>
+                                        <div class="small text-muted">{{ __(OrderMerch::SHIP_MODES[$s->ship_mode ?? ''] ?? (string) $s->ship_mode) }}@if ($s->forwarder) · {{ $s->forwarder }}@endif</div>
                                     </td>
                                     <td>{{ $s->buyer }}</td>
                                     <td class="text-nowrap">{{ $s->from_port ?: '-' }} <i class="bi bi-arrow-right small text-muted"></i> {{ $s->to_port ?: '-' }}</td>

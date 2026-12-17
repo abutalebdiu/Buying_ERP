@@ -70,8 +70,8 @@
                                 <td class="text-nowrap">{{ $q->valid_until ? \Carbon\Carbon::parse($q->valid_until)->format('d M Y') : '-' }}
                                     @if ($expired) <span class="badge bg-danger-subtle text-danger">@lang('Expired')</span> @endif</td>
                                 <td>
-                                    @php $g = $grades[$q->factory_id] ?? null; @endphp
-                                    @if ($g) <span class="badge bg-{{ ['A' => 'success', 'B' => 'primary', 'C' => 'warning', 'D' => 'danger'][$g->grade] ?? 'secondary' }}">{{ $g->grade }}</span>
+                                    @php $g = $grades[$q->factory_id ?? ''] ?? null; @endphp
+                                    @if ($g) <span class="badge bg-{{ ['A' => 'success', 'B' => 'primary', 'C' => 'warning', 'D' => 'danger'][$g->grade ?? ''] ?? 'secondary' }}">{{ $g->grade }}</span>
                                     @else <span class="text-muted small">@lang('Not evaluated')</span> @endif
                                 </td>
                             </tr>

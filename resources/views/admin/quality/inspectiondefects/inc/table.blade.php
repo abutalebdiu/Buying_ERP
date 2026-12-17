@@ -16,7 +16,7 @@
             <tr>
                 <td>{{ $inspectiondefects->firstItem() + $loop->index }}</td>
                 <td>{{ collect([optional($item->defectCode)->code, optional($item->defectCode)->name])->filter()->implode(' - ') }}</td>
-                <td>{{ ['critical' => 'Critical', 'major' => 'Major', 'minor' => 'Minor'][$item->severity] ?? $item->severity }}</td>
+                <td>{{ ['critical' => 'Critical', 'major' => 'Major', 'minor' => 'Minor'][$item->severity ?? ''] ?? $item->severity }}</td>
                 <td class="text-end">{{ $item->qty }}</td>
                 <td>{{ $item->remark }}</td>
                 <td class="text-end">

@@ -152,7 +152,7 @@
                             @php $pct = (float) $f->base_amount > 0 ? min(100, round($f->used / (float) $f->base_amount * 100)) : 0; @endphp
                             <div class="mb-3">
                                 <div class="d-flex justify-content-between small">
-                                    <span>@if (adminCan('admin.bankfacility.show'))<a href="{{ route('admin.bankfacility.show', $f->id) }}" class="fw-semibold">{{ $f->bank_name }}</a>@else<span class="fw-semibold">{{ $f->bank_name }}</span>@endif · {{ __(Lc::FACILITY_TYPES[$f->facility_type] ?? (string) $f->facility_type) }}</span>
+                                    <span>@if (adminCan('admin.bankfacility.show'))<a href="{{ route('admin.bankfacility.show', $f->id) }}" class="fw-semibold">{{ $f->bank_name }}</a>@else<span class="fw-semibold">{{ $f->bank_name }}</span>@endif · {{ __(Lc::FACILITY_TYPES[$f->facility_type ?? ''] ?? (string) $f->facility_type) }}</span>
                                     <span class="text-muted">{{ __('until :d', ['d' => $d($f->valid_until)]) }}</span>
                                 </div>
                                 <div class="progress my-1" style="height:.5rem"><div class="progress-bar bg-{{ $pct >= 90 ? 'danger' : ($pct >= 70 ? 'warning' : 'success') }}" style="width: {{ $pct }}%"></div></div>

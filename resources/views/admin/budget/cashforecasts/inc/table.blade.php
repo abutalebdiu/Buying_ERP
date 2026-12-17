@@ -22,7 +22,7 @@
             <tr>
                 <td>{{ $cashforecasts->firstItem() + $loop->index }}</td>
                 <td>{{ optional($item->forecast_on)->format('d M Y') }}</td>
-                <td>{{ __(\App\Support\Treasury::DIRECTIONS[$item->direction] ?? $item->direction) }}</td>
+                <td>{{ __(\App\Support\Treasury::DIRECTIONS[$item->direction ?? ''] ?? $item->direction) }}</td>
                 <td>{{ $item->description }}</td>
                 <td>{{ collect([optional($item->currency)->code, optional($item->currency)->name])->filter()->implode(' - ') }}</td>
                 <td class="text-end">{{ \App\Lib\ErpFormat::number($item->amount, 4, 2) }}</td>

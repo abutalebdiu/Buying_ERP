@@ -28,7 +28,7 @@
                 <dl class="row erp-detail mb-0">
                     <div class="col-12 col-md-4">
                         <dt>@lang('Tax')</dt>
-                        <dd>{{ ['vat' => 'VAT', 'ait' => 'AIT', 'tds' => 'TDS', 'vds' => 'VDS'][$taxrate->tax_type] ?? $taxrate->tax_type }}</dd>
+                        <dd>{{ ['vat' => 'VAT', 'ait' => 'AIT', 'tds' => 'TDS', 'vds' => 'VDS'][$taxrate->tax_type ?? ''] ?? $taxrate->tax_type }}</dd>
                     </div>
                     <div class="col-12 col-md-4">
                         <dt>@lang('Name')</dt>

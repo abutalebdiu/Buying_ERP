@@ -13,7 +13,7 @@
                         <table class="table">
                             <tbody>
                                 <tr><th>@lang('Received')</th><td>{{ showDateTime($lead->created_at) }}</td></tr>
-                                <tr><th>@lang('Type')</th><td>@lang(\App\Models\Website\WebsiteLead::TYPES[$lead->type] ?? $lead->type)</td></tr>
+                                <tr><th>@lang('Type')</th><td>@lang(\App\Models\Website\WebsiteLead::TYPES[$lead->type ?? ''] ?? $lead->type)</td></tr>
                                 <tr><th>@lang('Name')</th><td>{{ $lead->name }}</td></tr>
                                 <tr><th>@lang('Company')</th><td>{{ $lead->company ?: '—' }}</td></tr>
                                 <tr><th>@lang('Phone')</th><td>

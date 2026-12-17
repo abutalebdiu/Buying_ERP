@@ -262,7 +262,7 @@ class OrderMerchandisingController extends Controller
             foreach ($tasks as $task) {
                 \App\Models\Merchandising\TaTask::create([
                     'order_id' => $order->id, 'ta_template_task_id' => $task->id, 'name' => $task->name,
-                    'planned_on' => $bases[$task->base]->copy()->addDays((int) $task->offset_days)->toDateString(),
+                    'planned_on' => $bases[$task->base ?? '']->copy()->addDays((int) $task->offset_days)->toDateString(),
                     'status' => 'Active', 'entry_id' => auth('admin')->id(),
                 ]);
             }

@@ -19,7 +19,7 @@
             <tr>
                 <td>{{ $partyaddresses->firstItem() + $loop->index }}</td>
                 <td>{{ collect([optional($item->user)->code, optional($item->user)->company_name])->filter()->implode(' - ') }}</td>
-                <td>{{ ['bill_to' => 'Bill to', 'ship_to' => 'Ship to', 'notify' => 'Notify party', 'office' => 'Office', 'factory' => 'Factory', 'warehouse' => 'Warehouse'][$item->type] ?? $item->type }}</td>
+                <td>{{ ['bill_to' => 'Bill to', 'ship_to' => 'Ship to', 'notify' => 'Notify party', 'office' => 'Office', 'factory' => 'Factory', 'warehouse' => 'Warehouse'][$item->type ?? ''] ?? $item->type }}</td>
                 <td>{{ \Illuminate\Support\Str::limit($item->address, 80) }}</td>
                 <td>{{ optional($item->country)->name }}</td>
                 <td>{{ collect([optional($item->port)->code, optional($item->port)->name])->filter()->implode(' - ') }}</td>

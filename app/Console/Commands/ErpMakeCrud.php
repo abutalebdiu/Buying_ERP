@@ -126,7 +126,7 @@ class ErpMakeCrud extends GeneratorCommand
         }
 
         foreach ($this->getColumns() as $column) {
-            $this->meta[$column['name']] = $this->describeColumn($column);
+            $this->meta[$column['name'] ?? ''] = $this->describeColumn($column);
         }
 
         // Business rules kept in config/crud.php, on top of what the table itself says.

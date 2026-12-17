@@ -104,7 +104,7 @@ class OperatingCost
         $out = [];
 
         foreach ($rows as $row) {
-            $out[(int) $row->account][$row->month] = round((float) $row->amount, 2);
+            $out[(int) $row->account][$row->month ?? ''] = round((float) $row->amount, 2);
         }
 
         return $out;

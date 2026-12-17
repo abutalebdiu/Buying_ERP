@@ -15,7 +15,7 @@
         <div class="card mb-3">
             <div class="card-header py-2 d-flex flex-wrap justify-content-between gap-2">
                 <span><strong>{{ $m->code }}</strong> · {{ $m->style_no }} · {{ $m->type }}</span>
-                @include('user.portal.status', ['value' => $m->result ?: 'pending', 'label' => $results[$m->result] ?? 'Waiting for your answer'])
+                @include('user.portal.status', ['value' => $m->result ?: 'pending', 'label' => $results[$m->result ?? ''] ?? 'Waiting for your answer'])
             </div>
             <div class="card-body">
                 <div class="row g-3">
@@ -34,7 +34,7 @@
                                     <strong>{{ $c->party_id ? __('You') : __('Our team') }}</strong>
                                     <span class="text-muted">{{ showDateTime($c->commented_on, 'd M Y') }}</span>
                                 </div>
-                                @if ($c->result)<div>@include('user.portal.status', ['value' => $c->result, 'label' => $results[$c->result] ?? null])</div>@endif
+                                @if ($c->result)<div>@include('user.portal.status', ['value' => $c->result, 'label' => $results[$c->result ?? ''] ?? null])</div>@endif
                                 <div style="white-space: pre-line">{{ $c->comment }}</div>
                             </div>
                         @endforeach

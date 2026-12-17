@@ -57,7 +57,7 @@ class GeneralLedger
                 'date'      => substr((string) $line->date, 0, 10),
                 'narration' => $line->note ?: $line->narration,
                 'status'    => $line->status,
-                'account'   => $names[$line->ledger_account_id] ?? null,
+                'account'   => $names[$line->ledger_account_id ?? ''] ?? null,
                 'contra'    => $others->get($line->entry_id, collect())
                     ->pluck('ledger_account_id')->unique()
                     ->reject(fn ($id) => (int) $id === (int) $line->ledger_account_id)

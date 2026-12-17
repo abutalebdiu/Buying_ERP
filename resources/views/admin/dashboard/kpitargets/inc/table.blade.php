@@ -20,7 +20,7 @@
                 <td>{{ \App\Support\Board::kpiLabel($item->kpi_code) }}</td>
                 <td>{{ $item->period }}</td>
                 <td>{{ collect([optional($item->branch)->code, optional($item->branch)->name])->filter()->implode(' - ') }}</td>
-                <td>{{ \App\Support\Board::show(\App\Support\Board::KPIS[$item->kpi_code][1] ?? 'money', $item->target) }}</td>
+                <td>{{ \App\Support\Board::show(\App\Support\Board::KPIS[$item->kpi_code ?? ''][1] ?? 'money', $item->target) }}</td>
                 <td>{{ optional($item->entryuser)->name }}</td>
                 <td><span class="btn btn-{{ statusButton($item->status) }} btn-sm">{{ $item->status }}</span></td>
                 <td class="text-end">

@@ -24,7 +24,7 @@
                 <td>{{ collect([optional($item->color)->code, optional($item->color)->name])->filter()->implode(' - ') }}</td>
                 <td class="text-end">{{ $item->submit_no }}</td>
                 <td>{{ optional($item->submitted_on)->format('d M Y') }}</td>
-                <td>{{ ['pending' => 'Pending', 'approved' => 'Approved', 'approved_with_comments' => 'Approved with comments', 'resubmit' => 'Resubmit', 'rejected' => 'Rejected'][$item->result] ?? $item->result }}</td>
+                <td>{{ ['pending' => 'Pending', 'approved' => 'Approved', 'approved_with_comments' => 'Approved with comments', 'resubmit' => 'Resubmit', 'rejected' => 'Rejected'][$item->result ?? ''] ?? $item->result }}</td>
                 <td>{{ optional($item->result_on)->format('d M Y') }}</td>
                 <td>{{ collect([optional($item->factory)->code, optional($item->factory)->company_name])->filter()->implode(' - ') }}</td>
                 <td>{{ optional($item->entryuser)->name }}</td>

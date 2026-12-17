@@ -68,7 +68,7 @@
                     </div>
                     <div class="col-12 col-md-4">
                         <dt>@lang('Result')</dt>
-                        <dd>{{ ['pending' => 'Pending', 'approved' => 'Approved', 'approved_with_comments' => 'Approved with comments', 'resubmit' => 'Resubmit', 'rejected' => 'Rejected'][$sample->result] ?? $sample->result }}</dd>
+                        <dd>{{ ['pending' => 'Pending', 'approved' => 'Approved', 'approved_with_comments' => 'Approved with comments', 'resubmit' => 'Resubmit', 'rejected' => 'Rejected'][$sample->result ?? ''] ?? $sample->result }}</dd>
                     </div>
                     @isset($sample->status)
                         <div class="col-12 col-md-4">
@@ -94,7 +94,7 @@
             'columns' => [
                 'Commented On' => fn ($r) => optional($r->commented_on)->format('d M Y'),
                 'Comment' => fn ($r) => \Illuminate\Support\Str::limit($r->comment, 80),
-                'Result' => fn ($r) => ['pending' => 'Pending', 'approved' => 'Approved', 'approved_with_comments' => 'Approved with comments', 'resubmit' => 'Resubmit', 'rejected' => 'Rejected'][$r->result] ?? $r->result,
+                'Result' => fn ($r) => ['pending' => 'Pending', 'approved' => 'Approved', 'approved_with_comments' => 'Approved with comments', 'resubmit' => 'Resubmit', 'rejected' => 'Rejected'][$r->result ?? ''] ?? $r->result,
             ],
         ])
     </div>

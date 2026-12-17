@@ -369,7 +369,7 @@ class Security
         }
 
         if ($row && $row->ended_at) {
-            return self::signOut($request, __('You were signed out: :why.', ['why' => __(self::END_REASONS[$row->end_reason] ?? 'Signed out')]));
+            return self::signOut($request, __('You were signed out: :why.', ['why' => __(self::END_REASONS[$row->end_reason ?? ''] ?? 'Signed out')]));
         }
 
         $idle = (int) self::setting('security.idle_minutes');

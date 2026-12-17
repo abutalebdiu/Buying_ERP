@@ -40,7 +40,7 @@
                     </div>
                     <div class="col-12 col-md-4">
                         <dt>@lang('Type')</dt>
-                        <dd>{{ ['sea' => 'Sea port', 'air' => 'Airport', 'land' => 'Land port'][$port->type] ?? $port->type }}</dd>
+                        <dd>{{ ['sea' => 'Sea port', 'air' => 'Airport', 'land' => 'Land port'][$port->type ?? ''] ?? $port->type }}</dd>
                     </div>
                     @isset($port->status)
                         <div class="col-12 col-md-4">

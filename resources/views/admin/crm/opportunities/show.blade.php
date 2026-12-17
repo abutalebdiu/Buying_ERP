@@ -40,7 +40,7 @@
                     </div>
                     <div class="col-12 col-md-4">
                         <dt>@lang('Stage')</dt>
-                        <dd>{{ ['lead' => 'Lead', 'qualified' => 'Qualified', 'quotation' => 'Quotation sent', 'negotiation' => 'Negotiation', 'won' => 'Won', 'lost' => 'Lost'][$opportunity->stage] ?? $opportunity->stage }}</dd>
+                        <dd>{{ ['lead' => 'Lead', 'qualified' => 'Qualified', 'quotation' => 'Quotation sent', 'negotiation' => 'Negotiation', 'won' => 'Won', 'lost' => 'Lost'][$opportunity->stage ?? ''] ?? $opportunity->stage }}</dd>
                     </div>
                     <div class="col-12 col-md-4">
                         <dt>@lang('Expected Value')</dt>
@@ -64,7 +64,7 @@
                     </div>
                     <div class="col-12 col-md-4">
                         <dt>@lang('Source')</dt>
-                        <dd>{{ ['existing_buyer' => 'Existing buyer', 'referral' => 'Referral', 'trade_fair' => 'Trade fair', 'email' => 'Email', 'website' => 'Website', 'visit' => 'Visit', 'other' => 'Other'][$opportunity->source] ?? $opportunity->source }}</dd>
+                        <dd>{{ ['existing_buyer' => 'Existing buyer', 'referral' => 'Referral', 'trade_fair' => 'Trade fair', 'email' => 'Email', 'website' => 'Website', 'visit' => 'Visit', 'other' => 'Other'][$opportunity->source ?? ''] ?? $opportunity->source }}</dd>
                     </div>
                     @isset($opportunity->status)
                         <div class="col-12 col-md-4">

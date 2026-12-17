@@ -25,7 +25,7 @@
                 <td>{{ optional($item->ex_factory_on)->format('d M Y') }}</td>
                 <td>{{ optional($item->etd)->format('d M Y') }}</td>
                 <td class="text-end">{{ \App\Lib\ErpFormat::number($item->qty, 3, 2) }}</td>
-                <td>{{ ['sea' => 'Sea', 'air' => 'Air', 'sea_air' => 'Sea-air', 'road' => 'Road', 'courier' => 'Courier'][$item->ship_mode] ?? $item->ship_mode }}</td>
+                <td>{{ ['sea' => 'Sea', 'air' => 'Air', 'sea_air' => 'Sea-air', 'road' => 'Road', 'courier' => 'Courier'][$item->ship_mode ?? ''] ?? $item->ship_mode }}</td>
                 <td>{{ collect([optional($item->destinationPort)->code, optional($item->destinationPort)->name])->filter()->implode(' - ') }}</td>
                 <td>{{ optional($item->entryuser)->name }}</td>
                 <td><span class="btn btn-{{ statusButton($item->status) }} btn-sm">{{ $item->status }}</span></td>

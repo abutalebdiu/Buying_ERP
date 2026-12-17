@@ -80,7 +80,7 @@
         <ul class="list-group list-group-flush small">
             @forelse ($today as $t)
                 <li class="list-group-item d-flex justify-content-between">
-                    <span>{{ $t->oid }} · {{ $t->factory }} · @lang($stages[$t->stage] ?? $t->stage)</span>
+                    <span>{{ $t->oid }} · {{ $t->factory }} · @lang($stages[$t->stage ?? ''] ?? $t->stage)</span>
                     <strong>{{ number_format((float) $t->qty) }}</strong>
                 </li>
             @empty

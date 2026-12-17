@@ -28,7 +28,7 @@
                 <dl class="row erp-detail mb-0">
                     <div class="col-12 col-md-4">
                         <dt>@lang('Permit')</dt>
-                        <dd>{{ __(\App\Support\Export::PERMIT_TYPES[$permit->permit_type] ?? (string) $permit->permit_type) }}</dd>
+                        <dd>{{ __(\App\Support\Export::PERMIT_TYPES[$permit->permit_type ?? ''] ?? (string) $permit->permit_type) }}</dd>
                     </div>
                     <div class="col-12 col-md-4">
                         <dt>@lang('Permit No.')</dt>
@@ -36,7 +36,7 @@
                     </div>
                     <div class="col-12 col-md-4">
                         <dt>@lang('For')</dt>
-                        <dd>{{ __(\App\Support\Export::PERMIT_FOR[$permit->related_type] ?? (string) $permit->related_type) }}</dd>
+                        <dd>{{ __(\App\Support\Export::PERMIT_FOR[$permit->related_type ?? ''] ?? (string) $permit->related_type) }}</dd>
                     </div>
                     <div class="col-12 col-md-4">
                         <dt>@lang('Record')</dt>

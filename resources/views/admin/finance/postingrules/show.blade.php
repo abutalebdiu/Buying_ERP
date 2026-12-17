@@ -32,11 +32,11 @@
                     </div>
                     <div class="col-12 col-md-4">
                         <dt>@lang('Business Model')</dt>
-                        <dd>{{ __(\App\Support\Finance::MODELS[$postingrule->business_model] ?? $postingrule->business_model) }}</dd>
+                        <dd>{{ __(\App\Support\Finance::MODELS[$postingrule->business_model ?? ''] ?? $postingrule->business_model) }}</dd>
                     </div>
                     <div class="col-12 col-md-4">
                         <dt>@lang('Money Path')</dt>
-                        <dd>{{ __(\App\Support\Finance::PATHS[$postingrule->money_path] ?? $postingrule->money_path) }}</dd>
+                        <dd>{{ __(\App\Support\Finance::PATHS[$postingrule->money_path ?? ''] ?? $postingrule->money_path) }}</dd>
                     </div>
                     <div class="col-12 col-md-4">
                         <dt>@lang('Debit Ledger (blank: from the record)')</dt>

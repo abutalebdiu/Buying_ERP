@@ -36,7 +36,7 @@
                     </div>
                     <div class="col-12 col-md-4">
                         <dt>@lang('Type')</dt>
-                        <dd>{{ ['public' => 'Public holiday', 'festival' => 'Festival', 'weekly' => 'Weekly off', 'company' => 'Company holiday'][$holiday->type] ?? $holiday->type }}</dd>
+                        <dd>{{ ['public' => 'Public holiday', 'festival' => 'Festival', 'weekly' => 'Weekly off', 'company' => 'Company holiday'][$holiday->type ?? ''] ?? $holiday->type }}</dd>
                     </div>
                     <div class="col-12">
                         <dt>@lang('Remarks')</dt>

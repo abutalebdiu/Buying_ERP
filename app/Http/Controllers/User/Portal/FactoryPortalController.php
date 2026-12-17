@@ -138,7 +138,7 @@ class FactoryPortalController extends Controller
 
             return $u;
         });
-        Portal::tellStaff($this->me()->id, Portal::partyName($this->me()) . ' reported ' . (int) $data['qty'] . ' pcs ' . strtolower(self::STAGES[$data['stage']])
+        Portal::tellStaff($this->me()->id, Portal::partyName($this->me()) . ' reported ' . (int) $data['qty'] . ' pcs ' . strtolower(self::STAGES[$data['stage'] ?? ''])
             . ' for ' . ($order->oid ?? 'order'), urlPath('admin.productionupdate.show', $update->id));
 
         return back()->withNotify([['success', 'Production update saved.']]);

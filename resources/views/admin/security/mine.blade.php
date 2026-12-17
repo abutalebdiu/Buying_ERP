@@ -138,7 +138,7 @@
                                         <td class="text-start">{{ $s->ip }}</td>
                                         <td class="text-start">{{ \Carbon\Carbon::parse($s->last_seen_at)->format('d M Y h:i A') }}</td>
                                         <td class="text-start">
-                                            @if ($s->ended_at)<span class="text-muted">{{ __(Security::END_REASONS[$s->end_reason] ?? 'Ended') }}</span>
+                                            @if ($s->ended_at)<span class="text-muted">{{ __(Security::END_REASONS[$s->end_reason ?? ''] ?? 'Ended') }}</span>
                                             @elseif ($isOpen)<span class="badge bg-success">@lang('Open')</span>
                                             @else<span class="text-muted">@lang('Timed out')</span>@endif
                                         </td>
@@ -173,7 +173,7 @@
                                 @forelse ($logins as $l)
                                     <tr>
                                         <td class="text-start text-nowrap">{{ \Carbon\Carbon::parse($l->created_at)->format('d M Y h:i A') }}</td>
-                                        <td class="text-start"><span class="badge bg-{{ $evColor[$l->event] ?? 'secondary' }}">{{ __(ucfirst($l->event)) }}</span></td>
+                                        <td class="text-start"><span class="badge bg-{{ $evColor[$l->event ?? ''] ?? 'secondary' }}">{{ __(ucfirst($l->event)) }}</span></td>
                                         <td class="text-start">{{ Security::browser($l->user_agent) }}</td>
                                         <td class="text-start">{{ $l->ip }}</td>
                                     </tr>

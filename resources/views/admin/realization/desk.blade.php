@@ -217,8 +217,8 @@
                     <div class="card-body">
                         @forelse ($claims as $c)
                             <div class="d-flex justify-content-between small mb-2">
-                                <span>{!! $link('admin.buyerclaim.show', $c->id, $c->code) !!} · {{ $c->buyer }}<div class="text-muted">{{ $c->oid }} · {{ __(Income::CLAIM_TYPES[$c->claim_type] ?? (string) $c->claim_type) }}</div></span>
-                                <span class="text-end text-nowrap">{!! Income::badge($c->stage, __(Income::CLAIM_STAGES[$c->stage] ?? $c->stage)) !!}<div class="fw-semibold">{{ $cur($c->currency_id) }} {{ Export::money((float) $c->agreed_amount > 0 ? $c->agreed_amount : $c->claimed_amount) }}</div></span>
+                                <span>{!! $link('admin.buyerclaim.show', $c->id, $c->code) !!} · {{ $c->buyer }}<div class="text-muted">{{ $c->oid }} · {{ __(Income::CLAIM_TYPES[$c->claim_type ?? ''] ?? (string) $c->claim_type) }}</div></span>
+                                <span class="text-end text-nowrap">{!! Income::badge($c->stage, __(Income::CLAIM_STAGES[$c->stage ?? ''] ?? $c->stage)) !!}<div class="fw-semibold">{{ $cur($c->currency_id) }} {{ Export::money((float) $c->agreed_amount > 0 ? $c->agreed_amount : $c->claimed_amount) }}</div></span>
                             </div>
                         @empty
                             <div class="text-muted small">@lang('No open claim.')</div>

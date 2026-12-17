@@ -40,7 +40,7 @@
                     </div>
                     <div class="col-12 col-md-4">
                         <dt>@lang('Group')</dt>
-                        <dd>{{ ['fabric' => 'Fabric', 'trims' => 'Trims & accessories', 'cm' => 'CM (making)', 'wash' => 'Washing', 'print' => 'Print & embroidery', 'test' => 'Testing', 'freight' => 'Freight', 'commission' => 'Commission', 'other' => 'Other'][$costhead->group] ?? $costhead->group }}</dd>
+                        <dd>{{ ['fabric' => 'Fabric', 'trims' => 'Trims & accessories', 'cm' => 'CM (making)', 'wash' => 'Washing', 'print' => 'Print & embroidery', 'test' => 'Testing', 'freight' => 'Freight', 'commission' => 'Commission', 'other' => 'Other'][$costhead->group ?? ''] ?? $costhead->group }}</dd>
                     </div>
                     <div class="col-12 col-md-4">
                         <dt>@lang('Sort')</dt>

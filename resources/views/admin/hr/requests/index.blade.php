@@ -38,7 +38,7 @@
                         @forelse ($rows as $item)
                             @php
                                 ['type' => $kind, 'config' => $config, 'row' => $row] = $item;
-                                $who = $employees[$row->employee_id] ?? null;
+                                $who = $employees[$row->employee_id ?? ''] ?? null;
                             @endphp
                             <tr>
                                 <td>

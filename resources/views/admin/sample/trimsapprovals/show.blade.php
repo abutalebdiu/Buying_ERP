@@ -40,7 +40,7 @@
                     </div>
                     <div class="col-12 col-md-4">
                         <dt>@lang('Result')</dt>
-                        <dd>{{ ['pending' => 'Pending', 'approved' => 'Approved', 'approved_with_comments' => 'Approved with comments', 'resubmit' => 'Resubmit', 'rejected' => 'Rejected'][$trimsapproval->result] ?? $trimsapproval->result }}</dd>
+                        <dd>{{ ['pending' => 'Pending', 'approved' => 'Approved', 'approved_with_comments' => 'Approved with comments', 'resubmit' => 'Resubmit', 'rejected' => 'Rejected'][$trimsapproval->result ?? ''] ?? $trimsapproval->result }}</dd>
                     </div>
                     <div class="col-12 col-md-4">
                         <dt>@lang('Result On')</dt>

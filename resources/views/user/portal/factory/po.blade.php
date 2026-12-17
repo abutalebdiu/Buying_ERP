@@ -61,7 +61,7 @@
                         <tr>
                             <td><strong>{{ $l->style_no ?: $l->product }}</strong><div class="text-muted small">{{ $l->description }}</div></td>
                             <td>{{ $l->color ?: '—' }}</td>
-                            <td class="small">@foreach ($sizes[$l->order_detail_id] ?? [] as $z){{ $z->size }}: {{ number_format((float) $z->qty) }}@if (! $loop->last), @endif @endforeach</td>
+                            <td class="small">@foreach ($sizes[$l->order_detail_id ?? ''] ?? [] as $z){{ $z->size }}: {{ number_format((float) $z->qty) }}@if (! $loop->last), @endif @endforeach</td>
                             <td class="text-end">{{ number_format((float) $l->qty) }}</td>
                             <td class="text-end">{{ number_format((float) $l->price, 4) }}</td>
                             <td class="text-end">{{ number_format((float) $l->amount, 2) }}</td>
@@ -140,7 +140,7 @@
                             @forelse ($updates as $u)
                                 <tr>
                                     <td>{{ showDateTime($u->report_on, 'd M Y') }}</td>
-                                    <td>{{ __($stages[$u->stage] ?? ucfirst($u->stage)) }}</td>
+                                    <td>{{ __($stages[$u->stage ?? ''] ?? ucfirst($u->stage)) }}</td>
                                     <td>{{ $u->color ?: '—' }}</td>
                                     <td class="text-end">{{ number_format((float) $u->qty) }}</td>
                                     <td class="text-end">{{ number_format((float) $u->defect_qty) }}</td>

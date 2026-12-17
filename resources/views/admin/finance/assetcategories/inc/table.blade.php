@@ -19,7 +19,7 @@
             <tr>
                 <td>{{ $assetcategories->firstItem() + $loop->index }}</td>
                 <td>{{ $item->name }}</td>
-                <td>{{ ['straight_line' => 'Straight line', 'reducing_balance' => 'Reducing balance'][$item->depreciation_method] ?? $item->depreciation_method }}</td>
+                <td>{{ ['straight_line' => 'Straight line', 'reducing_balance' => 'Reducing balance'][$item->depreciation_method ?? ''] ?? $item->depreciation_method }}</td>
                 <td class="text-end">{{ \App\Lib\ErpFormat::number($item->rate, 4, 2) }}</td>
                 <td class="text-end">{{ $item->useful_life }}</td>
                 <td>{{ collect([optional($item->ledgerAccount)->code, optional($item->ledgerAccount)->name])->filter()->implode(' - ') }}</td>

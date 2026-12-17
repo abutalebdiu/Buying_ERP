@@ -25,11 +25,11 @@
             <tr>
                 <td>{{ $lcs->firstItem() + $loop->index }}</td>
                 <td>{{ $item->lc_no }}</td>
-                <td>{{ __(\App\Support\Lc::KINDS[$item->kind] ?? (string) $item->kind) }}</td>
+                <td>{{ __(\App\Support\Lc::KINDS[$item->kind ?? ''] ?? (string) $item->kind) }}</td>
                 <td>{{ $item->is_own ? __('Yes') : __('No') }}</td>
                 <td>{{ collect([optional($item->buyer)->code, optional($item->buyer)->company_name])->filter()->implode(' - ') }}</td>
                 <td>{{ collect([optional($item->beneficiary)->code, optional($item->beneficiary)->company_name])->filter()->implode(' - ') }}</td>
-                <td>{{ __(\App\Support\Lc::TYPES[$item->lc_type] ?? (string) $item->lc_type) }}</td>
+                <td>{{ __(\App\Support\Lc::TYPES[$item->lc_type ?? ''] ?? (string) $item->lc_type) }}</td>
                 <td>{{ $item->currency?->code }}</td>
                 <td class="text-end">{{ \App\Lib\ErpFormat::number($item->amount, 4, 2) }}</td>
                 <td>{{ optional($item->issued_on)->format('d M Y') }}</td>

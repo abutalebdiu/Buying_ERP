@@ -40,7 +40,7 @@
                     </div>
                     <div class="col-12 col-md-4">
                         <dt>@lang('Size')</dt>
-                        <dd>{{ __(\App\Support\Logistics::sizeOptions()[$container->size] ?? (string) $container->size) }}</dd>
+                        <dd>{{ __(\App\Support\Logistics::sizeOptions()[$container->size ?? ''] ?? (string) $container->size) }}</dd>
                     </div>
                     <div class="col-12 col-md-4">
                         <dt>@lang('Loaded Volume (CBM)')</dt>

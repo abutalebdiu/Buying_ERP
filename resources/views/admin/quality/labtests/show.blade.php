@@ -40,7 +40,7 @@
                     </div>
                     <div class="col-12 col-md-4">
                         <dt>@lang('Test')</dt>
-                        <dd>{{ ['composition' => 'Fibre composition', 'color_fastness' => 'Colour fastness', 'shrinkage' => 'Dimensional stability (shrinkage)', 'pilling' => 'Pilling', 'strength' => 'Tensile / seam strength', 'weight' => 'Fabric weight (GSM)', 'ph' => 'pH value', 'azo' => 'Azo dyes / restricted chemicals', 'formaldehyde' => 'Formaldehyde', 'flammability' => 'Flammability', 'other' => 'Other'][$labtest->test_type] ?? $labtest->test_type }}</dd>
+                        <dd>{{ ['composition' => 'Fibre composition', 'color_fastness' => 'Colour fastness', 'shrinkage' => 'Dimensional stability (shrinkage)', 'pilling' => 'Pilling', 'strength' => 'Tensile / seam strength', 'weight' => 'Fabric weight (GSM)', 'ph' => 'pH value', 'azo' => 'Azo dyes / restricted chemicals', 'formaldehyde' => 'Formaldehyde', 'flammability' => 'Flammability', 'other' => 'Other'][$labtest->test_type ?? ''] ?? $labtest->test_type }}</dd>
                     </div>
                     <div class="col-12 col-md-4">
                         <dt>@lang('Sent On')</dt>
@@ -52,7 +52,7 @@
                     </div>
                     <div class="col-12 col-md-4">
                         <dt>@lang('Result')</dt>
-                        <dd>{{ ['pending' => 'Waiting for result', 'pass' => 'Pass', 'fail' => 'Fail'][$labtest->result] ?? $labtest->result }}</dd>
+                        <dd>{{ ['pending' => 'Waiting for result', 'pass' => 'Pass', 'fail' => 'Fail'][$labtest->result ?? ''] ?? $labtest->result }}</dd>
                     </div>
                     <div class="col-12 col-md-4">
                         <dt>@lang('Report No.')</dt>

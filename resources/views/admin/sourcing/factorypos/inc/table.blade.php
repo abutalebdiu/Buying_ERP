@@ -25,7 +25,7 @@
                 <td>{{ $item->code }}</td>
                 <td>{{ $item->order?->oid }}</td>
                 <td>{{ collect([optional($item->factory)->code, optional($item->factory)->company_name])->filter()->implode(' - ') }}</td>
-                <td>{{ __(\App\Support\OrderMerch::MODELS[$item->business_model] ?? '') }}</td>
+                <td>{{ __(\App\Support\OrderMerch::MODELS[$item->business_model ?? ''] ?? '') }}</td>
                 <td>{{ optional($item->po_date)->format('d M Y') }}</td>
                 <td>{{ optional($item->ship_on)->format('d M Y') }}</td>
                 <td class="text-end">{{ \App\Lib\ErpFormat::number($item->total, 4, 2) }}</td>

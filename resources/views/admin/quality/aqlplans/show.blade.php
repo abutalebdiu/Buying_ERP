@@ -32,7 +32,7 @@
                     </div>
                     <div class="col-12 col-md-4">
                         <dt>@lang('Inspection Level')</dt>
-                        <dd>{{ ['I' => 'General I', 'II' => 'General II', 'III' => 'General III', 'S-1' => 'Special S-1', 'S-2' => 'Special S-2', 'S-3' => 'Special S-3', 'S-4' => 'Special S-4'][$aqlplan->inspection_level] ?? $aqlplan->inspection_level }}</dd>
+                        <dd>{{ ['I' => 'General I', 'II' => 'General II', 'III' => 'General III', 'S-1' => 'Special S-1', 'S-2' => 'Special S-2', 'S-3' => 'Special S-3', 'S-4' => 'Special S-4'][$aqlplan->inspection_level ?? ''] ?? $aqlplan->inspection_level }}</dd>
                     </div>
                     <div class="col-12 col-md-4">
                         <dt>@lang('Critical AQL')</dt>

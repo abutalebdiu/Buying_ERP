@@ -21,7 +21,7 @@
                 <td>{{ $party->code ?: '—' }}</td>
                 <td>{{ $party->name }}</td>
                 <td>{{ $party->company_name ?: '—' }}</td>
-                <td>{{ __($types[$party->type] ?? ucfirst((string) $party->type)) }}</td>
+                <td>{{ __($types[$party->type ?? ''] ?? ucfirst((string) $party->type)) }}</td>
                 <td>{{ $party->country?->name ?? '—' }}</td>
                 <td>{{ (int) $party->status === 1 ? __('Active') : __('Inactive') }}</td>
                 <td class="text-end">{{ number_format((float) $party->opening, 2) }}</td>

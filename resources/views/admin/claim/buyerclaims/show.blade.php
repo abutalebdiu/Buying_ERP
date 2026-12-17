@@ -40,7 +40,7 @@
                     </div>
                     <div class="col-12 col-md-4">
                         <dt>@lang('Claim For')</dt>
-                        <dd>{{ __(\App\Support\Income::CLAIM_TYPES[$buyerclaim->claim_type] ?? (string) $buyerclaim->claim_type) }}</dd>
+                        <dd>{{ __(\App\Support\Income::CLAIM_TYPES[$buyerclaim->claim_type ?? ''] ?? (string) $buyerclaim->claim_type) }}</dd>
                     </div>
                     <div class="col-12 col-md-4">
                         <dt>@lang('Claim Date')</dt>
@@ -64,11 +64,11 @@
                     </div>
                     <div class="col-12 col-md-4">
                         <dt>@lang('Settled By')</dt>
-                        <dd>{{ __(\App\Support\Income::SETTLE_METHODS[$buyerclaim->settle_method] ?? (string) $buyerclaim->settle_method) }}</dd>
+                        <dd>{{ __(\App\Support\Income::SETTLE_METHODS[$buyerclaim->settle_method ?? ''] ?? (string) $buyerclaim->settle_method) }}</dd>
                     </div>
                     <div class="col-12 col-md-4">
                         <dt>@lang('Stage')</dt>
-                        <dd>{{ __(\App\Support\Income::CLAIM_STAGES[$buyerclaim->stage] ?? (string) $buyerclaim->stage) }}</dd>
+                        <dd>{{ __(\App\Support\Income::CLAIM_STAGES[$buyerclaim->stage ?? ''] ?? (string) $buyerclaim->stage) }}</dd>
                     </div>
                     <div class="col-12 col-md-4">
                         <dt>@lang('Settled On')</dt>
@@ -119,7 +119,7 @@
             'addable' => ! method_exists($buyerclaim, 'childAddable') || $buyerclaim->childAddable('factory_recoveries'),
             'columns' => [
                 'Factory' => fn ($r) => collect([optional($r->factory)->code, optional($r->factory)->company_name])->filter()->implode(' - '),
-                'How' => fn ($r) => __(\App\Support\Income::RECOVERY_METHODS[$r->method] ?? (string) $r->method),
+                'How' => fn ($r) => __(\App\Support\Income::RECOVERY_METHODS[$r->method ?? ''] ?? (string) $r->method),
                 'Recovered On' => fn ($r) => optional($r->recovered_on)->format('d M Y'),
                 'Recovered' => fn ($r) => \App\Lib\ErpFormat::number($r->amount, 4, 2),
                 'Status' => fn ($r) => $r->status,
@@ -134,7 +134,7 @@
             'addable' => ! method_exists($buyerclaim, 'childAddable') || $buyerclaim->childAddable('credit_debit_notes'),
             'columns' => [
                 'Note No.' => fn ($r) => $r->code,
-                'Note' => fn ($r) => __(\App\Support\Income::NOTE_TYPES[$r->note_type] ?? (string) $r->note_type),
+                'Note' => fn ($r) => __(\App\Support\Income::NOTE_TYPES[$r->note_type ?? ''] ?? (string) $r->note_type),
                 'To Party' => fn ($r) => collect([optional($r->party)->code, optional($r->party)->company_name])->filter()->implode(' - '),
                 'Issue Date' => fn ($r) => optional($r->issued_on)->format('d M Y'),
                 'Amount' => fn ($r) => \App\Lib\ErpFormat::number($r->amount, 4, 2),
